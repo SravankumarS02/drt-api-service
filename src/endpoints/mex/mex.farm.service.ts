@@ -1,74 +1,74 @@
-import { Constants } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { Constants } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { QueryPagination } from "src/common/entities/query.pagination";
 import { CacheInfo } from "src/utils/cache.info";
 import { GraphQlService } from "src/common/graphql/graphql.service";
-import { MexFarm } from "./entities/mex.farm";
-import { MexTokenService } from "./mex.token.service";
-import { MexStakingProxy } from "./entities/mex.staking.proxy";
+import { MoaFarm } from "./entities/moa.farm";
+import { MoaTokenService } from "./moa.token.service";
+import { MoaStakingProxy } from "./entities/moa.staking.proxy";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { farmsQuery } from "./graphql/farms.query";
 import { stakingProxyQuery } from "./graphql/staking.proxy.query";
 
 @Injectable()
-export class MexFarmService {
+export class MoaFarmService {
   constructor(
     private readonly cachingService: CacheService,
     private readonly graphQlService: GraphQlService,
-    @Inject(forwardRef(() => MexTokenService))
-    private readonly mexTokenService: MexTokenService,
+    @Inject(forwardRef(() => MoaTokenService))
+    private readonly moaTokenService: MoaTokenService,
     private readonly apiConfigService: ApiConfigService,
   ) { }
 
-  async refreshMexFarms(): Promise<void> {
-    const farms = await this.getAllMexFarmsRaw();
-    await this.cachingService.setRemote(CacheInfo.MexFarms.key, farms, CacheInfo.MexFarms.ttl);
-    this.cachingService.setLocal(CacheInfo.MexFarms.key, farms, Constants.oneSecond() * 30);
+  async refreshMoaFarms(): Promise<void> {
+    const farms = await this.getAllMoaFarmsRaw();
+    await this.cachingService.setRemote(CacheInfo.MoaFarms.key, farms, CacheInfo.MoaFarms.ttl);
+    this.cachingService.setLocal(CacheInfo.MoaFarms.key, farms, Constants.oneSecond() * 30);
   }
 
-  async getMexFarms(pagination: QueryPagination): Promise<MexFarm[]> {
-    const mexFarms = await this.getAllMexFarms();
+  async getMoaFarms(pagination: QueryPagination): Promise<MoaFarm[]> {
+    const moaFarms = await this.getAllMoaFarms();
     const { from, size } = pagination;
 
-    return mexFarms.slice(from, from + size);
+    return moaFarms.slice(from, from + size);
   }
 
-  async getAllMexFarms(): Promise<MexFarm[]> {
+  async getAllMoaFarms(): Promise<MoaFarm[]> {
     if (!this.apiConfigService.isExchangeEnabled()) {
       return [];
     }
 
     return await this.cachingService.getOrSet(
-      CacheInfo.MexFarms.key,
-      async () => await this.getAllMexFarmsRaw(),
-      CacheInfo.MexFarms.ttl,
+      CacheInfo.MoaFarms.key,
+      async () => await this.getAllMoaFarmsRaw(),
+      CacheInfo.MoaFarms.ttl,
       Constants.oneSecond() * 30,
     );
   }
 
-  async getMexFarmsCount(): Promise<number> {
-    const mexFarms = await this.getAllMexFarms();
+  async getMoaFarmsCount(): Promise<number> {
+    const moaFarms = await this.getAllMoaFarms();
 
-    return mexFarms.length;
+    return moaFarms.length;
   }
 
-  private async getAllMexFarmsRaw(): Promise<MexFarm[]> {
+  private async getAllMoaFarmsRaw(): Promise<MoaFarm[]> {
     const response: any = await this.graphQlService.getExchangeServiceData(farmsQuery, {});
     if (!response) {
       return [];
     }
 
-    const pairs = await this.mexTokenService.getIndexedMexTokens();
+    const pairs = await this.moaTokenService.getIndexedMoaTokens();
 
-    const farms = response.farms.map((farmResponse: any) => MexFarm.fromFarmQueryResponse(farmResponse));
+    const farms = response.farms.map((farmResponse: any) => MoaFarm.fromFarmQueryResponse(farmResponse));
 
-    const stakingFarms = response.stakingFarms.map((stakingFarm: any) => MexFarm.fromStakingFarmResponse(stakingFarm, pairs));
+    const stakingFarms = response.stakingFarms.map((stakingFarm: any) => MoaFarm.fromStakingFarmResponse(stakingFarm, pairs));
 
     return [...farms, ...stakingFarms];
   }
 
-  async getAllStakingProxies(): Promise<MexStakingProxy[]> {
+  async getAllStakingProxies(): Promise<MoaStakingProxy[]> {
     if (!this.apiConfigService.isExchangeEnabled()) {
       return [];
     }
@@ -81,13 +81,13 @@ export class MexFarmService {
     );
   }
 
-  private async getAllStakingProxiesRaw(): Promise<MexStakingProxy[]> {
+  private async getAllStakingProxiesRaw(): Promise<MoaStakingProxy[]> {
     const response: any = await this.graphQlService.getExchangeServiceData(stakingProxyQuery, {});
     if (!response) {
       return [];
     }
 
-    const stakingProxies = response.stakingProxies.map((stakingProxyRaw: any) => MexStakingProxy.fromQueryResponse(stakingProxyRaw));
+    const stakingProxies = response.stakingProxies.map((stakingProxyRaw: any) => MoaStakingProxy.fromQueryResponse(stakingProxyRaw));
     return stakingProxies;
   }
 }

@@ -1,4 +1,4 @@
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
 
 describe('API helpers', () => {
   describe('Cleanup API response helper', () => {

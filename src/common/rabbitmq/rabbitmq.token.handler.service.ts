@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CacheInfo } from '../../utils/cache.info';
 import { NotifierEvent } from './entities/notifier.event';
-import { EsdtService } from 'src/endpoints/esdt/esdt.service';
+import { DcdtService } from 'src/endpoints/dcdt/dcdt.service';
 import { ClientProxy } from '@nestjs/microservices';
-import { BinaryUtils, OriginLogger } from '@multiversx/sdk-nestjs-common';
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { BinaryUtils, OriginLogger } from '@dharitricore/sdk-nestjs-common';
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 
 @Injectable()
 export class RabbitMqTokenHandlerService {
@@ -12,7 +12,7 @@ export class RabbitMqTokenHandlerService {
 
   constructor(
     private readonly cachingService: CacheService,
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     @Inject('PUBSUB_SERVICE') private clientProxy: ClientProxy,
   ) { }
 
@@ -20,15 +20,15 @@ export class RabbitMqTokenHandlerService {
     const tokenIdentifier = BinaryUtils.base64Decode(event.topics[0]);
 
     try {
-      const esdtProperties = await this.esdtService.getEsdtTokenPropertiesRaw(tokenIdentifier);
-      if (!esdtProperties) {
+      const dcdtProperties = await this.dcdtService.getDcdtTokenPropertiesRaw(tokenIdentifier);
+      if (!dcdtProperties) {
         return false;
       }
 
       await this.invalidateKey(
-        CacheInfo.EsdtProperties(tokenIdentifier).key,
-        esdtProperties,
-        CacheInfo.EsdtProperties(tokenIdentifier).ttl
+        CacheInfo.DcdtProperties(tokenIdentifier).key,
+        dcdtProperties,
+        CacheInfo.DcdtProperties(tokenIdentifier).ttl
       );
 
       return true;

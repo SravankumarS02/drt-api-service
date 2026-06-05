@@ -1,6 +1,6 @@
 
-export class EsdtSupply {
-  constructor(init?: Partial<EsdtSupply>) {
+export class DcdtSupply {
+  constructor(init?: Partial<DcdtSupply>) {
     Object.assign(this, init);
   }
 

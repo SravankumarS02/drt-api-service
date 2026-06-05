@@ -1,5 +1,5 @@
 import { config } from '../config/env.config';
-import { fundAddress, issueMultipleEsdts, issueMultipleMetaESDTCollections, issueMultipleNftsCollections } from './chain.simulator.operations';
+import { fundAddress, issueMultipleDcdts, issueMultipleMetaDCDTCollections, issueMultipleNftsCollections } from './chain.simulator.operations';
 import { ChainSimulatorUtils } from './test.utils';
 
 async function prepareTestData() {
@@ -13,14 +13,14 @@ async function prepareTestData() {
     await fundAddress(config.chainSimulatorUrl, config.aliceAddress);
     console.log('✓ Funded address');
 
-    await issueMultipleEsdts(config.chainSimulatorUrl, config.aliceAddress, 5);
-    console.log('✓ Issued ESDTs');
+    await issueMultipleDcdts(config.chainSimulatorUrl, config.aliceAddress, 5);
+    console.log('✓ Issued DCDTs');
 
     await issueMultipleNftsCollections(config.chainSimulatorUrl, config.aliceAddress, 2, 5, 'both');
     console.log('✓ Issued NFT collections');
 
-    await issueMultipleMetaESDTCollections(config.chainSimulatorUrl, config.aliceAddress, 2, 5);
-    console.log('✓ Issued Meta-ESDT collections');
+    await issueMultipleMetaDCDTCollections(config.chainSimulatorUrl, config.aliceAddress, 2, 5);
+    console.log('✓ Issued Meta-DCDT collections');
 
     await ChainSimulatorUtils.deployPingPongSc(config.aliceAddress);
     console.log('✓ Deployed PingPong smart contract');

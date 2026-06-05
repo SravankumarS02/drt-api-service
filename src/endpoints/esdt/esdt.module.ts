@@ -1,12 +1,12 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { VmQueryModule } from "src/endpoints/vm.query/vm.query.module";
-import { EsdtService } from "./esdt.service";
+import { DcdtService } from "./dcdt.service";
 import { TokenModule } from "../tokens/token.module";
-import { EsdtAddressService } from "./esdt.address.service";
+import { DcdtAddressService } from "./dcdt.address.service";
 import { NftModule } from "../nfts/nft.module";
 import { CollectionModule } from "../collections/collection.module";
 import { TransactionModule } from "../transactions/transaction.module";
-import { MexModule } from "../mex/mex.module";
+import { MoaModule } from "../moa/moa.module";
 import { AssetsModule } from "src/common/assets/assets.module";
 import { PluginModule } from "../../plugins/plugin.module";
 
@@ -18,15 +18,15 @@ import { PluginModule } from "../../plugins/plugin.module";
     forwardRef(() => TokenModule),
     VmQueryModule,
     forwardRef(() => TransactionModule),
-    forwardRef(() => MexModule.forRoot()),
+    forwardRef(() => MoaModule.forRoot()),
     forwardRef(() => AssetsModule),
     forwardRef(() => PluginModule),
   ],
   providers: [
-    EsdtService, EsdtAddressService,
+    DcdtService, DcdtAddressService,
   ],
   exports: [
-    EsdtService, EsdtAddressService,
+    DcdtService, DcdtAddressService,
   ],
 })
-export class EsdtModule { }
+export class DcdtModule { }

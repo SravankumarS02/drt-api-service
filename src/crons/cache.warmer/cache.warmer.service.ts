@@ -10,15 +10,15 @@ import { AccountService } from "src/endpoints/accounts/account.service";
 import { CronJob } from "cron";
 import { KeybaseService } from "src/common/keybase/keybase.service";
 import { GatewayService } from "src/common/gateway/gateway.service";
-import { EsdtService } from "src/endpoints/esdt/esdt.service";
+import { DcdtService } from "src/endpoints/dcdt/dcdt.service";
 import { CacheInfo } from "src/utils/cache.info";
 import { AssetsService } from "src/common/assets/assets.service";
 import { GatewayComponentRequest } from "src/common/gateway/entities/gateway.component.request";
-import { MexSettingsService } from "src/endpoints/mex/mex.settings.service";
-import { MexPairService } from "src/endpoints/mex/mex.pair.service";
-import { MexFarmService } from "src/endpoints/mex/mex.farm.service";
-import { CacheService, GuestCacheWarmer } from "@multiversx/sdk-nestjs-cache";
-import { BatchUtils, Constants, Lock, OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { MoaSettingsService } from "src/endpoints/moa/moa.settings.service";
+import { MoaPairService } from "src/endpoints/moa/moa.pair.service";
+import { MoaFarmService } from "src/endpoints/moa/moa.farm.service";
+import { CacheService, GuestCacheWarmer } from "@dharitricore/sdk-nestjs-cache";
+import { BatchUtils, Constants, Lock, OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { DelegationLegacyService } from "src/endpoints/delegation.legacy/delegation.legacy.service";
 import { SettingsService } from "src/common/settings/settings.service";
 import { TokenService } from "src/endpoints/tokens/token.service";
@@ -42,7 +42,7 @@ export class CacheWarmerService {
 
   constructor(
     private readonly nodeService: NodeService,
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     private readonly identitiesService: IdentitiesService,
     private readonly providerService: ProviderService,
     private readonly keybaseService: KeybaseService,
@@ -56,9 +56,9 @@ export class CacheWarmerService {
     private readonly gatewayService: GatewayService,
     private readonly schedulerRegistry: SchedulerRegistry,
     private readonly assetsService: AssetsService,
-    private readonly mexPairsService: MexPairService,
-    private readonly mexSettingsService: MexSettingsService,
-    private readonly mexFarmsService: MexFarmService,
+    private readonly moaPairsService: MoaPairService,
+    private readonly moaSettingsService: MoaSettingsService,
+    private readonly moaFarmsService: MoaFarmService,
     private readonly delegationLegacyService: DelegationLegacyService,
     private readonly tokenService: TokenService,
     private readonly indexerService: IndexerService,
@@ -158,9 +158,9 @@ export class CacheWarmerService {
 
   @Cron('*/2 * * * *')
   @Lock({ name: 'All Tokens invalidations', verbose: true })
-  async handleEsdtTokenInvalidations() {
+  async handleDcdtTokenInvalidations() {
     const tokens = await this.tokenService.getAllTokensRaw();
-    await this.invalidateKey(CacheInfo.AllEsdtTokens.key, tokens, CacheInfo.AllEsdtTokens.ttl);
+    await this.invalidateKey(CacheInfo.AllDcdtTokens.key, tokens, CacheInfo.AllDcdtTokens.ttl);
   }
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -183,7 +183,7 @@ export class CacheWarmerService {
   @Cron(CronExpression.EVERY_MINUTE)
   @Lock({ name: 'Current price invalidations', verbose: true })
   async handleCurrentPriceInvalidations() {
-    const currentPrice = await this.dataApiService.getEgldPrice();
+    const currentPrice = await this.dataApiService.getRewaPrice();
     if (currentPrice) {
       await this.invalidateKey(CacheInfo.CurrentPrice.key, currentPrice, CacheInfo.CurrentPrice.ttl);
     }
@@ -260,10 +260,10 @@ export class CacheWarmerService {
     const providers = await this.providerService.getAllProviders();
     const identities = await this.identitiesService.getAllIdentities();
 
-    const pairs = await this.mexPairsService.getAllMexPairs();
-    const farms = await this.mexFarmsService.getAllMexFarms();
-    const settings = await this.mexSettingsService.getSettings();
-    const stakingProxies = await this.mexFarmsService.getAllStakingProxies();
+    const pairs = await this.moaPairsService.getAllMoaPairs();
+    const farms = await this.moaFarmsService.getAllMoaFarms();
+    const settings = await this.moaSettingsService.getSettings();
+    const stakingProxies = await this.moaFarmsService.getAllStakingProxies();
 
     const accountLabels = await this.assetsService.getAllAccountAssetsRaw(providers, identities, pairs, farms, settings ?? undefined, stakingProxies);
     await this.invalidateKey(CacheInfo.AccountAssets.key, accountLabels, CacheInfo.AccountAssets.ttl);
@@ -288,12 +288,12 @@ export class CacheWarmerService {
       const asset = assets[identifier];
 
       if (asset.lockedAccounts) {
-        const lockedAccounts = await this.esdtService.getLockedAccountsRaw(identifier);
+        const lockedAccounts = await this.dcdtService.getLockedAccountsRaw(identifier);
         await this.invalidateKey(CacheInfo.TokenLockedAccounts(identifier).key, lockedAccounts, CacheInfo.TokenLockedAccounts(identifier).ttl);
       }
 
-      if (asset.extraTokens || token.type === TokenType.MetaESDT) {
-        const accounts = await this.esdtService.countAllDistinctAccounts([identifier, ...(asset.extraTokens ?? [])]);
+      if (asset.extraTokens || token.type === TokenType.MetaDCDT) {
+        const accounts = await this.dcdtService.countAllDistinctAccounts([identifier, ...(asset.extraTokens ?? [])]);
         await this.cachingService.setRemote(
           CacheInfo.TokenAccountsExtra(identifier).key,
           accounts,
@@ -322,13 +322,13 @@ export class CacheWarmerService {
   async handleUpdateCollectionExtraDetails() {
     const allAssets = await this.assetsService.getAllTokenAssets();
     const nftTypes = [
-      NftType.NonFungibleESDT,
-      NftType.SemiFungibleESDT,
-      NftType.MetaESDT,
-      NftType.NonFungibleESDTv2,
-      NftType.DynamicNonFungibleESDT,
-      NftType.DynamicSemiFungibleESDT,
-      NftType.DynamicMetaESDT,
+      NftType.NonFungibleDCDT,
+      NftType.SemiFungibleDCDT,
+      NftType.MetaDCDT,
+      NftType.NonFungibleDCDTv2,
+      NftType.DynamicNonFungibleDCDT,
+      NftType.DynamicSemiFungibleDCDT,
+      NftType.DynamicMetaDCDT,
     ];
 
     for (const key of Object.keys(allAssets)) {
@@ -342,7 +342,7 @@ export class CacheWarmerService {
       }
 
       const nftCount = await this.nftService.getNftCount({ collection: collection._id });
-      const holderCount = await this.esdtService.countAllDistinctAccounts([collection._id]);
+      const holderCount = await this.dcdtService.countAllDistinctAccounts([collection._id]);
 
       this.logger.log(`Setting isVerified to true, holderCount to ${holderCount}, nftCount to ${nftCount} for collection with identifier '${key}'`);
       await this.indexerService.setExtraCollectionFields(key, true, holderCount, nftCount);

@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { AssetsService } from "src/common/assets/assets.service";
@@ -6,9 +6,9 @@ import { QueryPagination } from "src/common/entities/query.pagination";
 import { GatewayService } from "src/common/gateway/gateway.service";
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { CollectionService } from "src/endpoints/collections/collection.service";
-import { EsdtAddressService } from "src/endpoints/esdt/esdt.address.service";
-import { EsdtService } from "src/endpoints/esdt/esdt.service";
-import { MexTokenService } from "src/endpoints/mex/mex.token.service";
+import { DcdtAddressService } from "src/endpoints/dcdt/dcdt.address.service";
+import { DcdtService } from "src/endpoints/dcdt/dcdt.service";
+import { MoaTokenService } from "src/endpoints/moa/moa.token.service";
 import { TokenFilter } from "src/endpoints/tokens/entities/token.filter";
 import { TokenService } from "src/endpoints/tokens/token.service";
 import { TransactionService } from "src/endpoints/transactions/transaction.service";
@@ -19,22 +19,22 @@ import { TokenAssetStatus } from "src/endpoints/tokens/entities/token.asset.stat
 import { TokenAssets } from "src/common/assets/entities/token.assets";
 import { NftRankAlgorithm } from "src/common/assets/entities/nft.rank.algorithm";
 import { TokenProperties } from "src/endpoints/tokens/entities/token.properties";
-import { EsdtType } from "src/endpoints/esdt/entities/esdt.type";
+import { DcdtType } from "src/endpoints/dcdt/entities/dcdt.type";
 import { AccountAssets } from "src/common/assets/entities/account.assets";
 import { TransferService } from "src/endpoints/transfers/transfer.service";
-import { MexPairService } from "src/endpoints/mex/mex.pair.service";
+import { MoaPairService } from "src/endpoints/moa/moa.pair.service";
 import * as fs from 'fs';
 import * as path from 'path';
-import { ApiService, ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { ApiService, ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { Token } from "src/endpoints/tokens/entities/token";
 import { NftCollection } from "src/endpoints/collections/entities/nft.collection";
-import { EsdtSupply } from "src/endpoints/esdt/entities/esdt.supply";
+import { DcdtSupply } from "src/endpoints/dcdt/entities/dcdt.supply";
 import { TokenDetailed } from "src/endpoints/tokens/entities/token.detailed";
 import { TokenAssetsPriceSourceType } from "../../../common/assets/entities/token.assets.price.source.type";
 
 describe('Token Service', () => {
   let tokenService: TokenService;
-  let esdtService: EsdtService;
+  let dcdtService: DcdtService;
   let collectionService: CollectionService;
   let indexerService: IndexerService;
   let assetsService: AssetsService;
@@ -58,7 +58,7 @@ describe('Token Service', () => {
             getToken: jest.fn(),
             getTokensWithRolesForAddressCount: jest.fn(),
             getTokensWithRolesForAddress: jest.fn(),
-            getEsdtAccountsCount: jest.fn(),
+            getDcdtAccountsCount: jest.fn(),
           },
         },
         {
@@ -75,25 +75,25 @@ describe('Token Service', () => {
           },
         },
         {
-          provide: EsdtService,
+          provide: DcdtService,
           useValue: {
-            getEsdtAddressesRoles: jest.fn(),
+            getDcdtAddressesRoles: jest.fn(),
             getTokenSupply: jest.fn(),
-            getEsdtTokenProperties: jest.fn(),
+            getDcdtTokenProperties: jest.fn(),
             getAllFungibleTokenProperties: jest.fn(),
           },
         },
         {
-          provide: EsdtAddressService,
+          provide: DcdtAddressService,
           useValue: {
-            getAllEsdtsForAddressFromGateway: jest.fn(),
+            getAllDcdtsForAddressFromGateway: jest.fn(),
           },
         },
         {
           provide: GatewayService,
           useValue: {
             getAddressNft: jest.fn(),
-            getAddressEsdt: jest.fn(),
+            getAddressDcdt: jest.fn(),
           },
         },
         {
@@ -119,9 +119,9 @@ describe('Token Service', () => {
           },
         },
         {
-          provide: MexTokenService,
+          provide: MoaTokenService,
           useValue: {
-            getMexPricesRaw: jest.fn(),
+            getMoaPricesRaw: jest.fn(),
           },
         },
         {
@@ -134,8 +134,8 @@ describe('Token Service', () => {
         {
           provide: DataApiService,
           useValue: {
-            getEsdtTokenPrice: jest.fn(),
-            getEgldPrice: jest.fn(),
+            getDcdtTokenPrice: jest.fn(),
+            getRewaPrice: jest.fn(),
           },
         },
         {
@@ -145,9 +145,9 @@ describe('Token Service', () => {
           },
         },
         {
-          provide: MexPairService,
+          provide: MoaPairService,
           useValue: {
-            getAllMexPairs: jest.fn(),
+            getAllMoaPairs: jest.fn(),
           },
         },
         {
@@ -161,7 +161,7 @@ describe('Token Service', () => {
 
     tokenService = moduleRef.get<TokenService>(TokenService);
     cacheService = moduleRef.get<CacheService>(CacheService);
-    esdtService = moduleRef.get<EsdtService>(EsdtService);
+    dcdtService = moduleRef.get<DcdtService>(DcdtService);
     collectionService = moduleRef.get<CollectionService>(CollectionService);
     indexerService = moduleRef.get<IndexerService>(IndexerService);
     assetsService = moduleRef.get<AssetsService>(AssetsService);
@@ -179,7 +179,7 @@ describe('Token Service', () => {
       const data = require('../../mocks/tokens.mock.json');
       tokenService.getAllTokens = jest.fn().mockResolvedValue(data);
 
-      const result = await tokenService.isToken('WEGLD-bd4d79');
+      const result = await tokenService.isToken('WREWA-bd4d79');
 
       expect(tokenService.getAllTokens).toHaveBeenCalledTimes(1);
       expect(result).toBe(true);
@@ -188,7 +188,7 @@ describe('Token Service', () => {
     it('should return false if identifier does not exist in getAllTokens', async () => {
       tokenService.getAllTokens = jest.fn().mockResolvedValue([]);
 
-      const result = await tokenService.isToken('WEGLD-bd4d79');
+      const result = await tokenService.isToken('WREWA-bd4d79');
 
       expect(tokenService.getAllTokens).toHaveBeenCalledTimes(1);
       expect(result).toBe(false);
@@ -205,19 +205,19 @@ describe('Token Service', () => {
       tokenService.applySupply = jest.fn().mockResolvedValue(undefined);
       tokenService.getTokenRoles = jest.fn().mockResolvedValue([]);
 
-      const result = await tokenService.getToken('WEGLD-bd4d79');
+      const result = await tokenService.getToken('WREWA-bd4d79');
       expect(tokenService.getAllTokens).toHaveBeenCalledTimes(1);
       expect(tokenService.applyTickerFromAssets).toHaveBeenCalledTimes(1);
       expect(tokenService.applySupply).toHaveBeenCalledTimes(1);
       expect(tokenService.getTokenRoles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expect.objectContaining({
-        identifier: 'WEGLD-bd4d79',
-        type: 'FungibleESDT',
+        identifier: 'WREWA-bd4d79',
+        type: 'FungibleDCDT',
         collection: undefined,
         nonce: undefined,
-        name: 'WrappedEGLD',
-        ticker: 'WEGLD',
-        owner: 'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97',
+        name: 'WrappedREWA',
+        ticker: 'WREWA',
+        owner: 'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq',
         minted: '',
         burnt: '',
         initialMinted: '',
@@ -250,14 +250,14 @@ describe('Token Service', () => {
       tokenService.applySupply = jest.fn().mockResolvedValue(undefined);
       tokenService.getTokenRoles = jest.fn().mockResolvedValue([]);
 
-      const result = await tokenService.getToken('wEglD-bd4D79');
+      const result = await tokenService.getToken('wRewA-bd4D79');
       expect(tokenService.getAllTokens).toHaveBeenCalledTimes(1);
       expect(tokenService.applyTickerFromAssets).toHaveBeenCalledTimes(1);
       expect(tokenService.applySupply).toHaveBeenCalledTimes(1);
       expect(tokenService.getTokenRoles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expect.objectContaining({
-        identifier: 'WEGLD-bd4d79',
-        type: 'FungibleESDT',
+        identifier: 'WREWA-bd4d79',
+        type: 'FungibleDCDT',
         price: 41.626458658528016,
       }));
     });
@@ -353,18 +353,18 @@ describe('Token Service', () => {
       expect(result[0].assets).toBeDefined();
     });
 
-    it('should verify when includeMetaESDT is true, response body should contain MetaESDTs', async () => {
+    it('should verify when includeMetaDCDT is true, response body should contain MetaDCDTs', async () => {
       const mockTokens = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mocks/tokens.filtered.mock.json'), 'utf-8'));
 
       jest.spyOn(tokenService, 'getFilteredTokens').mockResolvedValue(mockTokens);
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const filter: TokenFilter = new TokenFilter();
-      filter.includeMetaESDT = true;
+      filter.includeMetaDCDT = true;
       const queryPagination: QueryPagination = new QueryPagination({ size: 30 });
 
       const result = await tokenService.getTokens(queryPagination, filter);
-      expect(result).toContainEqual(expect.objectContaining({ type: 'MetaESDT' }));
+      expect(result).toContainEqual(expect.objectContaining({ type: 'MetaDCDT' }));
     });
 
     it('should return an array of tokens details for a specific array of identifiers', async () => {
@@ -374,14 +374,14 @@ describe('Token Service', () => {
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const queryPagination: QueryPagination = new QueryPagination();
-      const filter: TokenFilter = new TokenFilter({ identifiers: ['MEX-455c57', 'WEGLD-bd4d79'] });
+      const filter: TokenFilter = new TokenFilter({ identifiers: ['MOA-455c57', 'WREWA-bd4d79'] });
 
       const result = await tokenService.getTokens(queryPagination, filter);
 
       expect(result).toHaveLength(2);
       expect(result).toEqual(expect.arrayContaining([
-        expect.objectContaining({ identifier: 'MEX-455c57' }),
-        expect.objectContaining({ identifier: 'WEGLD-bd4d79' }),
+        expect.objectContaining({ identifier: 'MOA-455c57' }),
+        expect.objectContaining({ identifier: 'WREWA-bd4d79' }),
       ]));
     });
 
@@ -392,13 +392,13 @@ describe('Token Service', () => {
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const queryPagination: QueryPagination = new QueryPagination();
-      const filter: TokenFilter = new TokenFilter({ identifier: 'WEGLD-bd4d79' });
+      const filter: TokenFilter = new TokenFilter({ identifier: 'WREWA-bd4d79' });
 
       const result = await tokenService.getTokens(queryPagination, filter);
 
       expect(result).toHaveLength(1);
       expect(result).toEqual(expect.arrayContaining([
-        expect.objectContaining({ identifier: 'WEGLD-bd4d79' }),
+        expect.objectContaining({ identifier: 'WREWA-bd4d79' }),
       ]));
     });
 
@@ -409,12 +409,12 @@ describe('Token Service', () => {
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const queryPagination: QueryPagination = new QueryPagination();
-      const filter: TokenFilter = new TokenFilter({ search: 'WEGLD' });
+      const filter: TokenFilter = new TokenFilter({ search: 'WREWA' });
 
       const result = await tokenService.getTokens(queryPagination, filter);
       expect(result).toHaveLength(1);
       expect(result).toEqual(expect.arrayContaining([
-        expect.objectContaining({ identifier: 'WEGLD-bd4d79' }),
+        expect.objectContaining({ identifier: 'WREWA-bd4d79' }),
       ]));
     });
 
@@ -425,29 +425,29 @@ describe('Token Service', () => {
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const queryPagination: QueryPagination = new QueryPagination();
-      const filter: TokenFilter = new TokenFilter({ search: 'WrappedEGLD' });
+      const filter: TokenFilter = new TokenFilter({ search: 'WrappedREWA' });
 
       const result = await tokenService.getTokens(queryPagination, filter);
       expect(result).toHaveLength(1);
       expect(result).toEqual(expect.arrayContaining([
-        expect.objectContaining({ identifier: 'WEGLD-bd4d79' }),
+        expect.objectContaining({ identifier: 'WREWA-bd4d79' }),
       ]));
     });
 
-    it('should return an array of tokens with ESDT type equal with Fungible', async () => {
+    it('should return an array of tokens with DCDT type equal with Fungible', async () => {
       const mockTokens = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mocks/tokens.mock.json'), 'utf-8'));
 
       jest.spyOn(tokenService, 'getAllTokens').mockReturnValue(mockTokens);
       jest.spyOn(tokenService, 'applyTickerFromAssets').mockImplementation();
 
       const queryPagination: QueryPagination = new QueryPagination();
-      const filter: TokenFilter = new TokenFilter({ type: TokenType.FungibleESDT });
+      const filter: TokenFilter = new TokenFilter({ type: TokenType.FungibleDCDT });
 
       const result = await tokenService.getTokens(queryPagination, filter);
 
       expect(result).toHaveLength(25);
       expect(result).toEqual(expect.arrayContaining([
-        expect.objectContaining({ type: 'FungibleESDT' }),
+        expect.objectContaining({ type: 'FungibleDCDT' }),
       ]));
     });
   });
@@ -464,13 +464,13 @@ describe('Token Service', () => {
       expect(getFilteredTokensMock).toHaveBeenCalled();
     });
 
-    it('should return total tokens count and add MetaESDT', async () => {
+    it('should return total tokens count and add MetaDCDT', async () => {
       const mockTokens = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mocks/tokens.filtered.mock.json'), 'utf-8'));
 
       const getFilteredTokensMock = jest.spyOn(tokenService, 'getAllTokens').mockReturnValue(mockTokens);
 
       const filter = new TokenFilter();
-      filter.includeMetaESDT = true;
+      filter.includeMetaDCDT = true;
 
       const result = await tokenService.getTokenCount(filter);
 
@@ -484,7 +484,7 @@ describe('Token Service', () => {
       const getFilteredTokensMock = jest.spyOn(tokenService, 'getAllTokens').mockReturnValue(mockTokens);
 
       const filter = new TokenFilter();
-      filter.identifier = "WEGLD-bd4d79";
+      filter.identifier = "WREWA-bd4d79";
 
       const result = await tokenService.getTokenCount(filter);
 
@@ -498,7 +498,7 @@ describe('Token Service', () => {
       const getFilteredTokensMock = jest.spyOn(tokenService, 'getAllTokens').mockReturnValue(mockTokens);
 
       const filter = new TokenFilter();
-      filter.identifiers = ['MEX-455c57', 'WEGLD-bd4d79'];
+      filter.identifiers = ['MOA-455c57', 'WREWA-bd4d79'];
 
       const result = await tokenService.getTokenCount(filter);
 
@@ -509,8 +509,8 @@ describe('Token Service', () => {
 
   describe('getTokenCountForAddress', () => {
     it('should return the correct token count for a valid address and filter', async () => {
-      const address = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l';
-      const filter = new TokenFilter({ type: TokenType.FungibleESDT });
+      const address = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp';
+      const filter = new TokenFilter({ type: TokenType.FungibleDCDT });
       const expectedCount = 10;
       const getTokenCountForAddressMock = jest.spyOn(tokenService['indexerService'], 'getTokenCountForAddress')
         .mockResolvedValue(expectedCount);
@@ -523,8 +523,8 @@ describe('Token Service', () => {
 
   describe('getTokenCountForAddressFromElastic', () => {
     it('should return the correct token count from elastic for a valid address and filter', async () => {
-      const address = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l';
-      const filter = new TokenFilter({ type: TokenType.FungibleESDT });
+      const address = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp';
+      const filter = new TokenFilter({ type: TokenType.FungibleDCDT });
       const expectedCount = 10;
       const getTokenCountForAddressMock = jest.spyOn(tokenService['indexerService'], 'getTokenCountForAddress')
         .mockResolvedValue(expectedCount);
@@ -539,8 +539,8 @@ describe('Token Service', () => {
     it('should return the correct token count for a valid address and filter', async () => {
       const mockTokens = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mocks/tokens.filtered.mock.json'), 'utf-8'));
 
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
-      const filter = new TokenFilter({ type: TokenType.FungibleESDT });
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
+      const filter = new TokenFilter({ type: TokenType.FungibleDCDT });
 
       const expectedCount = 26;
       const getAllTokensForAddressMock = jest.spyOn(tokenService, 'getAllTokensForAddress').mockResolvedValue(mockTokens);
@@ -556,9 +556,9 @@ describe('Token Service', () => {
     it('should return the correct tokens with balances for a valid address and filter', async () => {
       const mockTokens = JSON.parse(fs.readFileSync(path.join(__dirname, '../../mocks/tokens.filtered.mock.json'), 'utf-8'));
 
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const queryPagination = { from: 0, size: 1 };
-      const filter = new TokenFilter({ type: TokenType.FungibleESDT });
+      const filter = new TokenFilter({ type: TokenType.FungibleDCDT });
 
       jest.spyOn(tokenService, 'getAllTokensForAddress').mockResolvedValue(mockTokens);
 
@@ -566,7 +566,7 @@ describe('Token Service', () => {
 
       expect(result).toEqual(expect.arrayContaining([
         expect.objectContaining({
-          identifier: 'WEGLD-bd4d79',
+          identifier: 'WREWA-bd4d79',
         }),
       ]));
     });
@@ -617,19 +617,19 @@ describe('Token Service', () => {
   describe('getAllTokens', () => {
     const mockTokens = [
       {
-        type: "FungibleESDT",
-        identifier: "WEGLD-bd4d79",
-        name: "WrappedEGLD",
-        ticker: "WEGLD",
-        owner: "erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97",
+        type: "FungibleDCDT",
+        identifier: "WREWA-bd4d79",
+        name: "WrappedREWA",
+        ticker: "WREWA",
+        owner: "drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq",
         decimals: 18,
         isPaused: false,
         assets: {
-          website: "https://xexchange.com",
-          description: "wEGLD is an ESDT token that has the same value as EGLD, the native coin of the MultiversX blockchain.",
+          website: "https://dharitrix.com",
+          description: "wREWA is an DCDT token that has the same value as REWA, the native coin of the DharitrI blockchain.",
           status: TokenAssetStatus.active,
-          pngUrl: "https://media.elrond.com/tokens/asset/WEGLD-bd4d79/logo.png",
-          svgUrl: "https://media.elrond.com/tokens/asset/WEGLD-bd4d79/logo.svg",
+          pngUrl: "https://media.numbat.com/tokens/asset/WREWA-bd4d79/logo.png",
+          svgUrl: "https://media.numbat.com/tokens/asset/WREWA-bd4d79/logo.svg",
           ledgerSignature: "3044022062a68d4bdd649aebb5e4ed5c6284e211c689c3b8142e59a47b01cc9997b16dfa0220475b064836849b9c4aa9c5ff18daed91a64f847bd96aa0a26768349f2cd0c24f",
           extraTokens: [],
 
@@ -646,19 +646,19 @@ describe('Token Service', () => {
         canWipe: true,
       },
       {
-        type: "FungibleESDT",
-        identifier: "MEX-455c57",
-        name: "MEX",
-        ticker: "MEX",
-        owner: "erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97",
+        type: "FungibleDCDT",
+        identifier: "MOA-455c57",
+        name: "MOA",
+        ticker: "MOA",
+        owner: "drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq",
         decimals: 18,
         isPaused: false,
         assets: {
-          website: "https://xexchange.com",
-          description: "wEGLD is an ESDT token that has the same value as EGLD, the native coin of the MultiversX blockchain.",
+          website: "https://dharitrix.com",
+          description: "wREWA is an DCDT token that has the same value as REWA, the native coin of the DharitrI blockchain.",
           status: "active",
-          pngUrl: "https://media.elrond.com/tokens/asset/WEGLD-bd4d79/logo.png",
-          svgUrl: "https://media.elrond.com/tokens/asset/WEGLD-bd4d79/logo.svg",
+          pngUrl: "https://media.numbat.com/tokens/asset/WREWA-bd4d79/logo.png",
+          svgUrl: "https://media.numbat.com/tokens/asset/WREWA-bd4d79/logo.svg",
           ledgerSignature: "3044022062a68d4bdd649aebb5e4ed5c6284e211c689c3b8142e59a47b01cc9997b16dfa0220475b064836849b9c4aa9c5ff18daed91a64f847bd96aa0a26768349f2cd0c24f",
         },
         transactions: 5998186,
@@ -676,7 +676,7 @@ describe('Token Service', () => {
     describe('getAllTokens', () => {
       it('should return nodes from API when isNodesFetchFeatureEnabled is true', async () => {
         const mockTokens: Partial<Token>[] = [{ identifier: 'mockIdentifier' }];
-        const url = 'https://testnet-api.multiversx.com';
+        const url = 'https://testnet-api.dharitri.org';
 
         jest.spyOn(apiConfigService, 'isTokensFetchFeatureEnabled').mockReturnValue(true);
         jest.spyOn(apiConfigService, 'getTokensFetchServiceUrl').mockReturnValue(url);
@@ -696,24 +696,24 @@ describe('Token Service', () => {
         const mockTokens: Partial<TokenDetailed>[] = mockTokenProperties.map(properties => ApiUtils.mergeObjects(new TokenDetailed(), properties));
         const mockTokenAssets: Partial<TokenAssets> = { name: 'mockName' };
         const mockNftCollections: Partial<NftCollection>[] = [{ collection: 'mockCollection' }];
-        const mockTokenSupply: Partial<EsdtSupply> = { totalSupply: '1000000000000000000', circulatingSupply: '500000000000000000' };
+        const mockTokenSupply: Partial<DcdtSupply> = { totalSupply: '1000000000000000000', circulatingSupply: '500000000000000000' };
 
         jest.spyOn(apiConfigService, 'isTokensFetchFeatureEnabled').mockReturnValue(false);
-        jest.spyOn(esdtService, 'getAllFungibleTokenProperties').mockResolvedValue(mockTokenProperties as TokenProperties[]);
+        jest.spyOn(dcdtService, 'getAllFungibleTokenProperties').mockResolvedValue(mockTokenProperties as TokenProperties[]);
         jest.spyOn(assetsService, 'getTokenAssets').mockResolvedValue(mockTokenAssets as TokenAssets);
-        jest.spyOn(assetsService, 'getAllTokenAssets').mockResolvedValue({ mockIdentifier: mockTokenAssets, 'EGLD-000000': mockTokenAssets } as any);
+        jest.spyOn(assetsService, 'getAllTokenAssets').mockResolvedValue({ mockIdentifier: mockTokenAssets, 'REWA-000000': mockTokenAssets } as any);
         jest.spyOn(collectionService, 'getNftCollections').mockResolvedValue(mockNftCollections as NftCollection[]);
 
         jest.spyOn(tokenService as any, 'batchProcessTokens').mockImplementation(() => Promise.resolve());
-        jest.spyOn(tokenService as any, 'applyMexLiquidity').mockImplementation(() => Promise.resolve());
-        jest.spyOn(tokenService as any, 'applyMexPrices').mockImplementation(() => Promise.resolve());
-        jest.spyOn(tokenService as any, 'applyMexPairType').mockImplementation(() => Promise.resolve());
-        jest.spyOn(tokenService as any, 'applyMexPairTradesCount').mockImplementation(() => Promise.resolve());
+        jest.spyOn(tokenService as any, 'applyMoaLiquidity').mockImplementation(() => Promise.resolve());
+        jest.spyOn(tokenService as any, 'applyMoaPrices').mockImplementation(() => Promise.resolve());
+        jest.spyOn(tokenService as any, 'applyMoaPairType').mockImplementation(() => Promise.resolve());
+        jest.spyOn(tokenService as any, 'applyMoaPairTradesCount').mockImplementation(() => Promise.resolve());
         jest.spyOn(cacheService as any, 'batchApplyAll').mockImplementation(() => Promise.resolve());
-        jest.spyOn(dataApiService, 'getEsdtTokenPrice').mockResolvedValue(undefined);
-        jest.spyOn(dataApiService, 'getEgldPrice').mockResolvedValue(100);
+        jest.spyOn(dataApiService, 'getDcdtTokenPrice').mockResolvedValue(undefined);
+        jest.spyOn(dataApiService, 'getRewaPrice').mockResolvedValue(100);
         jest.spyOn(tokenService as any, 'fetchTokenDataFromUrl').mockResolvedValue(100);
-        jest.spyOn(esdtService, 'getTokenSupply').mockResolvedValue(mockTokenSupply as EsdtSupply);
+        jest.spyOn(dcdtService, 'getTokenSupply').mockResolvedValue(mockTokenSupply as DcdtSupply);
 
         // eslint-disable-next-line require-await
         jest.spyOn(cacheService, 'getOrSet').mockImplementation(async (_key, getter) => getter());
@@ -721,7 +721,7 @@ describe('Token Service', () => {
         const result = await tokenService.getAllTokens();
 
         expect(apiConfigService.isTokensFetchFeatureEnabled).toHaveBeenCalled();
-        expect(esdtService.getAllFungibleTokenProperties).toHaveBeenCalled();
+        expect(dcdtService.getAllFungibleTokenProperties).toHaveBeenCalled();
 
         expect(assetsService.getAllTokenAssets).toHaveBeenCalledTimes(1);
 
@@ -729,14 +729,14 @@ describe('Token Service', () => {
           mockToken.name = mockTokenAssets.name;
         });
 
-        expect(esdtService.getAllFungibleTokenProperties).toHaveBeenCalled();
-        expect(assetsService.getTokenAssets).toHaveBeenCalledWith('EGLD-000000');
+        expect(dcdtService.getAllFungibleTokenProperties).toHaveBeenCalled();
+        expect(assetsService.getTokenAssets).toHaveBeenCalledWith('REWA-000000');
 
 
-        expect((collectionService as any).getNftCollections).toHaveBeenCalledWith(expect.anything(), { type: [TokenType.MetaESDT] });
+        expect((collectionService as any).getNftCollections).toHaveBeenCalledWith(expect.anything(), { type: [TokenType.MetaDCDT] });
         mockNftCollections.forEach(collection => {
           mockTokens.push(new TokenDetailed({
-            type: TokenType.MetaESDT,
+            type: TokenType.MetaDCDT,
             subType: collection.subType,
             identifier: collection.collection,
             name: collection.name,
@@ -759,49 +759,49 @@ describe('Token Service', () => {
         expect(batchProcessCall.map((t: any) => t.identifier)).toContain('mockIdentifier');
         expect(batchProcessCall.map((t: any) => t.identifier)).toContain('mockCollection');
 
-        expect((tokenService as any).applyMexLiquidity).toHaveBeenCalledTimes(1);
-        expect((tokenService as any).applyMexPrices).toHaveBeenCalledTimes(1);
-        expect((tokenService as any).applyMexPairType).toHaveBeenCalledTimes(1);
-        expect((tokenService as any).applyMexPairTradesCount).toHaveBeenCalledTimes(1);
+        expect((tokenService as any).applyMoaLiquidity).toHaveBeenCalledTimes(1);
+        expect((tokenService as any).applyMoaPrices).toHaveBeenCalledTimes(1);
+        expect((tokenService as any).applyMoaPairType).toHaveBeenCalledTimes(1);
+        expect((tokenService as any).applyMoaPairTradesCount).toHaveBeenCalledTimes(1);
         expect((cacheService as any).batchApplyAll).toHaveBeenCalled();
 
         for (const mockToken of mockTokens) {
           const priceSourcetype = mockToken.assets?.priceSource?.type;
           if (priceSourcetype === 'dataApi') {
-            expect(dataApiService.getEsdtTokenPrice).toHaveBeenCalledWith(mockToken.identifier);
+            expect(dataApiService.getDcdtTokenPrice).toHaveBeenCalledWith(mockToken.identifier);
           } else if (priceSourcetype === 'customUrl' && mockToken.assets?.priceSource?.url) {
             const pathToPrice = mockToken.assets?.priceSource?.path ?? "0.usdPrice";
             expect((tokenService as any).fetchTokenDataFromUrl).toHaveBeenCalledWith(mockToken.assets?.priceSource?.url, pathToPrice);
           }
 
-          expect(esdtService.getTokenSupply).toHaveBeenCalledWith(mockToken.identifier);
+          expect(dcdtService.getTokenSupply).toHaveBeenCalledWith(mockToken.identifier);
         }
 
         expect(result).toBeDefined();
         expect(Array.isArray(result)).toBe(true);
         expect(result.length).toBe(3);
 
-        const nonEgldTokens = result.filter(t => t.identifier !== 'EGLD-000000');
-        nonEgldTokens.forEach(token => {
+        const nonRewaTokens = result.filter(t => t.identifier !== 'REWA-000000');
+        nonRewaTokens.forEach(token => {
           expect(token.supply).toBe(mockTokenSupply.totalSupply);
           expect(token.circulatingSupply).toBe(mockTokenSupply.circulatingSupply);
         });
 
         expect(result.map(t => t.identifier)).toContain('mockIdentifier');
         expect(result.map(t => t.identifier)).toContain('mockCollection');
-        expect(result.map(t => t.identifier)).toContain('EGLD-000000');
+        expect(result.map(t => t.identifier)).toContain('REWA-000000');
 
-        const egldToken = result.find(t => t.identifier === 'EGLD-000000');
-        expect(egldToken).toBeDefined();
-        expect(egldToken?.price).toBe(100);
-        expect(egldToken?.supply).toBe('0');
-        expect(egldToken?.circulatingSupply).toBe('0');
+        const rewaToken = result.find(t => t.identifier === 'REWA-000000');
+        expect(rewaToken).toBeDefined();
+        expect(rewaToken?.price).toBe(100);
+        expect(rewaToken?.supply).toBe('0');
+        expect(rewaToken?.circulatingSupply).toBe('0');
       });
     });
 
     it('adjusts the order depending on the price source and market cap', async () => {
       jest.spyOn(tokenService['apiConfigService'], 'isTokensFetchFeatureEnabled').mockReturnValue(false);
-      jest.spyOn(tokenService['esdtService'], 'getAllFungibleTokenProperties').mockResolvedValue([
+      jest.spyOn(tokenService['dcdtService'], 'getAllFungibleTokenProperties').mockResolvedValue([
         new TokenProperties({ identifier: 'token1' }),
         new TokenProperties({ identifier: 'token2' }), // <- will have custom price source
         new TokenProperties({ identifier: 'token3' }),
@@ -822,7 +822,7 @@ describe('Token Service', () => {
         token3: new TokenAssets({ name: 'Token token3' }),
         token4: new TokenAssets({ name: 'Token token4' }),
         token5: new TokenAssets({ name: 'Token token5' }),
-        'EGLD-000000': new TokenAssets({ name: 'EGLD' }),
+        'REWA-000000': new TokenAssets({ name: 'REWA' }),
       };
       jest.spyOn(tokenService['assetsService'], 'getAllTokenAssets').mockResolvedValue(mockAllAssets);
 
@@ -833,11 +833,11 @@ describe('Token Service', () => {
 
       jest.spyOn(tokenService['collectionService'], 'getNftCollections').mockResolvedValue([]);
 
-      jest.spyOn(tokenService['dataApiService'], 'getEgldPrice').mockResolvedValue(0);
-      jest.spyOn(tokenService['dataApiService'], 'getEsdtTokenPrice').mockImplementation((identifier: string) => {
+      jest.spyOn(tokenService['dataApiService'], 'getRewaPrice').mockResolvedValue(0);
+      jest.spyOn(tokenService['dataApiService'], 'getDcdtTokenPrice').mockImplementation((identifier: string) => {
         return Promise.resolve(identifier === 'token4' ? undefined : 1);
       });
-      jest.spyOn(tokenService['esdtService'], 'getTokenSupply').mockResolvedValue({
+      jest.spyOn(tokenService['dcdtService'], 'getTokenSupply').mockResolvedValue({
         minted: '1000000',
         initialMinted: '1000000',
         burned: '0',
@@ -847,10 +847,10 @@ describe('Token Service', () => {
       });
 
       // Fake other dependencies
-      jest.spyOn(tokenService as any, 'applyMexLiquidity').mockResolvedValue(undefined);
-      jest.spyOn(tokenService as any, 'applyMexPrices').mockResolvedValue(undefined);
-      jest.spyOn(tokenService as any, 'applyMexPairType').mockResolvedValue(undefined);
-      jest.spyOn(tokenService as any, 'applyMexPairTradesCount').mockResolvedValue(undefined);
+      jest.spyOn(tokenService as any, 'applyMoaLiquidity').mockResolvedValue(undefined);
+      jest.spyOn(tokenService as any, 'applyMoaPrices').mockResolvedValue(undefined);
+      jest.spyOn(tokenService as any, 'applyMoaPairType').mockResolvedValue(undefined);
+      jest.spyOn(tokenService as any, 'applyMoaPairTradesCount').mockResolvedValue(undefined);
       jest.spyOn(tokenService['apiService'] as any, 'get').mockResolvedValue({ data: [{ usdPrice: 1.0 }] });
       jest.spyOn(tokenService['cachingService'], 'batchApplyAll').mockImplementation(
         // eslint-disable-next-line require-await
@@ -914,11 +914,11 @@ describe('Token Service', () => {
       expect(result).toEqual(mockTokens);
       expect(cachedValueMock).toHaveBeenCalledTimes(1);
       expect(cachedValueMock).toHaveBeenCalledWith(
-        CacheInfo.AllEsdtTokens.key,
+        CacheInfo.AllDcdtTokens.key,
         expect.any(Function),
-        CacheInfo.AllEsdtTokens.ttl,
+        CacheInfo.AllDcdtTokens.ttl,
       );
-      expect(esdtService.getAllFungibleTokenProperties).not.toHaveBeenCalled();
+      expect(dcdtService.getAllFungibleTokenProperties).not.toHaveBeenCalled();
       expect(collectionService.getNftCollections).not.toHaveBeenCalled();
     });
   });
@@ -931,18 +931,18 @@ describe('Token Service', () => {
       status: TokenAssetStatus.active,
       pngUrl: 'https://example.com/token.png',
       svgUrl: 'https://example.com/token.svg',
-      ledgerSignature: 'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97',
+      ledgerSignature: 'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq',
       lockedAccounts: {
-        'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97': '1000000000000000000',
-        'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x91': '500000000000000000',
+        'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq': '1000000000000000000',
+        'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x91': '500000000000000000',
       },
-      extraTokens: ['MEX-455c57', 'USDC-c76f1f'],
+      extraTokens: ['MOA-455c57', 'USDC-c76f1f'],
       preferredRankAlgorithm: NftRankAlgorithm.trait,
       priceSource: undefined,
     };
 
     it('should return undefined if there are no assets for the identifier', async () => {
-      const identifier = 'WEGLD-bd4d79';
+      const identifier = 'WREWA-bd4d79';
       const tokenAssetesMock = jest.spyOn(tokenService['assetsService'], 'getTokenAssets').mockReturnValueOnce(Promise.resolve(undefined));
 
       const result = await tokenService.getLogoPng(identifier);
@@ -953,7 +953,7 @@ describe('Token Service', () => {
     });
 
     it('should return the PNG URL if assets exist for the identifier', async () => {
-      const identifier = 'WEGLD-bd4d79';
+      const identifier = 'WREWA-bd4d79';
 
       const pngUrl = 'https://example.com/token.png';
       const tokenAssetesMock = jest.spyOn(tokenService['assetsService'], 'getTokenAssets').mockReturnValueOnce(Promise.resolve(assetsMock));
@@ -966,7 +966,7 @@ describe('Token Service', () => {
     });
 
     it('should return undefined if there are no assets for the identifier', async () => {
-      const identifier = 'WEGLD-bd4d79';
+      const identifier = 'WREWA-bd4d79';
       const tokenAssetesMock = jest.spyOn(tokenService['assetsService'], 'getTokenAssets').mockReturnValueOnce(Promise.resolve(undefined));
 
       const result = await tokenService.getLogoSvg(identifier);
@@ -977,7 +977,7 @@ describe('Token Service', () => {
     });
 
     it('should return the SVG URL if assets exist for the identifier', async () => {
-      const identifier = 'WEGLD-bd4d79';
+      const identifier = 'WREWA-bd4d79';
 
       const pngUrl = 'https://example.com/token.svg';
       const tokenAssetesMock = jest.spyOn(tokenService['assetsService'], 'getTokenAssets').mockReturnValueOnce(Promise.resolve(assetsMock));
@@ -991,13 +991,13 @@ describe('Token Service', () => {
   });
 
   describe('getTokenAccountsCount', () => {
-    const identifier = 'WEGLD-bd4d79';
+    const identifier = 'WREWA-bd4d79';
     const propertiesMock: TokenProperties = {
-      identifier: 'WEGLD-bd4d79',
-      name: 'WrappedEGLD',
-      type: EsdtType.FungibleESDT,
+      identifier: 'WREWA-bd4d79',
+      name: 'WrappedREWA',
+      type: DcdtType.FungibleDCDT,
       subType: undefined,
-      owner: 'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97',
+      owner: 'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq',
       wiped: '',
       decimals: 18,
       isPaused: false,
@@ -1018,7 +1018,7 @@ describe('Token Service', () => {
       timestamp: 1643824710,
       ownersHistory: [
         {
-          address: 'erd1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jpsglugga',
+          address: 'drt1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jps4rtttr',
           timestamp: 1643824710,
         },
       ],
@@ -1046,13 +1046,13 @@ describe('Token Service', () => {
   });
 
   describe('getTokenAccounts', () => {
-    const identifier = 'WEGLD-bd4d79';
+    const identifier = 'WREWA-bd4d79';
     const propertiesMock: TokenProperties = {
-      identifier: 'WEGLD-bd4d79',
-      name: 'WrappedEGLD',
-      type: EsdtType.FungibleESDT,
+      identifier: 'WREWA-bd4d79',
+      name: 'WrappedREWA',
+      type: DcdtType.FungibleDCDT,
       subType: undefined,
-      owner: 'erd1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsqj8x97',
+      owner: 'drt1ss6u80ruas2phpmr82r42xnkd6rxy40g9jl69frppl4qez9w2jpsaws9xq',
       wiped: '',
       decimals: 18,
       isPaused: false,
@@ -1073,21 +1073,21 @@ describe('Token Service', () => {
       timestamp: 1643824710,
       ownersHistory: [
         {
-          address: 'erd1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jpsglugga',
+          address: 'drt1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jps4rtttr',
           timestamp: 1643824710,
         },
       ],
     };
 
     const assets = {
-      erd16jruked88jgtsar78ej85hjp3qsd9jkjcw4swsn7k0teqh3wgcqqgyrupq: new AccountAssets({
+      drt16jruked88jgtsar78ej85hjp3qsd9jkjcw4swsn7k0teqh3wgcqq4c5lz7: new AccountAssets({
         name: 'Exchange: Tests',
         description: '',
         tags: ['exchange', 'tests'],
         iconPng:
-          'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/test.png',
+          'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/test.png',
         iconSvg:
-          'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/test.svg',
+          'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/test.svg',
       }),
     };
 
@@ -1129,7 +1129,7 @@ describe('Token Service', () => {
       const results = await tokenService.getTokenAccounts(new QueryPagination({ size: 1 }), identifier);
       if (results) {
         for (const result of results) {
-          expect(result.address).toStrictEqual("erd1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jpsglugga");
+          expect(result.address).toStrictEqual("drt1qqqqqqqqqqqqqpgq0lzzvt2faev4upyf586tg38s84d7zsaj2jps4rtttr");
           expect(result.hasOwnProperty('address')).toBe(true);
           expect(result.hasOwnProperty('balance')).toBe(true);
           expect(result.hasOwnProperty('assets')).toBe(true);

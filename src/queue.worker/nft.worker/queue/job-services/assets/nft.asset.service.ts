@@ -1,7 +1,7 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { Constants } from "@multiversx/sdk-nestjs-common";
-import { ApiService } from "@multiversx/sdk-nestjs-http";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { Constants } from "@dharitricore/sdk-nestjs-common";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
 import { HttpStatus, Injectable } from "@nestjs/common";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { NftMedia } from "src/endpoints/nfts/entities/nft.media";

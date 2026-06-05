@@ -1,4 +1,4 @@
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { ApiProperty } from "@nestjs/swagger";
 import { Identity } from "src/endpoints/identities/entities/identity";
 import { BlockProofDto } from "./block.proof";

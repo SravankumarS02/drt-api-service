@@ -1,13 +1,13 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { AccountHistory } from "./account.history";
 
-export class AccountEsdtHistory extends AccountHistory {
-  constructor(init?: Partial<AccountEsdtHistory>) {
+export class AccountDcdtHistory extends AccountHistory {
+  constructor(init?: Partial<AccountDcdtHistory>) {
     super();
     Object.assign(this, init);
   }
 
-  @ApiProperty({ type: String, example: 'WEGLD-bd4d79' })
+  @ApiProperty({ type: String, example: 'WREWA-bd4d79' })
   token: string = '';
 
   @ApiProperty({ type: String, example: 'XPACHIEVE-5a0519-01' })

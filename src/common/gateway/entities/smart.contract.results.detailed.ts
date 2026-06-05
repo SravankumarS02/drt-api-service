@@ -6,7 +6,7 @@ export class GatewaySmartContractResults extends SmartContractResult {
     Object.assign(this, init);
   }
   tokens: string[] = [];
-  esdtValues: string[] = [];
+  dcdtValues: string[] = [];
   receivers: string[] = [];
   receiversShardIDs: number[] = [];
   operation: string = '';

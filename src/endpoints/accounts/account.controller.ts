@@ -24,15 +24,15 @@ import { CollectionService } from '../collections/collection.service';
 import { NftCollectionWithRoles } from '../collections/entities/nft.collection.with.roles';
 import { SortOrder } from 'src/common/entities/sort.order';
 import { AccountHistory } from "./entities/account.history";
-import { AccountEsdtHistory } from "./entities/account.esdt.history";
-import { EsdtDataSource } from '../esdt/entities/esdt.data.source';
+import { AccountDcdtHistory } from "./entities/account.dcdt.history";
+import { DcdtDataSource } from '../dcdt/entities/dcdt.data.source';
 import { TransferService } from '../transfers/transfer.service';
 import { Transaction } from '../transactions/entities/transaction';
 import { ProviderStake } from '../stake/entities/provider.stake';
 import { TokenDetailedWithBalance } from '../tokens/entities/token.detailed.with.balance';
 import { NftCollectionAccount } from '../collections/entities/nft.collection.account';
 import { TokenWithRoles } from '../tokens/entities/token.with.roles';
-import { ParseAddressPipe, ParseTokenPipe, OriginLogger, ParseArrayPipe, ParseBlockHashPipe, ParseCollectionPipe, ParseNftPipe, ParseBoolPipe, ParseEnumArrayPipe, ParseEnumPipe, ParseIntPipe, ParseTokenOrNftPipe, ParseTransactionHashPipe, ParseAddressArrayPipe, ApplyComplexity, ParseNftArrayPipe } from '@multiversx/sdk-nestjs-common';
+import { ParseAddressPipe, ParseTokenPipe, OriginLogger, ParseArrayPipe, ParseBlockHashPipe, ParseCollectionPipe, ParseNftPipe, ParseBoolPipe, ParseEnumArrayPipe, ParseEnumPipe, ParseIntPipe, ParseTokenOrNftPipe, ParseTransactionHashPipe, ParseAddressArrayPipe, ApplyComplexity, ParseNftArrayPipe } from '@dharitricore/sdk-nestjs-common';
 import { QueryPagination } from 'src/common/entities/query.pagination';
 import { TransactionQueryOptions } from '../transactions/entities/transactions.query.options';
 import { TokenWithRolesFilter } from '../tokens/entities/token.with.roles.filter';
@@ -50,12 +50,12 @@ import { AccountVerification } from './entities/account.verification';
 import { AccountQueryOptions } from './entities/account.query.options';
 import { AccountSort } from './entities/account.sort';
 import { AccountHistoryFilter } from './entities/account.history.filter';
-import { ParseArrayPipeOptions } from '@multiversx/sdk-nestjs-common/lib/pipes/entities/parse.array.options';
+import { ParseArrayPipeOptions } from '@dharitricore/sdk-nestjs-common/lib/pipes/entities/parse.array.options';
 import { NodeStatusRaw } from '../nodes/entities/node.status';
 import { AccountKeyFilter } from './entities/account.key.filter';
 import { ScamType } from 'src/common/entities/scam-type.enum';
 import { DeepHistoryInterceptor } from 'src/interceptors/deep-history.interceptor';
-import { MexPairType } from '../mex/entities/mex.pair.type';
+import { MoaPairType } from '../moa/entities/moa.pair.type';
 import { NftSubType } from '../nfts/entities/nft.sub.type';
 import { AccountContract } from './entities/account.contract';
 import { AccountFetchOptions } from './entities/account.fetch.options';
@@ -269,9 +269,9 @@ export class AccountController {
   @ApiQuery({ name: 'name', description: 'Search by token name', required: false })
   @ApiQuery({ name: 'identifier', description: 'Search by token identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'A comma-separated list of identifiers to filter by', required: false, type: String })
-  @ApiQuery({ name: 'includeMetaESDT', description: 'Include MetaESDTs in response', required: false, type: Boolean })
+  @ApiQuery({ name: 'includeMetaDCDT', description: 'Include MetaDCDTs in response', required: false, type: Boolean })
   @ApiQuery({ name: 'timestamp', description: 'Retrieve entries from timestamp', required: false, type: Number })
-  @ApiQuery({ name: 'mexPairType', description: 'Token Mex Pair', required: false, enum: MexPairType })
+  @ApiQuery({ name: 'moaPairType', description: 'Token Moa Pair', required: false, enum: MoaPairType })
   @ApiOkResponse({ type: [TokenWithBalance] })
   async getAccountTokens(
     @Param('address', ParseAddressPipe) address: string,
@@ -283,12 +283,12 @@ export class AccountController {
     @Query('name') name?: string,
     @Query('identifier') identifier?: string,
     @Query('identifiers', ParseArrayPipe) identifiers?: string[],
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
     @Query('timestamp', ParseIntPipe) _timestamp?: number,
-    @Query('mexPairType', new ParseEnumArrayPipe(MexPairType)) mexPairType?: MexPairType[],
+    @Query('moaPairType', new ParseEnumArrayPipe(MoaPairType)) moaPairType?: MoaPairType[],
   ): Promise<TokenWithBalance[]> {
     try {
-      return await this.tokenService.getTokensForAddress(address, new QueryPagination({ from, size }), new TokenFilter({ type, subType, search, name, identifier, identifiers, includeMetaESDT, mexPairType }));
+      return await this.tokenService.getTokensForAddress(address, new QueryPagination({ from, size }), new TokenFilter({ type, subType, search, name, identifier, identifiers, includeMetaDCDT, moaPairType }));
     } catch (error) {
       this.logger.error(`Error in getAccountTokens for address ${address}`);
       this.logger.error(error);
@@ -305,9 +305,9 @@ export class AccountController {
   @ApiQuery({ name: 'name', description: 'Search by token name', required: false })
   @ApiQuery({ name: 'identifier', description: 'Search by token identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'A comma-separated list of identifiers to filter by', required: false, type: String })
-  @ApiQuery({ name: 'includeMetaESDT', description: 'Include MetaESDTs in response', required: false, type: Boolean })
+  @ApiQuery({ name: 'includeMetaDCDT', description: 'Include MetaDCDTs in response', required: false, type: Boolean })
   @ApiQuery({ name: 'timestamp', description: 'Retrieve entries from timestamp', required: false, type: Number })
-  @ApiQuery({ name: 'mexPairType', description: 'Token Mex Pair', required: false, enum: MexPairType })
+  @ApiQuery({ name: 'moaPairType', description: 'Token Moa Pair', required: false, enum: MoaPairType })
   @ApiOkResponse({ type: Number })
   async getTokenCount(
     @Param('address', ParseAddressPipe) address: string,
@@ -316,12 +316,12 @@ export class AccountController {
     @Query('name') name?: string,
     @Query('identifier') identifier?: string,
     @Query('identifiers', ParseArrayPipe) identifiers?: string[],
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
     @Query('timestamp', ParseIntPipe) _timestamp?: number,
-    @Query('mexPairType', new ParseEnumArrayPipe(MexPairType)) mexPairType?: MexPairType[],
+    @Query('moaPairType', new ParseEnumArrayPipe(MoaPairType)) moaPairType?: MoaPairType[],
   ): Promise<number> {
     try {
-      return await this.tokenService.getTokenCountForAddress(address, new TokenFilter({ type, search, name, identifier, identifiers, includeMetaESDT, mexPairType }));
+      return await this.tokenService.getTokenCountForAddress(address, new TokenFilter({ type, search, name, identifier, identifiers, includeMetaDCDT, moaPairType }));
     } catch (error) {
       this.logger.error(`Error in getTokenCount for address ${address}`);
       this.logger.error(error);
@@ -340,12 +340,12 @@ export class AccountController {
     @Query('name') name?: string,
     @Query('identifier') identifier?: string,
     @Query('identifiers', ParseArrayPipe) identifiers?: string[],
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
     @Query('timestamp', ParseIntPipe) _timestamp?: number,
-    @Query('mexPairType', new ParseEnumArrayPipe(MexPairType)) mexPairType?: MexPairType[],
+    @Query('moaPairType', new ParseEnumArrayPipe(MoaPairType)) moaPairType?: MoaPairType[],
   ): Promise<number> {
     try {
-      return await this.tokenService.getTokenCountForAddress(address, new TokenFilter({ type, search, name, identifier, identifiers, includeMetaESDT, mexPairType }));
+      return await this.tokenService.getTokenCountForAddress(address, new TokenFilter({ type, search, name, identifier, identifiers, includeMetaDCDT, moaPairType }));
     } catch (error) {
       this.logger.error(`Error in getTokenCount for address ${address}`);
       this.logger.error(error);
@@ -373,12 +373,12 @@ export class AccountController {
   }
 
   @Get("/accounts/:address/roles/collections")
-  @ApiOperation({ summary: 'Account collections', description: 'Returns NFT/SFT/MetaESDT collections where the account is owner or has some special roles assigned to it' })
+  @ApiOperation({ summary: 'Account collections', description: 'Returns NFT/SFT/MetaDCDT collections where the account is owner or has some special roles assigned to it' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
   @ApiQuery({ name: 'owner', description: 'Filter by collection owner', required: false })
   @ApiQuery({ name: 'canCreate', description: 'Filter by property canCreate (boolean)', required: false })
   @ApiQuery({ name: 'canBurn', description: 'Filter by property canBurn (boolean)', required: false })
@@ -386,7 +386,7 @@ export class AccountController {
   @ApiQuery({ name: 'canUpdateAttributes', description: 'Filter by property canUpdateAttributes (boolean)', required: false })
   @ApiQuery({ name: 'canAddUri', description: 'Filter by property canAddUri (boolean)', required: false })
   @ApiQuery({ name: 'canTransferRole', description: 'Filter by property canTransferRole (boolean)', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude collections of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude collections of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiOkResponse({ type: [NftCollectionWithRoles] })
   async getAccountCollectionsWithRoles(
     @Param('address', ParseAddressPipe) address: string,
@@ -402,7 +402,7 @@ export class AccountController {
     @Query('canUpdateAttributes', ParseBoolPipe) canUpdateAttributes?: boolean,
     @Query('canAddUri', ParseBoolPipe) canAddUri?: boolean,
     @Query('canTransferRole', ParseBoolPipe) canTransferRole?: boolean,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<NftCollectionWithRoles[]> {
     return await this.collectionService.getCollectionsWithRolesForAddress(
       address,
@@ -417,20 +417,20 @@ export class AccountController {
         canUpdateAttributes,
         canAddUri,
         canTransferRole,
-        excludeMetaESDT,
+        excludeMetaDCDT,
       }), new QueryPagination({ from, size }));
   }
 
   @Get("/accounts/:address/roles/collections/count")
-  @ApiOperation({ summary: 'Account collection count', description: 'Returns the total number of NFT/SFT/MetaESDT collections where the account is owner or has some special roles assigned to it' })
+  @ApiOperation({ summary: 'Account collection count', description: 'Returns the total number of NFT/SFT/MetaDCDT collections where the account is owner or has some special roles assigned to it' })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
   @ApiQuery({ name: 'owner', description: 'Filter by collection owner', required: false })
   @ApiQuery({ name: 'canCreate', description: 'Filter by property canCreate (boolean)', required: false })
   @ApiQuery({ name: 'canBurn', description: 'Filter by property canCreate (boolean)', required: false })
   @ApiQuery({ name: 'canAddQuantity', description: 'Filter by property canAddQuantity (boolean)', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude collections of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude collections of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiOkResponse({ type: Number })
   async getCollectionWithRolesCount(
     @Param('address', ParseAddressPipe) address: string,
@@ -441,9 +441,9 @@ export class AccountController {
     @Query('canCreate', ParseBoolPipe) canCreate?: boolean,
     @Query('canBurn', ParseBoolPipe) canBurn?: boolean,
     @Query('canAddQuantity', ParseBoolPipe) canAddQuantity?: boolean,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
-    return await this.collectionService.getCollectionCountForAddressWithRoles(address, new CollectionFilter({ search, type, subType, owner, canCreate, canBurn, canAddQuantity, excludeMetaESDT }));
+    return await this.collectionService.getCollectionCountForAddressWithRoles(address, new CollectionFilter({ search, type, subType, owner, canCreate, canBurn, canAddQuantity, excludeMetaDCDT }));
   }
 
   @Get("/accounts/:address/roles/collections/c")
@@ -457,15 +457,15 @@ export class AccountController {
     @Query('canCreate', ParseBoolPipe) canCreate?: boolean,
     @Query('canBurn', ParseBoolPipe) canBurn?: boolean,
     @Query('canAddQuantity', ParseBoolPipe) canAddQuantity?: boolean,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
     return await this.collectionService.getCollectionCountForAddressWithRoles(address, new CollectionFilter({
-      search, type, subType, owner, canCreate, canBurn, canAddQuantity, excludeMetaESDT,
+      search, type, subType, owner, canCreate, canBurn, canAddQuantity, excludeMetaDCDT,
     }));
   }
 
   @Get("/accounts/:address/roles/collections/:collection")
-  @ApiOperation({ summary: 'Account collection details', description: 'Returns details about a specific NFT/SFT/MetaESDT collection from a given address' })
+  @ApiOperation({ summary: 'Account collection details', description: 'Returns details about a specific NFT/SFT/MetaDCDT collection from a given address' })
   @ApiOkResponse({ type: NftCollectionWithRoles })
   async getAccountCollection(
     @Param('address', ParseAddressPipe) address: string,
@@ -487,7 +487,7 @@ export class AccountController {
   @ApiQuery({ name: 'owner', description: 'Filter by token owner', required: false })
   @ApiQuery({ name: 'canMint', description: 'Filter by property canMint (boolean)', required: false })
   @ApiQuery({ name: 'canBurn', description: 'Filter by property canBurn (boolean)', required: false })
-  @ApiQuery({ name: 'includeMetaESDT', description: 'Include MetaESDTs in response', required: false, type: Boolean })
+  @ApiQuery({ name: 'includeMetaDCDT', description: 'Include MetaDCDTs in response', required: false, type: Boolean })
   @ApiOkResponse({ type: [TokenWithRoles] })
   async getAccountTokensWithRoles(
     @Param('address', ParseAddressPipe) address: string,
@@ -497,9 +497,9 @@ export class AccountController {
     @Query('owner', ParseAddressPipe) owner?: string,
     @Query('canMint', ParseBoolPipe) canMint?: boolean,
     @Query('canBurn', ParseBoolPipe) canBurn?: boolean,
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
   ): Promise<TokenWithRoles[]> {
-    return await this.tokenService.getTokensWithRolesForAddress(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaESDT }), new QueryPagination({ from, size }));
+    return await this.tokenService.getTokensWithRolesForAddress(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaDCDT }), new QueryPagination({ from, size }));
   }
 
   @Get("/accounts/:address/roles/tokens/count")
@@ -508,7 +508,7 @@ export class AccountController {
   @ApiQuery({ name: 'owner', description: 'Filter by token owner', required: false })
   @ApiQuery({ name: 'canMint', description: 'Filter by property canMint (boolean)', required: false })
   @ApiQuery({ name: 'canBurn', description: 'Filter by property canCreate (boolean)', required: false })
-  @ApiQuery({ name: 'includeMetaESDT', description: 'Include MetaESDTs in response', required: false, type: Boolean })
+  @ApiQuery({ name: 'includeMetaDCDT', description: 'Include MetaDCDTs in response', required: false, type: Boolean })
   @ApiOkResponse({ type: Number })
   async getTokensWithRolesCount(
     @Param('address', ParseAddressPipe) address: string,
@@ -516,9 +516,9 @@ export class AccountController {
     @Query('owner', ParseAddressPipe) owner?: string,
     @Query('canMint', ParseBoolPipe) canMint?: boolean,
     @Query('canBurn', ParseBoolPipe) canBurn?: boolean,
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
   ): Promise<number> {
-    return await this.tokenService.getTokensWithRolesForAddressCount(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaESDT }));
+    return await this.tokenService.getTokensWithRolesForAddressCount(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaDCDT }));
   }
 
   @Get("/accounts/:address/roles/tokens/c")
@@ -529,9 +529,9 @@ export class AccountController {
     @Query('owner', ParseAddressPipe) owner?: string,
     @Query('canMint', ParseBoolPipe) canMint?: boolean,
     @Query('canBurn', ParseBoolPipe) canBurn?: boolean,
-    @Query('includeMetaESDT', ParseBoolPipe) includeMetaESDT?: boolean,
+    @Query('includeMetaDCDT', ParseBoolPipe) includeMetaDCDT?: boolean,
   ): Promise<number> {
-    return await this.tokenService.getTokensWithRolesForAddressCount(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaESDT }));
+    return await this.tokenService.getTokensWithRolesForAddressCount(address, new TokenWithRolesFilter({ search, owner, canMint, canBurn, includeMetaDCDT }));
   }
 
   @Get("/accounts/:address/roles/tokens/:identifier")
@@ -550,13 +550,13 @@ export class AccountController {
   }
 
   @Get("/accounts/:address/collections")
-  @ApiOperation({ summary: 'Account collections', description: 'Returns NFT/SFT/MetaESDT collections where the account owns one or more NFTs' })
+  @ApiOperation({ summary: 'Account collections', description: 'Returns NFT/SFT/MetaDCDT collections where the account owns one or more NFTs' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude collections of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude collections of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiOkResponse({ type: [NftCollectionAccount] })
   async getAccountNftCollections(
     @Param('address', ParseAddressPipe) address: string,
@@ -565,29 +565,29 @@ export class AccountController {
     @Query('search') search?: string,
     @Query('type', new ParseEnumArrayPipe(NftType)) type?: NftType[],
     @Query('subType', new ParseEnumArrayPipe(NftSubType)) subType?: NftSubType[],
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<NftCollectionAccount[]> {
     return await this.collectionService.getCollectionsForAddress(
       address,
-      new CollectionFilter({ search, type, subType, excludeMetaESDT }),
+      new CollectionFilter({ search, type, subType, excludeMetaDCDT }),
       new QueryPagination({ from, size }));
   }
 
   @Get("/accounts/:address/collections/count")
-  @ApiOperation({ summary: 'Account collection count', description: 'Returns the total number of NFT/SFT/MetaESDT collections where the account is owner or has some special roles assigned to it' })
+  @ApiOperation({ summary: 'Account collection count', description: 'Returns the total number of NFT/SFT/MetaDCDT collections where the account is owner or has some special roles assigned to it' })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude collections of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude collections of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiOkResponse({ type: Number })
   async getNftCollectionCount(
     @Param('address', ParseAddressPipe) address: string,
     @Query('search') search?: string,
     @Query('type', new ParseEnumArrayPipe(NftType)) type?: NftType[],
     @Query('subType', new ParseEnumArrayPipe(NftSubType)) subType?: NftSubType[],
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
-    return await this.collectionService.getCollectionCountForAddress(address, new CollectionFilter({ search, type, subType, excludeMetaESDT }));
+    return await this.collectionService.getCollectionCountForAddress(address, new CollectionFilter({ search, type, subType, excludeMetaDCDT }));
   }
 
   @Get("/accounts/:address/collections/c")
@@ -597,13 +597,13 @@ export class AccountController {
     @Query('search') search?: string,
     @Query('type', new ParseEnumArrayPipe(NftType)) type?: NftType[],
     @Query('subType', new ParseEnumArrayPipe(NftSubType)) subType?: NftSubType[],
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
-    return await this.collectionService.getCollectionCountForAddress(address, new CollectionFilter({ search, type, subType, excludeMetaESDT }));
+    return await this.collectionService.getCollectionCountForAddress(address, new CollectionFilter({ search, type, subType, excludeMetaDCDT }));
   }
 
   @Get("/accounts/:address/collections/:collection")
-  @ApiOperation({ summary: 'Account collection details', description: 'Returns details about a specific NFT/SFT/MetaESDT collection from a given address' })
+  @ApiOperation({ summary: 'Account collection details', description: 'Returns details about a specific NFT/SFT/MetaDCDT collection from a given address' })
   @ApiOkResponse({ type: NftCollectionAccount })
   async getAccountNftCollection(
     @Param('address', ParseAddressPipe) address: string,
@@ -620,13 +620,13 @@ export class AccountController {
   @Get("/accounts/:address/nfts")
   @UseInterceptors(DeepHistoryInterceptor)
   @ApiOkResponse({ type: [NftAccount] })
-  @ApiOperation({ summary: 'Account NFTs', description: 'Returns a list of all available NFTs/SFTs/MetaESDTs owned by the provided address' })
+  @ApiOperation({ summary: 'Account NFTs', description: 'Returns a list of all available NFTs/SFTs/MetaDCDTs owned by the provided address' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'Filter by identifiers, comma-separated', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
   @ApiQuery({ name: 'collection', description: 'Get all tokens by token collection. Deprecated, replaced by collections parameter', required: false, deprecated: true })
   @ApiQuery({ name: 'collections', description: 'Get all tokens by token collections, comma-separated', required: false })
   @ApiQuery({ name: 'name', description: 'Get all nfts by name', required: false })
@@ -634,11 +634,11 @@ export class AccountController {
   @ApiQuery({ name: 'creator', description: 'Return all NFTs associated with a given creator', required: false })
   @ApiQuery({ name: 'hasUris', description: 'Return all NFTs that have one or more uris', required: false })
   @ApiQuery({ name: 'includeFlagged', description: 'Include NFTs that are flagged or not', required: false })
-  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleESDT', required: false })
+  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleDCDT', required: false })
   @ApiQuery({ name: 'source', description: 'Data source of request', required: false })
   @ApiQuery({ name: 'withScamInfo', description: 'Include scam info in the response', required: false, type: Boolean })
   @ApiQuery({ name: 'computeScamInfo', description: 'Compute scam info in the response', required: false, type: Boolean })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude NFTs of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude NFTs of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiQuery({ name: 'fields', description: 'List of fields to filter by', required: false, isArray: true, style: 'form', explode: false })
   @ApiQuery({ name: 'isScam', description: 'Filter by scam status', required: false, type: Boolean })
   @ApiQuery({ name: 'scamType', description: 'Filter by type (scam/potentialScam)', required: false })
@@ -660,8 +660,8 @@ export class AccountController {
     @Query('hasUris', ParseBoolPipe) hasUris?: boolean,
     @Query('includeFlagged', ParseBoolPipe) includeFlagged?: boolean,
     @Query('withSupply', ParseBoolPipe) withSupply?: boolean,
-    @Query('source', new ParseEnumPipe(EsdtDataSource)) source?: EsdtDataSource,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('source', new ParseEnumPipe(DcdtDataSource)) source?: DcdtDataSource,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
     @Query('fields', ParseArrayPipe) fields?: string[],
     @Query('isScam', ParseBoolPipe) isScam?: boolean,
     @Query('scamType', new ParseEnumPipe(ScamType)) scamType?: ScamType,
@@ -687,7 +687,7 @@ export class AccountController {
         creator,
         hasUris,
         includeFlagged,
-        excludeMetaESDT,
+        excludeMetaDCDT,
         isScam,
         scamType,
       }),
@@ -699,10 +699,10 @@ export class AccountController {
 
   @Get("/accounts/:address/nfts/count")
   @UseInterceptors(DeepHistoryInterceptor)
-  @ApiOperation({ summary: 'Account NFT/SFT tokens count', description: 'Returns the total number of NFT/SFT tokens from a given address, as well as the total number of a certain type of ESDT ' })
+  @ApiOperation({ summary: 'Account NFT/SFT tokens count', description: 'Returns the total number of NFT/SFT tokens from a given address, as well as the total number of a certain type of DCDT ' })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'Filter by identifiers, comma-separated', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
   @ApiQuery({ name: 'subType', description: 'Filter by subType', required: false })
   @ApiQuery({ name: 'collection', description: 'Get all tokens by token collection', required: false })
   @ApiQuery({ name: 'collections', description: 'Get all tokens by token collections, comma-separated', required: false })
@@ -711,7 +711,7 @@ export class AccountController {
   @ApiQuery({ name: 'creator', description: 'Return all NFTs associated with a given creator', required: false })
   @ApiQuery({ name: 'hasUris', description: 'Return all NFTs that have one or more uris', required: false })
   @ApiQuery({ name: 'includeFlagged', description: 'Include NFTs that are flagged or not', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Exclude NFTs of type "MetaESDT" in the response', required: false, type: Boolean })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Exclude NFTs of type "MetaDCDT" in the response', required: false, type: Boolean })
   @ApiQuery({ name: 'isScam', description: 'Filter by scam status', required: false, type: Boolean })
   @ApiQuery({ name: 'scamType', description: 'Filter by type (scam/potentialScam)', required: false })
   @ApiQuery({ name: 'timestamp', description: 'Retrieve entry from timestamp', required: false, type: Number })
@@ -729,7 +729,7 @@ export class AccountController {
     @Query('creator', ParseAddressPipe) creator?: string,
     @Query('hasUris', ParseBoolPipe) hasUris?: boolean,
     @Query('includeFlagged', ParseBoolPipe) includeFlagged?: boolean,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
     @Query('isScam', ParseBoolPipe) isScam?: boolean,
     @Query('scamType', new ParseEnumPipe(ScamType)) scamType?: ScamType,
     @Query('timestamp', ParseIntPipe) _timestamp?: number,
@@ -746,7 +746,7 @@ export class AccountController {
       creator,
       hasUris,
       includeFlagged,
-      excludeMetaESDT,
+      excludeMetaDCDT,
       isScam,
       scamType,
     }));
@@ -768,12 +768,12 @@ export class AccountController {
     @Query('creator', ParseAddressPipe) creator?: string,
     @Query('hasUris', ParseBoolPipe) hasUris?: boolean,
     @Query('includeFlagged', ParseBoolPipe) includeFlagged?: boolean,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
     @Query('isScam', ParseBoolPipe) isScam?: boolean,
     @Query('scamType', new ParseEnumPipe(ScamType)) scamType?: ScamType,
     @Query('timestamp', ParseIntPipe) _timestamp?: number,
   ): Promise<number> {
-    return await this.nftService.getNftCountForAddress(address, new NftFilter({ search, identifiers, type, subType, collection, collections, name, tags, creator, hasUris, includeFlagged, excludeMetaESDT, isScam, scamType }));
+    return await this.nftService.getNftCountForAddress(address, new NftFilter({ search, identifiers, type, subType, collection, collections, name, tags, creator, hasUris, includeFlagged, excludeMetaDCDT, isScam, scamType }));
   }
 
   @Get("/accounts/:address/nfts/:nft")
@@ -895,7 +895,7 @@ export class AccountController {
   @ApiQuery({ name: 'senderOrReceiver', description: 'One address that current address interacted with', required: false })
   @ApiQuery({ name: 'isRelayed', description: 'Returns isRelayed transactions details', required: false, type: Boolean })
   @ApiQuery({ name: 'isScCall', description: 'Returns sc call transactions details', required: false, type: Boolean })
-  @ApiQuery({ name: 'withActionTransferValue', description: 'Returns value in USD and EGLD for transferred tokens within the action attribute', required: false })
+  @ApiQuery({ name: 'withActionTransferValue', description: 'Returns value in USD and REWA for transferred tokens within the action attribute', required: false })
   @ApiQuery({ name: 'withRelayedScresults', description: 'If set to true, will include smart contract results that resemble relayed transactions', required: false, type: Boolean })
   async getAccountTransactions(
     @Param('address', ParseAddressPipe) address: string,
@@ -1040,7 +1040,7 @@ export class AccountController {
   @ApiQuery({ name: 'senderOrReceiver', description: 'One address that current address interacted with', required: false })
   @ApiQuery({ name: 'withLogs', description: 'Return logs for transfers. When "withLogs" parameter is applied, complexity estimation is 200', required: false })
   @ApiQuery({ name: 'withOperations', description: 'Return operations for transfers. When "withOperations" parameter is applied, complexity estimation is 200', required: false })
-  @ApiQuery({ name: 'withActionTransferValue', description: 'Returns value in USD and EGLD for transferred tokens within the action attribute', required: false })
+  @ApiQuery({ name: 'withActionTransferValue', description: 'Returns value in USD and REWA for transferred tokens within the action attribute', required: false })
   @ApiQuery({ name: 'withRefunds', description: 'Include refund transactions', required: false })
   @ApiQuery({ name: 'withTxsRelayedByAddress', description: 'Include transactions that were relayed by the address', required: false })
   async getAccountTransfers(
@@ -1307,7 +1307,7 @@ export class AccountController {
   }
 
   @Get("/accounts/:address/history")
-  @ApiOperation({ summary: 'Account history', description: 'Return account EGLD balance history' })
+  @ApiOperation({ summary: 'Account history', description: 'Return account REWA balance history' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'before', description: 'Before timestamp or timestampMs', required: false })
@@ -1327,7 +1327,7 @@ export class AccountController {
   }
 
   @Get("/accounts/:address/history/count")
-  @ApiOperation({ summary: 'Account history count', description: 'Return account EGLD balance history count' })
+  @ApiOperation({ summary: 'Account history count', description: 'Return account REWA balance history count' })
   @ApiQuery({ name: 'before', description: 'Before timestamp or timestampMs', required: false })
   @ApiQuery({ name: 'after', description: 'After timestamp or timestampMs', required: false })
   @ApiOkResponse({ type: Number })
@@ -1362,16 +1362,16 @@ export class AccountController {
       new AccountHistoryFilter({ before, after }));
   }
 
-  @Get("/accounts/:address/esdthistory")
-  @ApiOperation({ summary: 'Account esdts history', description: 'Returns account esdts balance history' })
+  @Get("/accounts/:address/dcdthistory")
+  @ApiOperation({ summary: 'Account dcdts history', description: 'Returns account dcdts balance history' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'before', description: 'Before timestamp or timestampMs', required: false })
   @ApiQuery({ name: 'after', description: 'After timestamp or timestampMs', required: false })
-  @ApiQuery({ name: 'identifier', description: 'Filter by multiple esdt identifiers, comma-separated', required: false })
+  @ApiQuery({ name: 'identifier', description: 'Filter by multiple dcdt identifiers, comma-separated', required: false })
   @ApiQuery({ name: 'token', description: 'Token identifier', required: false })
-  @ApiOkResponse({ type: [AccountEsdtHistory] })
-  async getAccountEsdtHistory(
+  @ApiOkResponse({ type: [AccountDcdtHistory] })
+  async getAccountDcdtHistory(
     @Param('address', ParseAddressPipe) address: string,
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query('size', new DefaultValuePipe(25), ParseIntPipe) size: number,
@@ -1379,27 +1379,27 @@ export class AccountController {
     @Query('after', TimestampParsePipe) after?: number,
     @Query('identifier', ParseArrayPipe) identifier?: string[],
     @Query('token', ParseTokenPipe) token?: string,
-  ): Promise<AccountEsdtHistory[]> {
-    return await this.accountService.getAccountEsdtHistory(
+  ): Promise<AccountDcdtHistory[]> {
+    return await this.accountService.getAccountDcdtHistory(
       address,
       new QueryPagination({ from, size }),
       new AccountHistoryFilter({ before, after, identifiers: identifier, token }));
   }
 
-  @Get("/accounts/:address/esdthistory/count")
-  @ApiOperation({ summary: 'Account esdts history count', description: 'Returns account esdts balance history count' })
+  @Get("/accounts/:address/dcdthistory/count")
+  @ApiOperation({ summary: 'Account dcdts history count', description: 'Returns account dcdts balance history count' })
   @ApiQuery({ name: 'before', description: 'Before timestamp or timestampMs', required: false })
   @ApiQuery({ name: 'after', description: 'After timestamp or timestampMs', required: false })
-  @ApiQuery({ name: 'identifier', description: 'Filter by multiple esdt identifiers, comma-separated', required: false })
+  @ApiQuery({ name: 'identifier', description: 'Filter by multiple dcdt identifiers, comma-separated', required: false })
   @ApiQuery({ name: 'token', description: 'Token identifier', required: false })
-  async getAccountEsdtHistoryCount(
+  async getAccountDcdtHistoryCount(
     @Param('address', ParseAddressPipe) address: string,
     @Query('before', TimestampParsePipe) before?: number,
     @Query('after', TimestampParsePipe) after?: number,
     @Query('identifier', ParseArrayPipe) identifier?: string[],
     @Query('token', ParseTokenPipe) token?: string,
   ): Promise<number> {
-    return await this.accountService.getAccountEsdtHistoryCount(
+    return await this.accountService.getAccountDcdtHistoryCount(
       address,
       new AccountHistoryFilter({ before, after, identifiers: identifier, token }));
   }
@@ -1410,7 +1410,7 @@ export class AccountController {
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'before', description: 'Before timestamp or timestampMs', required: false })
   @ApiQuery({ name: 'after', description: 'After timestamp or timestampMs', required: false })
-  @ApiOkResponse({ type: [AccountEsdtHistory] })
+  @ApiOkResponse({ type: [AccountDcdtHistory] })
   async getAccountTokenHistory(
     @Param('address', ParseAddressPipe) address: string,
     @Param('tokenIdentifier', ParseTokenOrNftPipe) tokenIdentifier: string,
@@ -1418,7 +1418,7 @@ export class AccountController {
     @Query('size', new DefaultValuePipe(25), ParseIntPipe) size: number,
     @Query('before', TimestampParsePipe) before?: number,
     @Query('after', TimestampParsePipe) after?: number,
-  ): Promise<AccountEsdtHistory[]> {
+  ): Promise<AccountDcdtHistory[]> {
     const isToken = await this.tokenService.isToken(tokenIdentifier) || await this.collectionService.isCollection(tokenIdentifier) || await this.nftService.isNft(tokenIdentifier);
     if (!isToken) {
       throw new NotFoundException(`Token '${tokenIdentifier}' not found`);

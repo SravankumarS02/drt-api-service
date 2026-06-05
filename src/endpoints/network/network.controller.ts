@@ -5,7 +5,7 @@ import { Economics } from './entities/economics';
 import { NetworkService } from './network.service';
 import { Stats } from 'src/endpoints/network/entities/stats';
 import { About } from './entities/about';
-import { OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { OriginLogger } from '@dharitricore/sdk-nestjs-common';
 
 @Controller()
 @ApiTags('network')

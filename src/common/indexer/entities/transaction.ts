@@ -24,7 +24,7 @@ export interface Transaction {
   hasScResults: boolean;
   hasOperations: boolean;
   tokens: string[];
-  esdtValues: string[];
+  dcdtValues: string[];
   receivers: string[];
   receiversShardIDs: number[];
   operation: string;

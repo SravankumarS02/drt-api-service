@@ -1,9 +1,9 @@
-import { EsdtLockedAccount } from "./esdt.locked.account";
+import { DcdtLockedAccount } from "./dcdt.locked.account";
 import { ApiProperty } from "@nestjs/swagger";
-import { SwaggerUtils } from "@multiversx/sdk-nestjs-common";
+import { SwaggerUtils } from "@dharitricore/sdk-nestjs-common";
 
-export class EsdtSupply {
-  constructor(init?: Partial<EsdtSupply>) {
+export class DcdtSupply {
+  constructor(init?: Partial<DcdtSupply>) {
     Object.assign(this, init);
   }
 
@@ -23,5 +23,5 @@ export class EsdtSupply {
   initialMinted: string = '0';
 
   @ApiProperty()
-  lockedAccounts: EsdtLockedAccount[] | undefined = undefined;
+  lockedAccounts: DcdtLockedAccount[] | undefined = undefined;
 }

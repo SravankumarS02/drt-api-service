@@ -1,10 +1,10 @@
-export class MexSettingsFarmContracts {
-  constructor(init?: Partial<MexSettingsFarmContracts>) {
+export class MoaSettingsFarmContracts {
+  constructor(init?: Partial<MoaSettingsFarmContracts>) {
     Object.assign(this, init);
   }
 
-  egldMex: string = '';
-  egldUsd: string = '';
-  mex: string = '';
+  rewaMoa: string = '';
+  rewaUsd: string = '';
+  moa: string = '';
   exit: string = '';
 }

@@ -10,13 +10,13 @@ describe('Token Utils', () => {
 
   describe('getUrlHash', () => {
     it('Check function getUrlHash', () => {
-      expect(TokenHelpers.getUrlHash('https://media.elrond.com/nfts/asset/QmUUhAmBQKGkSqN775NZAAYUaqd8ssMadFg2UYSECSERz6/914.png')).toStrictEqual('947a3912');
+      expect(TokenHelpers.getUrlHash('https://media.numbat.com/nfts/asset/QmUUhAmBQKGkSqN775NZAAYUaqd8ssMadFg2UYSECSERz6/914.png')).toStrictEqual('947a3912');
     });
   });
 
   describe('getThumbnailUrlIdentifier', () => {
     it('Check function getThumbnailUrlIdentifier', () => {
-      expect(TokenHelpers.getThumbnailUrlIdentifier('MOS-b9b4b2-2710', 'https://media.elrond.com/nfts/asset/QmUUhAmBQKGkSqN775NZAAYUaqd8ssMadFg2UYSECSERz6/914.png'))
+      expect(TokenHelpers.getThumbnailUrlIdentifier('MOS-b9b4b2-2710', 'https://media.numbat.com/nfts/asset/QmUUhAmBQKGkSqN775NZAAYUaqd8ssMadFg2UYSECSERz6/914.png'))
         .toStrictEqual('MOS-b9b4b2-947a3912');
     });
   });

@@ -1,27 +1,27 @@
 import { registerEnumType } from '@nestjs/graphql';
 
-export enum EsdtSubType {
-  NonFungibleESDTv2 = 'NonFungibleESDTv2',
-  DynamicNonFungibleESDT = 'DynamicNonFungibleESDT',
-  DynamicSemiFungibleESDT = 'DynamicSemiFungibleESDT',
-  DynamicMetaESDT = 'DynamicMetaESDT',
+export enum DcdtSubType {
+  NonFungibleDCDTv2 = 'NonFungibleDCDTv2',
+  DynamicNonFungibleDCDT = 'DynamicNonFungibleDCDT',
+  DynamicSemiFungibleDCDT = 'DynamicSemiFungibleDCDT',
+  DynamicMetaDCDT = 'DynamicMetaDCDT',
 }
 
-registerEnumType(EsdtSubType, {
-  name: 'EsdtSubType',
-  description: 'Esdt sub type enum.',
+registerEnumType(DcdtSubType, {
+  name: 'DcdtSubType',
+  description: 'Dcdt sub type enum.',
   valuesMap: {
-    NonFungibleESDTv2: {
-      description: 'Non-fungible ESDT v2 sub type.',
+    NonFungibleDCDTv2: {
+      description: 'Non-fungible DCDT v2 sub type.',
     },
-    DynamicNonFungibleESDT: {
+    DynamicNonFungibleDCDT: {
       description: 'Dynamic non-fungible sub type.',
     },
-    DynamicSemiFungibleESDT: {
+    DynamicSemiFungibleDCDT: {
       description: 'Dynamic semi-fungible sub type.',
     },
-    DynamicMetaESDT: {
-      description: 'Dynamic meta ESDT sub type.',
+    DynamicMetaDCDT: {
+      description: 'Dynamic meta DCDT sub type.',
     },
   },
 });

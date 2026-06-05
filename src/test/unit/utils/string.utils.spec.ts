@@ -1,4 +1,4 @@
-import { StringUtils } from "@multiversx/sdk-nestjs-common";
+import { StringUtils } from "@dharitricore/sdk-nestjs-common";
 
 describe('String Utils', () => {
   describe('isHex', () => {

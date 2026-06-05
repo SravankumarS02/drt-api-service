@@ -8,19 +8,19 @@ import { NftFilter } from "./entities/nft.filter";
 import { NftOwner } from "./entities/nft.owner";
 import { NftType } from "./entities/nft.type";
 import { NftQueryOptions } from "./entities/nft.query.options";
-import { EsdtService } from "../esdt/esdt.service";
+import { DcdtService } from "../dcdt/dcdt.service";
 import { AssetsService } from "../../common/assets/assets.service";
 import { NftMetadataService } from "src/queue.worker/nft.worker/queue/job-services/metadata/nft.metadata.service";
 import { NftMediaService } from "src/queue.worker/nft.worker/queue/job-services/media/nft.media.service";
 import { NftMedia } from "./entities/nft.media";
 import { CacheInfo } from "src/utils/cache.info";
-import { EsdtDataSource } from "../esdt/entities/esdt.data.source";
-import { EsdtAddressService } from "../esdt/esdt.address.service";
+import { DcdtDataSource } from "../dcdt/entities/dcdt.data.source";
+import { DcdtAddressService } from "../dcdt/dcdt.address.service";
 import { PersistenceService } from "src/common/persistence/persistence.service";
-import { MexTokenService } from "../mex/mex.token.service";
-import { BinaryUtils, NumberUtils, RecordUtils, BatchUtils, TokenUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { MoaTokenService } from "../moa/moa.token.service";
+import { BinaryUtils, NumberUtils, RecordUtils, BatchUtils, TokenUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { LockedAssetService } from "../../common/locked-asset/locked-asset.service";
 import { CollectionAccount } from "../collections/entities/collection.account";
@@ -42,15 +42,15 @@ export class NftService {
   constructor(
     private readonly apiConfigService: ApiConfigService,
     private readonly indexerService: IndexerService,
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     private readonly assetsService: AssetsService,
     private readonly cachingService: CacheService,
     private readonly nftMetadataService: NftMetadataService,
     private readonly nftMediaService: NftMediaService,
     private readonly persistenceService: PersistenceService,
-    @Inject(forwardRef(() => EsdtAddressService))
-    private readonly esdtAddressService: EsdtAddressService,
-    private readonly mexTokenService: MexTokenService,
+    @Inject(forwardRef(() => DcdtAddressService))
+    private readonly dcdtAddressService: DcdtAddressService,
+    private readonly moaTokenService: MoaTokenService,
     private readonly lockedAssetService: LockedAssetService,
   ) {
     this.NFT_THUMBNAIL_PREFIX = this.apiConfigService.getExternalMediaUrl() + '/nfts/asset';
@@ -129,7 +129,7 @@ export class NftService {
     }
 
     const nftsIdentifiers = nfts
-      .filter(x => x.type === NftType.NonFungibleESDT)
+      .filter(x => x.type === NftType.NonFungibleDCDT)
       .map(x => x.identifier);
 
     if (nftsIdentifiers.length === 0) {
@@ -139,7 +139,7 @@ export class NftService {
     const ownerMap = await this.getOwnersBulk(nftsIdentifiers);
 
     for (const nft of nfts) {
-      if (nft.type === NftType.NonFungibleESDT && ownerMap[nft.identifier]) {
+      if (nft.type === NftType.NonFungibleDCDT && ownerMap[nft.identifier]) {
         nft.owner = ownerMap[nft.identifier];
       }
     }
@@ -150,7 +150,7 @@ export class NftService {
       return;
     }
 
-    const supplyNfts = nfts.filter(nft => nft.type.in(NftType.SemiFungibleESDT, NftType.MetaESDT));
+    const supplyNfts = nfts.filter(nft => nft.type.in(NftType.SemiFungibleDCDT, NftType.MetaDCDT));
 
     if (supplyNfts.length > 0) {
       await this.batchApplySupply(supplyNfts);
@@ -168,10 +168,10 @@ export class NftService {
   }
 
   private async applyNftOwner(nft: Nft): Promise<void> {
-    if (nft.type === NftType.NonFungibleESDT) {
-      const accountsEsdt = await this.getAccountEsdtByIdentifier(nft.identifier);
-      if (accountsEsdt.length > 0) {
-        nft.owner = accountsEsdt[0].address;
+    if (nft.type === NftType.NonFungibleDCDT) {
+      const accountsDcdt = await this.getAccountDcdtByIdentifier(nft.identifier);
+      if (accountsDcdt.length > 0) {
+        nft.owner = accountsDcdt[0].address;
       }
     }
   }
@@ -184,7 +184,7 @@ export class NftService {
     await this.cachingService.batchApplyAll(
       nfts,
       nft => CacheInfo.TokenSupply(nft.identifier).key,
-      nft => this.esdtService.getTokenSupply(nft.identifier),
+      nft => this.dcdtService.getTokenSupply(nft.identifier),
       (nft, value) => nft.supply = value.totalSupply,
       CacheInfo.TokenSupply('').ttl,
     );
@@ -198,15 +198,15 @@ export class NftService {
     const chunks = BatchUtils.splitArrayIntoChunks(identifiers.distinct(), chunkSize);
     const results = await ConcurrencyUtils.executeWithConcurrencyLimit(
       chunks,
-      async (chunk) => await this.getAccountEsdtByIdentifiers(chunk, { from: 0, size: chunk.length }),
+      async (chunk) => await this.getAccountDcdtByIdentifiers(chunk, { from: 0, size: chunk.length }),
       concurrencyLimit,
       'NftService.getOwnersBulk'
     );
 
     const ownerMap: Record<string, string> = {};
     for (const chunkResult of results) {
-      for (const accountEsdt of chunkResult ?? []) {
-        ownerMap[accountEsdt.identifier] = accountEsdt.address;
+      for (const accountDcdt of chunkResult ?? []) {
+        ownerMap[accountDcdt.identifier] = accountDcdt.address;
       }
     }
 
@@ -301,10 +301,10 @@ export class NftService {
     }
 
     const types = [
-      NftType.SemiFungibleESDT,
-      NftType.MetaESDT,
-      NftSubType.DynamicSemiFungibleESDT,
-      NftSubType.DynamicMetaESDT,
+      NftType.SemiFungibleDCDT,
+      NftType.MetaDCDT,
+      NftSubType.DynamicSemiFungibleDCDT,
+      NftSubType.DynamicMetaDCDT,
     ];
 
     await Promise.all([
@@ -336,14 +336,14 @@ export class NftService {
     }
 
     try {
-      nft.unlockSchedule = await this.lockedAssetService.getLkmexUnlockSchedule(nft.identifier, nft.attributes);
+      nft.unlockSchedule = await this.lockedAssetService.getLkmoaUnlockSchedule(nft.identifier, nft.attributes);
     } catch (error) {
       this.logger.error(`An error occurred while applying unlock schedule for NFT with identifier '${nft.identifier}' and attributes '${nft.attributes}'`);
       this.logger.error(error);
     }
 
     try {
-      nft.unlockEpoch = await this.lockedAssetService.getXmexUnlockEpoch(nft.identifier, nft.attributes);
+      nft.unlockEpoch = await this.lockedAssetService.getXmoaUnlockEpoch(nft.identifier, nft.attributes);
     } catch (error) {
       this.logger.error(`An error occurred while applying unlock epoch for NFT with identifier '${nft.identifier}' and attributes '${nft.attributes}'`);
       this.logger.error(error);
@@ -357,7 +357,7 @@ export class NftService {
 
     let attributes = nft.attributes;
     if (!attributes || attributes.length === 0) {
-      const nftsForAddress = await this.esdtAddressService.getNftsForAddress(nft.owner, new NftFilter({identifiers: [nft.identifier]}), new QueryPagination({
+      const nftsForAddress = await this.dcdtAddressService.getNftsForAddress(nft.owner, new NftFilter({ identifiers: [nft.identifier] }), new QueryPagination({
         from: 0,
         size: 1,
       }));
@@ -397,23 +397,23 @@ export class NftService {
       return undefined;
     }
 
-    const accountsEsdt = await this.getAccountEsdtByIdentifier(identifier, pagination);
+    const accountsDcdt = await this.getAccountDcdtByIdentifier(identifier, pagination);
 
-    return accountsEsdt.map((esdt: any) => {
+    return accountsDcdt.map((dcdt: any) => {
       const owner = new NftOwner();
-      owner.address = esdt.address;
-      owner.balance = esdt.balance;
+      owner.address = dcdt.address;
+      owner.balance = dcdt.balance;
 
       return owner;
     });
   }
 
   async getCollectionOwners(identifier: string, pagination: QueryPagination): Promise<CollectionAccount[] | undefined> {
-    const accountsEsdt = await this.getAccountEsdtByIdentifier(identifier, pagination);
+    const accountsDcdt = await this.getAccountDcdtByIdentifier(identifier, pagination);
 
-    return accountsEsdt.map((esdt: any) => new CollectionAccount({
-      address: esdt.address,
-      balance: esdt.balance,
+    return accountsDcdt.map((dcdt: any) => new CollectionAccount({
+      address: dcdt.address,
+      balance: dcdt.balance,
     }));
   }
 
@@ -475,7 +475,7 @@ export class NftService {
     }
 
     for (const nft of nfts) {
-      const collectionProperties = await this.esdtService.getEsdtTokenProperties(nft.collection);
+      const collectionProperties = await this.dcdtService.getDcdtTokenProperties(nft.collection);
 
       if (collectionProperties) {
         if (!nft.name) {
@@ -488,7 +488,7 @@ export class NftService {
         // @ts-ignore
         nft.subType = collectionProperties.subType;
 
-        if (nft.type === NftType.MetaESDT) {
+        if (nft.type === NftType.MetaDCDT) {
           nft.decimals = collectionProperties.decimals;
           // @ts-ignore
           delete nft.royalties;
@@ -551,8 +551,8 @@ export class NftService {
     return await this.indexerService.getNftCount(filter);
   }
 
-  async getNftsForAddress(address: string, queryPagination: QueryPagination, filter: NftFilter, fields?: string[], queryOptions?: NftQueryOptions, source?: EsdtDataSource): Promise<NftAccount[]> {
-    let nfts = await this.esdtAddressService.getNftsForAddress(address, filter, queryPagination, source, queryOptions);
+  async getNftsForAddress(address: string, queryPagination: QueryPagination, filter: NftFilter, fields?: string[], queryOptions?: NftQueryOptions, source?: DcdtDataSource): Promise<NftAccount[]> {
+    let nfts = await this.dcdtAddressService.getNftsForAddress(address, filter, queryPagination, source, queryOptions);
 
     await Promise.all(nfts.map(async (nft) => {
       await this.applyAssetsAndTicker(nft, fields);
@@ -560,7 +560,7 @@ export class NftService {
     }));
 
     if (queryOptions && queryOptions.withSupply) {
-      const supplyNfts = nfts.filter(nft => nft.type.in(NftType.SemiFungibleESDT, NftType.MetaESDT));
+      const supplyNfts = nfts.filter(nft => nft.type.in(NftType.SemiFungibleDCDT, NftType.MetaDCDT));
       await this.batchApplySupply(supplyNfts, fields);
     }
 
@@ -614,12 +614,12 @@ export class NftService {
       return;
     }
 
-    if (nft.type !== NftType.MetaESDT) {
+    if (nft.type !== NftType.MetaDCDT) {
       return;
     }
 
     try {
-      const prices = await this.mexTokenService.getMexPrices();
+      const prices = await this.moaTokenService.getMoaPrices();
 
       const price = prices[nft.collection];
       if (price) {
@@ -627,7 +627,7 @@ export class NftService {
         nft.valueUsd = price.price * NumberUtils.denominateString(nft.balance, nft.decimals);
       }
     } catch (error) {
-      this.logger.error(`Unable to apply price on MetaESDT with identifier '${nft.identifier}'`);
+      this.logger.error(`Unable to apply price on MetaDCDT with identifier '${nft.identifier}'`);
       this.logger.error(error);
     }
   }
@@ -649,7 +649,7 @@ export class NftService {
   }
 
   async getNftCountForAddress(address: string, filter: NftFilter): Promise<number> {
-    return await this.esdtAddressService.getNftCountForAddressFromElastic(address, filter);
+    return await this.dcdtAddressService.getNftCountForAddressFromElastic(address, filter);
   }
 
   async getNftForAddress(address: string, identifier: string, fields?: string[]): Promise<NftAccount | undefined> {
@@ -669,7 +669,7 @@ export class NftService {
   }
 
   async applySupply(nft: Nft): Promise<void> {
-    const { totalSupply } = await this.esdtService.getTokenSupply(nft.identifier);
+    const { totalSupply } = await this.dcdtService.getTokenSupply(nft.identifier);
 
     nft.supply = totalSupply;
   }
@@ -684,27 +684,27 @@ export class NftService {
       return undefined;
     }
 
-    const supply = await this.esdtService.getTokenSupply(identifier);
+    const supply = await this.dcdtService.getTokenSupply(identifier);
 
     return supply.totalSupply;
   }
 
-  async getAccountEsdtByIdentifier(identifier: string, pagination?: QueryPagination) {
-    return await this.getAccountEsdtByIdentifiers([identifier], pagination);
+  async getAccountDcdtByIdentifier(identifier: string, pagination?: QueryPagination) {
+    return await this.getAccountDcdtByIdentifiers([identifier], pagination);
   }
 
-  async getAccountEsdtByIdentifiers(identifiers: string[], pagination?: QueryPagination) {
-    return await this.indexerService.getAccountEsdtByIdentifiers(identifiers, pagination);
+  async getAccountDcdtByIdentifiers(identifiers: string[], pagination?: QueryPagination) {
+    return await this.indexerService.getAccountDcdtByIdentifiers(identifiers, pagination);
   }
 
-  async getAccountEsdtByCollection(identifier: string, pagination?: QueryPagination) {
-    return await this.indexerService.getAccountsEsdtByCollection([identifier], pagination);
+  async getAccountDcdtByCollection(identifier: string, pagination?: QueryPagination) {
+    return await this.indexerService.getAccountsDcdtByCollection([identifier], pagination);
   }
 
-  // TODO: use this function to determine if a MetaESDT is a proof if we decide to add API filters to extract all the proofs
+  // TODO: use this function to determine if a MetaDCDT is a proof if we decide to add API filters to extract all the proofs
   getNftProofHash(nft: Nft): string | undefined {
     const hashField = BinaryUtils.base64Decode(nft.hash);
-    if (nft.type !== NftType.MetaESDT || !hashField.startsWith('proof:')) {
+    if (nft.type !== NftType.MetaDCDT || !hashField.startsWith('proof:')) {
       return undefined;
     }
 
@@ -761,8 +761,8 @@ export class NftService {
 
     try {
       const network = this.apiConfigService.getNetwork();
-      const defaultMediaUrl = `https://${network === 'mainnet' ? '' : `${network}-`}media.elrond.com`;
-      const defaultApiMediaUrl = `https://${network === 'mainnet' ? '' : `${network}-`}api.multiversx.com/media`;
+      const defaultMediaUrl = `https://${network === 'mainnet' ? '' : `${network}-`}media.numbat.com`;
+      const defaultApiMediaUrl = `https://${network === 'mainnet' ? '' : `${network}-`}api.dharitri.org/media`;
 
       for (const media of nft.media) {
         if (media.url) {
@@ -801,7 +801,7 @@ export class NftService {
       filter.isScam === undefined &&
       filter.scamType === undefined &&
       !filter.traits &&
-      filter.excludeMetaESDT === undefined &&
+      filter.excludeMetaDCDT === undefined &&
       filter.sort === undefined &&
       filter.order === undefined;
   }

@@ -1,4 +1,4 @@
-export enum MexFunction {
+export enum MoaFunction {
   claimLockedAssets = 'claimLockedAssets',
   swapTokensFixedInput = 'swapTokensFixedInput',
   swapTokensFixedOutput = 'swapTokensFixedOutput',
@@ -17,8 +17,8 @@ export enum MexFunction {
   claimRewardsProxy = 'claimRewardsProxy',
   compoundRewards = 'compoundRewards',
   compoundRewardsProxy = 'compoundRewardsProxy',
-  wrapEgld = 'wrapEgld',
-  unwrapEgld = 'unwrapEgld',
+  wrapRewa = 'wrapRewa',
+  unwrapRewa = 'unwrapRewa',
   lockAssets = 'lockAssets',
   unlockAssets = 'unlockAssets',
   mergeLockedAssetTokens = 'mergeLockedAssetTokens',

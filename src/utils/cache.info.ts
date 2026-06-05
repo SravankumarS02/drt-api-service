@@ -1,4 +1,4 @@
-import { Constants } from "@multiversx/sdk-nestjs-common";
+import { Constants } from "@dharitricore/sdk-nestjs-common";
 import { QueryPagination } from "src/common/entities/query.pagination";
 import { BlockFilter } from "src/endpoints/blocks/entities/block.filter";
 import { TpsInterval } from "src/endpoints/tps/entities/tps.interval";
@@ -47,8 +47,8 @@ export class CacheInfo {
     ttl: Constants.oneMinute(),
   };
 
-  static AllEsdtTokens: CacheInfo = {
-    key: 'allEsdtTokens',
+  static AllDcdtTokens: CacheInfo = {
+    key: 'allDcdtTokens',
     ttl: Constants.oneHour(),
   };
 
@@ -203,13 +203,13 @@ export class CacheInfo {
     ttl: Constants.oneDay(),
   };
 
-  static MexSettings: CacheInfo = {
-    key: 'mex:settings',
+  static MoaSettings: CacheInfo = {
+    key: 'moa:settings',
     ttl: Constants.oneHour(),
   };
 
-  static MexContracts: CacheInfo = {
-    key: 'mex:contracts',
+  static MoaContracts: CacheInfo = {
+    key: 'moa:contracts',
     ttl: Constants.oneHour(),
   };
 
@@ -225,9 +225,9 @@ export class CacheInfo {
     };
   }
 
-  static EsdtProperties(identifier: string): CacheInfo {
+  static DcdtProperties(identifier: string): CacheInfo {
     return {
-      key: `esdt:v2:${identifier}`,
+      key: `dcdt:v2:${identifier}`,
       ttl: Constants.oneDay(),
     };
   }
@@ -305,16 +305,16 @@ export class CacheInfo {
     };
   }
 
-  static EsdtAddressesRoles(identifier: string): CacheInfo {
+  static DcdtAddressesRoles(identifier: string): CacheInfo {
     return {
-      key: `esdt:roles:${identifier}`,
+      key: `dcdt:roles:${identifier}`,
       ttl: Constants.oneDay(),
     };
   }
 
-  static EsdtAssets(identifier: string): CacheInfo {
+  static DcdtAssets(identifier: string): CacheInfo {
     return {
-      key: `esdt:assets:${identifier}`,
+      key: `dcdt:assets:${identifier}`,
       ttl: Constants.oneHour(),
     };
   }
@@ -413,8 +413,8 @@ export class CacheInfo {
     };
   }
 
-  static MexEconomics: CacheInfo = {
-    key: "mexEconomics",
+  static MoaEconomics: CacheInfo = {
+    key: "moaEconomics",
     ttl: Constants.oneMinute() * 10,
   };
 
@@ -423,43 +423,43 @@ export class CacheInfo {
     ttl: Constants.oneMinute() * 5,
   };
 
-  static MexPairs: CacheInfo = {
-    key: "mexPairs",
+  static MoaPairs: CacheInfo = {
+    key: "moaPairs",
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexPairsWithFarms: CacheInfo = {
-    key: 'mexPairsWithFarms',
+  static MoaPairsWithFarms: CacheInfo = {
+    key: 'moaPairsWithFarms',
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexTokens: CacheInfo = {
-    key: "mexTokens",
+  static MoaTokens: CacheInfo = {
+    key: "moaTokens",
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexTokenTypes: CacheInfo = {
-    key: "mexTokenTypes",
+  static MoaTokenTypes: CacheInfo = {
+    key: "moaTokenTypes",
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexFarms: CacheInfo = {
-    key: "mexFarms",
+  static MoaFarms: CacheInfo = {
+    key: "moaFarms",
     ttl: Constants.oneMinute() * 10,
   };
 
   static StakingProxies: CacheInfo = {
-    key: "mexStakingProxies",
+    key: "moaStakingProxies",
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexTokensIndexed: CacheInfo = {
-    key: "mexTokensIndexed",
+  static MoaTokensIndexed: CacheInfo = {
+    key: "moaTokensIndexed",
     ttl: Constants.oneMinute() * 10,
   };
 
-  static MexPrices: CacheInfo = {
-    key: "mexPrices",
+  static MoaPrices: CacheInfo = {
+    key: "moaPrices",
     ttl: Constants.oneMinute() * 10,
   };
 
@@ -702,9 +702,9 @@ export class CacheInfo {
     ttl: Constants.oneMinute() * 10,
   };
 
-  static AddressEsdtTrieTimeout(address: string): CacheInfo {
+  static AddressDcdtTrieTimeout(address: string): CacheInfo {
     return {
-      key: `addressEsdtTrieTimeout:${address}`,
+      key: `addressDcdtTrieTimeout:${address}`,
       ttl: Constants.oneHour(),
     };
   }

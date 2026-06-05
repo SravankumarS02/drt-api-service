@@ -5,10 +5,10 @@ import { TokenDetailed } from "./entities/token.detailed";
 import { QueryPagination } from "src/common/entities/query.pagination";
 import { TokenFilter } from "./entities/token.filter";
 import { TokenHelpers } from "src/utils/token.helpers";
-import { EsdtService } from "../esdt/esdt.service";
+import { DcdtService } from "../dcdt/dcdt.service";
 import { TokenAccount } from "./entities/token.account";
-import { EsdtType } from "../esdt/entities/esdt.type";
-import { EsdtAddressService } from "../esdt/esdt.address.service";
+import { DcdtType } from "../dcdt/entities/dcdt.type";
+import { DcdtAddressService } from "../dcdt/dcdt.address.service";
 import { GatewayService } from "src/common/gateway/gateway.service";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { TokenProperties } from "./entities/token.properties";
@@ -19,43 +19,43 @@ import { SortOrder } from "src/common/entities/sort.order";
 import { TokenSort } from "./entities/token.sort";
 import { TokenWithRoles } from "./entities/token.with.roles";
 import { TokenWithRolesFilter } from "./entities/token.with.roles.filter";
-import { AddressUtils, BinaryUtils, NumberUtils, TokenUtils } from "@multiversx/sdk-nestjs-common";
-import { ApiService, ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { AddressUtils, BinaryUtils, NumberUtils, TokenUtils } from "@dharitricore/sdk-nestjs-common";
+import { ApiService, ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { ConcurrencyUtils } from "src/utils/concurrency.utils";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { IndexerService } from "src/common/indexer/indexer.service";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { TokenLogo } from "./entities/token.logo";
 import { AssetsService } from "src/common/assets/assets.service";
 import { CacheInfo } from "src/utils/cache.info";
 import { TokenAssets } from "src/common/assets/entities/token.assets";
 import { TransactionFilter } from "../transactions/entities/transaction.filter";
 import { TransactionService } from "../transactions/transaction.service";
-import { MexTokenService } from "../mex/mex.token.service";
+import { MoaTokenService } from "../moa/moa.token.service";
 import { CollectionService } from "../collections/collection.service";
 import { NftType } from "../nfts/entities/nft.type";
 import { TokenType } from "src/common/indexer/entities";
 import { TokenAssetsPriceSourceType } from "src/common/assets/entities/token.assets.price.source.type";
 import { DataApiService } from "src/common/data-api/data-api.service";
-import { TrieOperationsTimeoutError } from "../esdt/exceptions/trie.operations.timeout.error";
+import { TrieOperationsTimeoutError } from "../dcdt/exceptions/trie.operations.timeout.error";
 import { TokenSupplyOptions } from "./entities/token.supply.options";
 import { TransferService } from "../transfers/transfer.service";
-import { MexPairService } from "../mex/mex.pair.service";
-import { MexPairState } from "../mex/entities/mex.pair.state";
-import { MexTokenType } from "../mex/entities/mex.token.type";
+import { MoaPairService } from "../moa/moa.pair.service";
+import { MoaPairState } from "../moa/entities/moa.pair.state";
+import { MoaTokenType } from "../moa/entities/moa.token.type";
 import { NftSubType } from "../nfts/entities/nft.sub.type";
 
 @Injectable()
 export class TokenService {
   private readonly logger = new OriginLogger(TokenService.name);
-  private readonly nftSubTypes = [NftSubType.DynamicNonFungibleESDT, NftSubType.DynamicMetaESDT, NftSubType.NonFungibleESDTv2, NftSubType.DynamicSemiFungibleESDT];
-  private readonly egldIdentifierInMultiTransfer = 'EGLD-000000';
+  private readonly nftSubTypes = [NftSubType.DynamicNonFungibleDCDT, NftSubType.DynamicMetaDCDT, NftSubType.NonFungibleDCDTv2, NftSubType.DynamicSemiFungibleDCDT];
+  private readonly rewaIdentifierInMultiTransfer = 'REWA-000000';
   private readonly thresholdFaultyMarketCap = 10_000_000_000;
 
   constructor(
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     private readonly indexerService: IndexerService,
-    private readonly esdtAddressService: EsdtAddressService,
+    private readonly dcdtAddressService: DcdtAddressService,
     private readonly gatewayService: GatewayService,
     private readonly apiConfigService: ApiConfigService,
     private readonly assetsService: AssetsService,
@@ -64,11 +64,11 @@ export class TokenService {
     private readonly transactionService: TransactionService,
     @Inject(forwardRef(() => TransferService))
     private readonly transferService: TransferService,
-    @Inject(forwardRef(() => MexTokenService))
-    private readonly mexTokenService: MexTokenService,
+    @Inject(forwardRef(() => MoaTokenService))
+    private readonly moaTokenService: MoaTokenService,
     private readonly collectionService: CollectionService,
     private readonly dataApiService: DataApiService,
-    private readonly mexPairService: MexPairService,
+    private readonly moaPairService: MoaPairService,
     private readonly apiService: ApiService,
   ) { }
 
@@ -98,9 +98,9 @@ export class TokenService {
     await Promise.all([
       this.applySupply(token, supplyOptions),
       (async () => {
-        if (token.type === TokenType.FungibleESDT) {
+        if (token.type === TokenType.FungibleDCDT) {
           token.roles = await this.getTokenRoles(identifier);
-        } else if (token.type === TokenType.MetaESDT) {
+        } else if (token.type === TokenType.MetaDCDT) {
           const elasticCollection = await this.indexerService.getCollection(identifier);
           if (elasticCollection) {
             await this.collectionService.applyCollectionRoles(token, elasticCollection);
@@ -134,7 +134,7 @@ export class TokenService {
 
     return tokens
       .map(item => ApiUtils.mergeObjects(new TokenDetailed(), item))
-      .filter(t => t.identifier !== this.egldIdentifierInMultiTransfer);
+      .filter(t => t.identifier !== this.rewaIdentifierInMultiTransfer);
   }
 
   applyTickerFromAssets(token: Token) {
@@ -180,17 +180,17 @@ export class TokenService {
       tokens = tokens.filter(token => identifierArray.includes(token.identifier.toLowerCase()));
     }
 
-    if (filter.includeMetaESDT !== true) {
-      tokens = tokens.filter(token => token.type === TokenType.FungibleESDT);
+    if (filter.includeMetaDCDT !== true) {
+      tokens = tokens.filter(token => token.type === TokenType.FungibleDCDT);
     }
 
     if (filter.sort) {
       tokens = this.sortTokens(tokens, filter.sort, filter.order ?? SortOrder.desc);
     }
 
-    const mexPairTypes = filter.mexPairType ?? [];
-    if (mexPairTypes.length > 0) {
-      tokens = tokens.filter(token => mexPairTypes.includes(token.mexPairType));
+    const moaPairTypes = filter.moaPairType ?? [];
+    if (moaPairTypes.length > 0) {
+      tokens = tokens.filter(token => moaPairTypes.includes(token.moaPairType));
     }
 
     if (filter.priceSource) {
@@ -264,7 +264,7 @@ export class TokenService {
     }
 
     for (const token of tokens) {
-      if (token.type === TokenType.MetaESDT) {
+      if (token.type === TokenType.MetaDCDT) {
         token.collection = token.identifier.split('-').slice(0, 2).join('-');
         token.nonce = BinaryUtils.hexToNumber(token.identifier.split('-').slice(2, 3)[0]);
       }
@@ -312,7 +312,7 @@ export class TokenService {
   }
 
   async getTokensForAddressFromGatewayWithElasticFallback(address: string, queryPagination: QueryPagination, filter: TokenFilter): Promise<TokenWithBalance[]> {
-    const isTrieTimeout = await this.cachingService.get<boolean>(CacheInfo.AddressEsdtTrieTimeout(address).key);
+    const isTrieTimeout = await this.cachingService.get<boolean>(CacheInfo.AddressDcdtTrieTimeout(address).key);
     if (isTrieTimeout) {
       return await this.getTokensForAddressFromElastic(address, queryPagination, filter);
     }
@@ -321,7 +321,7 @@ export class TokenService {
       return await this.getTokensForAddressFromGateway(address, queryPagination, filter);
     } catch (error) {
       if (error instanceof TrieOperationsTimeoutError) {
-        await this.cachingService.set(CacheInfo.AddressEsdtTrieTimeout(address).key, true, CacheInfo.AddressEsdtTrieTimeout(address).ttl);
+        await this.cachingService.set(CacheInfo.AddressDcdtTrieTimeout(address).key, true, CacheInfo.AddressDcdtTrieTimeout(address).ttl);
         return await this.getTokensForAddressFromElastic(address, queryPagination, filter);
       }
 
@@ -345,9 +345,9 @@ export class TokenService {
   }
 
   async getTokenForAddress(address: string, identifier: string): Promise<TokenDetailedWithBalance | undefined> {
-    const esdtIdentifier = identifier.split('-').slice(0, 2).join('-');
+    const dcdtIdentifier = identifier.split('-').slice(0, 2).join('-');
 
-    const tokens = await this.getFilteredTokens({ identifier: esdtIdentifier, includeMetaESDT: true });
+    const tokens = await this.getFilteredTokens({ identifier: dcdtIdentifier, includeMetaDCDT: true });
 
     if (!TokenUtils.isToken(identifier) && !TokenUtils.isNft(identifier)) {
       return undefined;
@@ -367,15 +367,15 @@ export class TokenService {
 
       tokenWithBalance = new TokenDetailedWithBalance({ ...token, ...nftData });
     } else {
-      const esdtData = await this.gatewayService.getAddressEsdt(address, identifier);
+      const dcdtData = await this.gatewayService.getAddressDcdt(address, identifier);
 
-      tokenWithBalance = new TokenDetailedWithBalance({ ...token, ...esdtData });
+      tokenWithBalance = new TokenDetailedWithBalance({ ...token, ...dcdtData });
     }
 
     // eslint-disable-next-line require-await
-    const esdt = await this.gatewayService.getAddressEsdt(address, identifier);
+    const dcdt = await this.gatewayService.getAddressDcdt(address, identifier);
 
-    if (!esdt || esdt.balance === '0') {
+    if (!dcdt || dcdt.balance === '0') {
       return undefined;
     }
 
@@ -400,46 +400,46 @@ export class TokenService {
       tokensIndexed[token.identifier] = token;
     }
 
-    const esdts = await this.esdtAddressService.getAllEsdtsForAddressFromGateway(address);
+    const dcdts = await this.dcdtAddressService.getAllDcdtsForAddressFromGateway(address);
 
     const tokensWithBalance: TokenWithBalance[] = [];
 
-    for (const tokenIdentifier of Object.keys(esdts)) {
+    for (const tokenIdentifier of Object.keys(dcdts)) {
       const identifier = tokenIdentifier.split('-').slice(0, 2).join('-');
 
-      const esdt = esdts[tokenIdentifier];
+      const dcdt = dcdts[tokenIdentifier];
       const token = tokensIndexed[identifier];
       if (!token) {
         continue;
       }
 
-      if (esdt.type && this.nftSubTypes.includes(esdt.type)) {
-        switch (esdt.type as NftSubType) {
-          case NftSubType.DynamicNonFungibleESDT:
-          case NftSubType.NonFungibleESDTv2:
-            esdt.type = NftSubType.NonFungibleESDT;
-            esdt.subType = esdt.type;
+      if (dcdt.type && this.nftSubTypes.includes(dcdt.type)) {
+        switch (dcdt.type as NftSubType) {
+          case NftSubType.DynamicNonFungibleDCDT:
+          case NftSubType.NonFungibleDCDTv2:
+            dcdt.type = NftSubType.NonFungibleDCDT;
+            dcdt.subType = dcdt.type;
             break;
-          case NftSubType.DynamicMetaESDT:
-            esdt.type = NftType.MetaESDT;
-            esdt.subType = NftSubType.DynamicMetaESDT;
+          case NftSubType.DynamicMetaDCDT:
+            dcdt.type = NftType.MetaDCDT;
+            dcdt.subType = NftSubType.DynamicMetaDCDT;
             break;
-          case NftSubType.DynamicSemiFungibleESDT:
-            esdt.type = NftType.SemiFungibleESDT;
-            esdt.subType = NftSubType.DynamicSemiFungibleESDT;
+          case NftSubType.DynamicSemiFungibleDCDT:
+            dcdt.type = NftType.SemiFungibleDCDT;
+            dcdt.subType = NftSubType.DynamicSemiFungibleDCDT;
             break;
           default:
-            esdt.subType = NftSubType.None;
+            dcdt.subType = NftSubType.None;
             break;
         }
       }
 
       const tokenWithBalance = {
         ...token,
-        ...esdt,
+        ...dcdt,
       };
 
-      if (esdt.type === '') { // empty type can come from gateway
+      if (dcdt.type === '') { // empty type can come from gateway
         tokenWithBalance.type = token.type;
       }
 
@@ -472,7 +472,7 @@ export class TokenService {
         balance: tokenAccount.balance,
         assets: assets[tokenAccount.address],
         attributes: tokenAccount.data?.attributes,
-        identifier: tokenAccount.type === TokenType.MetaESDT ? tokenAccount.identifier : undefined,
+        identifier: tokenAccount.type === TokenType.MetaDCDT ? tokenAccount.identifier : undefined,
       }));
     }
 
@@ -549,7 +549,7 @@ export class TokenService {
   }
 
   async applySupply(token: TokenDetailed, supplyOptions?: TokenSupplyOptions): Promise<void> {
-    const supply = await this.esdtService.getTokenSupply(token.identifier);
+    const supply = await this.dcdtService.getTokenSupply(token.identifier);
     const denominated = supplyOptions && supplyOptions.denominated;
 
     if (denominated === true) {
@@ -585,7 +585,7 @@ export class TokenService {
       return undefined;
     }
 
-    const result = await this.esdtService.getTokenSupply(identifier);
+    const result = await this.dcdtService.getTokenSupply(identifier);
     const denominated = supplyOptions && supplyOptions.denominated;
 
     if (denominated === true) {
@@ -625,12 +625,12 @@ export class TokenService {
       return undefined;
     }
 
-    const properties = await this.esdtService.getEsdtTokenProperties(identifier);
+    const properties = await this.dcdtService.getDcdtTokenProperties(identifier);
     if (!properties) {
       return undefined;
     }
 
-    if (![EsdtType.FungibleESDT, EsdtType.MetaESDT].includes(properties.type)) {
+    if (![DcdtType.FungibleDCDT, DcdtType.MetaDCDT].includes(properties.type)) {
       return undefined;
     }
 
@@ -642,7 +642,7 @@ export class TokenService {
   }
 
   async getTokenWithRolesForAddress(address: string, identifier: string): Promise<TokenWithRoles | undefined> {
-    const tokens = await this.getTokensWithRolesForAddress(address, { identifier, includeMetaESDT: true }, { from: 0, size: 1 });
+    const tokens = await this.getTokensWithRolesForAddress(address, { identifier, includeMetaDCDT: true }, { from: 0, size: 1 });
     if (tokens.length === 0) {
       return undefined;
     }
@@ -666,19 +666,19 @@ export class TokenService {
         if (item.roles) {
           const addressRoles = Object.keys(item.roles).filter(key => item.roles[key].includes(address));
 
-          if (!item.roles['ESDTTransferRole']) {
+          if (!item.roles['DCDTTransferRole']) {
             resultItem.canTransfer = true;
           }
 
           resultItem.role = new TokenRoles({
-            canLocalMint: token.type === TokenType.FungibleESDT ? addressRoles.includes('ESDTRoleLocalMint') : undefined,
-            canLocalBurn: token.type === TokenType.FungibleESDT ? addressRoles.includes('ESDTRoleLocalBurn') : undefined,
-            canAddQuantity: token.type === TokenType.MetaESDT ? addressRoles.includes('ESDTRoleNFTAddQuantity') : undefined,
-            canAddUri: token.type === TokenType.MetaESDT ? addressRoles.includes('ESDTRoleNFTAddURI') : undefined,
-            canCreate: token.type === TokenType.MetaESDT ? addressRoles.includes('ESDTRoleNFTCreate') : undefined,
-            canBurn: token.type === TokenType.MetaESDT ? addressRoles.includes('ESDTRoleNFTBurn') : undefined,
-            canUpdateAttributes: token.type === TokenType.MetaESDT ? addressRoles.includes('ESDTRoleNFTUpdateAttributes') : undefined,
-            canTransfer: resultItem.canTransfer === false ? addressRoles.includes('ESDTTransferRole') : undefined,
+            canLocalMint: token.type === TokenType.FungibleDCDT ? addressRoles.includes('DCDTRoleLocalMint') : undefined,
+            canLocalBurn: token.type === TokenType.FungibleDCDT ? addressRoles.includes('DCDTRoleLocalBurn') : undefined,
+            canAddQuantity: token.type === TokenType.MetaDCDT ? addressRoles.includes('DCDTRoleNFTAddQuantity') : undefined,
+            canAddUri: token.type === TokenType.MetaDCDT ? addressRoles.includes('DCDTRoleNFTAddURI') : undefined,
+            canCreate: token.type === TokenType.MetaDCDT ? addressRoles.includes('DCDTRoleNFTCreate') : undefined,
+            canBurn: token.type === TokenType.MetaDCDT ? addressRoles.includes('DCDTRoleNFTBurn') : undefined,
+            canUpdateAttributes: token.type === TokenType.MetaDCDT ? addressRoles.includes('DCDTRoleNFTUpdateAttributes') : undefined,
+            canTransfer: resultItem.canTransfer === false ? addressRoles.includes('DCDTTransferRole') : undefined,
             roles: addressRoles,
           });
 
@@ -748,9 +748,9 @@ export class TokenService {
 
   async getAllTokens(): Promise<TokenDetailed[]> {
     return await this.cachingService.getOrSet(
-      CacheInfo.AllEsdtTokens.key,
+      CacheInfo.AllDcdtTokens.key,
       async () => await this.getAllTokensRaw(),
-      CacheInfo.AllEsdtTokens.ttl,
+      CacheInfo.AllDcdtTokens.ttl,
     );
   }
 
@@ -761,7 +761,7 @@ export class TokenService {
 
     this.logger.log(`Starting to fetch all tokens`);
     const startFungible = Date.now();
-    const tokensProperties = await this.esdtService.getAllFungibleTokenProperties();
+    const tokensProperties = await this.dcdtService.getAllFungibleTokenProperties();
     let tokens = tokensProperties.map(properties => ApiUtils.mergeObjects(new TokenDetailed(), properties));
     this.logger.log(`Fetched ${tokens.length} fungible tokens in ${Date.now() - startFungible}ms`);
 
@@ -774,15 +774,15 @@ export class TokenService {
         token.name = assets.name;
       }
 
-      token.type = TokenType.FungibleESDT;
+      token.type = TokenType.FungibleDCDT;
     }
 
     this.logger.log(`Starting to fetch all meta tokens`);
-    const collections = await this.collectionService.getNftCollections(new QueryPagination({ from: 0, size: 10000 }), { type: [NftType.MetaESDT] });
+    const collections = await this.collectionService.getNftCollections(new QueryPagination({ from: 0, size: 10000 }), { type: [NftType.MetaDCDT] });
 
     for (const collection of collections) {
       tokens.push(new TokenDetailed({
-        type: TokenType.MetaESDT,
+        type: TokenType.MetaDCDT,
         subType: collection.subType,
         identifier: collection.collection,
         name: collection.name,
@@ -801,23 +801,23 @@ export class TokenService {
 
     await this.batchProcessTokens(tokens);
 
-    const nonMetaEsdtTokens = tokens.filter(x => x.type !== TokenType.MetaESDT);
-    this.logger.log(`Applying MEX data for ${nonMetaEsdtTokens.length} non-meta tokens`);
+    const nonMetaDcdtTokens = tokens.filter(x => x.type !== TokenType.MetaDCDT);
+    this.logger.log(`Applying MOA data for ${nonMetaDcdtTokens.length} non-meta tokens`);
 
     await Promise.all([
-      this.applyMexLiquidity(nonMetaEsdtTokens),
-      this.applyMexPrices(nonMetaEsdtTokens),
-      this.applyMexPairType(nonMetaEsdtTokens),
-      this.applyMexPairTradesCount(nonMetaEsdtTokens),
+      this.applyMoaLiquidity(nonMetaDcdtTokens),
+      this.applyMoaPrices(nonMetaDcdtTokens),
+      this.applyMoaPairType(nonMetaDcdtTokens),
+      this.applyMoaPairTradesCount(nonMetaDcdtTokens),
     ]);
 
     this.logger.log(`Fetching assets for ${tokens.length} tokens`);
     await this.cachingService.batchApplyAll(
       tokens,
-      token => CacheInfo.EsdtAssets(token.identifier).key,
+      token => CacheInfo.DcdtAssets(token.identifier).key,
       async token => await this.getTokenAssetsRaw(token.identifier),
       (token, assets) => token.assets = assets,
-      CacheInfo.EsdtAssets('').ttl,
+      CacheInfo.DcdtAssets('').ttl,
       50,
     );
 
@@ -829,7 +829,7 @@ export class TokenService {
           const priceSourcetype = token.assets?.priceSource?.type;
 
           if (priceSourcetype === TokenAssetsPriceSourceType.dataApi) {
-            token.price = await this.dataApiService.getEsdtTokenPrice(token.identifier);
+            token.price = await this.dataApiService.getDcdtTokenPrice(token.identifier);
           } else if (priceSourcetype === TokenAssetsPriceSourceType.customUrl && token.assets?.priceSource?.url) {
             const pathToPrice = token.assets?.priceSource?.path ?? "0.usdPrice";
             const customHeaders = this.apiConfigService.getHeadersForCustomUrl(token.assets.priceSource.url);
@@ -839,9 +839,9 @@ export class TokenService {
               token.price = tokenData;
             }
           }
-          if (!token.price && token.type === TokenType.FungibleESDT) {
+          if (!token.price && token.type === TokenType.FungibleDCDT) {
             try {
-              const dataApiPrice = await this.dataApiService.getEsdtTokenPrice(token.identifier);
+              const dataApiPrice = await this.dataApiService.getDcdtTokenPrice(token.identifier);
               if (dataApiPrice) {
                 token.price = dataApiPrice;
                 this.logger.log(`Applied dataAPI fallback for ${token.identifier} token with price ${dataApiPrice}`);
@@ -851,7 +851,7 @@ export class TokenService {
             }
           }
 
-          const supply = await this.esdtService.getTokenSupply(token.identifier);
+          const supply = await this.dcdtService.getTokenSupply(token.identifier);
           token.supply = supply.totalSupply;
           token.circulatingSupply = supply.circulatingSupply;
 
@@ -879,19 +879,19 @@ export class TokenService {
       token => token.transactions ?? 0,
     );
 
-    const egldToken = new TokenDetailed({
-      identifier: this.egldIdentifierInMultiTransfer,
-      name: 'EGLD',
-      type: TokenType.FungibleESDT,
-      assets: await this.assetsService.getTokenAssets(this.egldIdentifierInMultiTransfer),
+    const rewaToken = new TokenDetailed({
+      identifier: this.rewaIdentifierInMultiTransfer,
+      name: 'REWA',
+      type: TokenType.FungibleDCDT,
+      assets: await this.assetsService.getTokenAssets(this.rewaIdentifierInMultiTransfer),
       decimals: 18,
       isLowLiquidity: false,
-      price: await this.dataApiService.getEgldPrice(),
+      price: await this.dataApiService.getRewaPrice(),
       supply: '0',
       circulatingSupply: '0',
       marketCap: 0,
     });
-    tokens = [...tokens, egldToken];
+    tokens = [...tokens, rewaToken];
 
     this.logger.log(`Total tokens processed: ${tokens.length}`);
     return tokens;
@@ -940,19 +940,19 @@ export class TokenService {
     return await this.assetsService.getTokenAssets(identifier);
   }
 
-  private async applyMexPairType(tokens: TokenDetailed[]): Promise<void> {
+  private async applyMoaPairType(tokens: TokenDetailed[]): Promise<void> {
     try {
-      const mexTokens = await this.mexTokenService.getAllMexTokenTypes();
-      const mexTokensDictionary = mexTokens.toRecord<MexTokenType>(token => token.identifier);
+      const moaTokens = await this.moaTokenService.getAllMoaTokenTypes();
+      const moaTokensDictionary = moaTokens.toRecord<MoaTokenType>(token => token.identifier);
 
       for (const token of tokens) {
-        const mexTokenType = mexTokensDictionary[token.identifier];
-        if (mexTokenType) {
-          token.mexPairType = mexTokenType.type;
+        const moaTokenType = moaTokensDictionary[token.identifier];
+        if (moaTokenType) {
+          token.moaPairType = moaTokenType.type;
         }
       }
     } catch (error) {
-      this.logger.error('Could not apply mex pair types');
+      this.logger.error('Could not apply moa pair types');
       this.logger.error(error);
     }
   }
@@ -1040,7 +1040,7 @@ export class TokenService {
   private async getTotalAccounts(token: TokenDetailed): Promise<{ count: number, lastUpdatedAt: number } | undefined> {
     let accounts = await this.cachingService.getRemote<number>(CacheInfo.TokenAccountsExtra(token.identifier).key);
     if (!accounts) {
-      accounts = await this.getEsdtAccountsCount(token.identifier);
+      accounts = await this.getDcdtAccountsCount(token.identifier);
     }
 
     if (!accounts) {
@@ -1050,9 +1050,9 @@ export class TokenService {
     return { count: accounts, lastUpdatedAt: new Date().getTimeInSeconds() };
   }
 
-  private async getEsdtAccountsCount(identifier: string): Promise<number | undefined> {
+  private async getDcdtAccountsCount(identifier: string): Promise<number | undefined> {
     try {
-      return await this.indexerService.getEsdtAccountsCount(identifier);
+      return await this.indexerService.getDcdtAccountsCount(identifier);
     } catch (error) {
       this.logger.error(`An unhandled error occurred when getting account count for token '${identifier}'`);
       this.logger.error(error);
@@ -1060,9 +1060,9 @@ export class TokenService {
     }
   }
 
-  private async applyMexLiquidity(tokens: TokenDetailed[]): Promise<void> {
+  private async applyMoaLiquidity(tokens: TokenDetailed[]): Promise<void> {
     try {
-      const allPairs = await this.mexPairService.getAllMexPairs();
+      const allPairs = await this.moaPairService.getAllMoaPairs();
 
       for (const token of tokens) {
         const pairs = allPairs.filter(x => x.baseId === token.identifier || x.quoteId === token.identifier);
@@ -1072,20 +1072,20 @@ export class TokenService {
         }
       }
     } catch (error) {
-      this.logger.error('Could not apply mex liquidity');
+      this.logger.error('Could not apply moa liquidity');
       this.logger.error(error);
     }
   }
 
-  private async applyMexPrices(tokens: TokenDetailed[]): Promise<void> {
+  private async applyMoaPrices(tokens: TokenDetailed[]): Promise<void> {
     const LOW_LIQUIDITY_THRESHOLD = 0.005;
 
     try {
-      const indexedTokens = await this.mexTokenService.getMexPricesRaw();
+      const indexedTokens = await this.moaTokenService.getMoaPricesRaw();
 
       const tokensWithPrices = tokens.filter(token => indexedTokens[token.identifier]);
 
-      this.logger.log(`Applying MEX prices for ${tokensWithPrices.length} tokens with parallel supply fetching`);
+      this.logger.log(`Applying MOA prices for ${tokensWithPrices.length} tokens with parallel supply fetching`);
 
       await ConcurrencyUtils.executeWithConcurrencyLimit(
         tokensWithPrices,
@@ -1096,9 +1096,9 @@ export class TokenService {
               return;
             }
 
-            const supply = await this.esdtService.getTokenSupply(token.identifier);
+            const supply = await this.dcdtService.getTokenSupply(token.identifier);
 
-            if (token.assets && token.identifier.split('-')[0] === 'EGLDUSDC') {
+            if (token.assets && token.identifier.split('-')[0] === 'REWAUSDC') {
               price.price = price.price / (10 ** 12) * 2;
             }
 
@@ -1119,26 +1119,26 @@ export class TokenService {
             token.supply = supply.totalSupply;
             token.circulatingSupply = supply.circulatingSupply;
           } catch (error) {
-            this.logger.error(`Error applying MEX price for token ${token.identifier}: ${error}`);
+            this.logger.error(`Error applying MOA price for token ${token.identifier}: ${error}`);
           }
         },
         50,
-        'MEX prices and supply'
+        'MOA prices and supply'
       );
     } catch (error) {
-      this.logger.error('Could not apply mex tokens prices');
+      this.logger.error('Could not apply moa tokens prices');
       this.logger.error(error);
     }
   }
 
-  private async applyMexPairTradesCount(tokens: TokenDetailed[]): Promise<void> {
+  private async applyMoaPairTradesCount(tokens: TokenDetailed[]): Promise<void> {
     if (!tokens.length) {
       return;
     }
 
     try {
-      const pairs = await this.mexPairService.getAllMexPairs();
-      const filteredPairs = pairs.filter(x => x.state === MexPairState.active);
+      const pairs = await this.moaPairService.getAllMoaPairs();
+      const filteredPairs = pairs.filter(x => x.state === MoaPairState.active);
 
       if (!filteredPairs.length) {
         return;
@@ -1153,7 +1153,7 @@ export class TokenService {
       }
 
     } catch (error) {
-      this.logger.error('Could not apply mex trades count');
+      this.logger.error('Could not apply moa trades count');
       this.logger.error(error);
     }
   }

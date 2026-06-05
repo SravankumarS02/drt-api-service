@@ -1,161 +1,161 @@
-import { MexEconomics } from './entities/mex.economics';
-import { MexToken } from './entities/mex.token';
+import { MoaEconomics } from './entities/moa.economics';
+import { MoaToken } from './entities/moa.token';
 import { Controller, DefaultValuePipe, Get, NotFoundException, Param, Query } from "@nestjs/common";
 import { ApiExcludeEndpoint, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { MexPair } from "./entities/mex.pair";
-import { MexSettings } from "./entities/mex.settings";
-import { MexEconomicsService } from "./mex.economics.service";
-import { MexPairService } from "./mex.pair.service";
-import { MexSettingsService } from "./mex.settings.service";
-import { MexTokenService } from "./mex.token.service";
-import { MexFarmService } from './mex.farm.service';
-import { MexFarm } from './entities/mex.farm';
+import { MoaPair } from "./entities/moa.pair";
+import { MoaSettings } from "./entities/moa.settings";
+import { MoaEconomicsService } from "./moa.economics.service";
+import { MoaPairService } from "./moa.pair.service";
+import { MoaSettingsService } from "./moa.settings.service";
+import { MoaTokenService } from "./moa.token.service";
+import { MoaFarmService } from './moa.farm.service';
+import { MoaFarm } from './entities/moa.farm';
 import { QueryPagination } from 'src/common/entities/query.pagination';
-import { ParseIntPipe, ParseTokenPipe, ParseEnumPipe, ParseBoolPipe } from '@multiversx/sdk-nestjs-common';
-import { MexPairExchange } from './entities/mex.pair.exchange';
-import { MexPairsFilter } from './entities/mex.pairs..filter';
-import { MexTokenChartsService } from './mex.token.charts.service';
-import { MexTokenChart } from './entities/mex.token.chart';
+import { ParseIntPipe, ParseTokenPipe, ParseEnumPipe, ParseBoolPipe } from '@dharitricore/sdk-nestjs-common';
+import { MoaPairExchange } from './entities/moa.pair.exchange';
+import { MoaPairsFilter } from './entities/moa.pairs..filter';
+import { MoaTokenChartsService } from './moa.token.charts.service';
+import { MoaTokenChart } from './entities/moa.token.chart';
 
 @Controller()
-@ApiTags('xexchange')
-export class MexController {
+@ApiTags('dharitrix')
+export class MoaController {
   constructor(
-    private readonly mexEconomicsService: MexEconomicsService,
-    private readonly mexSettingsService: MexSettingsService,
-    private readonly mexPairsService: MexPairService,
-    private readonly mexTokensService: MexTokenService,
-    private readonly mexFarmsService: MexFarmService,
-    private readonly mexTokenChartsService: MexTokenChartsService
+    private readonly moaEconomicsService: MoaEconomicsService,
+    private readonly moaSettingsService: MoaSettingsService,
+    private readonly moaPairsService: MoaPairService,
+    private readonly moaTokensService: MoaTokenService,
+    private readonly moaFarmsService: MoaFarmService,
+    private readonly moaTokenChartsService: MoaTokenChartsService
   ) { }
 
-  @Get("/mex/settings")
+  @Get("/moa/settings")
   @ApiExcludeEndpoint()
-  @ApiResponse({ status: 200, description: 'The settings of the xExchange' })
-  @ApiNotFoundResponse({ description: 'MEX settings not found' })
-  async getMexSettings(): Promise<MexSettings> {
-    const settings = await this.mexSettingsService.getSettings();
+  @ApiResponse({ status: 200, description: 'The settings of the Dharitrix' })
+  @ApiNotFoundResponse({ description: 'MOA settings not found' })
+  async getMoaSettings(): Promise<MoaSettings> {
+    const settings = await this.moaSettingsService.getSettings();
     if (!settings) {
-      throw new NotFoundException('MEX settings not found');
+      throw new NotFoundException('MOA settings not found');
     }
     return settings;
   }
 
-  @Get("/mex/economics")
-  @ApiOperation({ summary: 'xExchange economics', description: 'Returns economics details of xExchange' })
-  @ApiOkResponse({ type: MexEconomics })
-  async getMexEconomics(): Promise<MexEconomics> {
-    return await this.mexEconomicsService.getMexEconomics();
+  @Get("/moa/economics")
+  @ApiOperation({ summary: 'Dharitrix economics', description: 'Returns economics details of Dharitrix' })
+  @ApiOkResponse({ type: MoaEconomics })
+  async getMoaEconomics(): Promise<MoaEconomics> {
+    return await this.moaEconomicsService.getMoaEconomics();
   }
 
-  @Get("/mex/pairs")
-  @ApiOperation({ summary: 'xExchange pairs', description: 'Returns active liquidity pools available on xExchange' })
-  @ApiOkResponse({ type: [MexPair] })
+  @Get("/moa/pairs")
+  @ApiOperation({ summary: 'Dharitrix pairs', description: 'Returns active liquidity pools available on Dharitrix' })
+  @ApiOkResponse({ type: [MoaPair] })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
-  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MexPairExchange })
+  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MoaPairExchange })
   @ApiQuery({ name: 'includeFarms', description: 'Include farms information in response', required: false, type: Boolean })
-  async getMexPairs(
+  async getMoaPairs(
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query("size", new DefaultValuePipe(25), ParseIntPipe) size: number,
-    @Query('exchange', new ParseEnumPipe(MexPairExchange)) exchange?: MexPairExchange,
+    @Query('exchange', new ParseEnumPipe(MoaPairExchange)) exchange?: MoaPairExchange,
     @Query('includeFarms', new DefaultValuePipe(false), ParseBoolPipe) includeFarms?: boolean,
-  ): Promise<MexPair[]> {
-    const filter = new MexPairsFilter({ exchange, includeFarms });
-    return await this.mexPairsService.getMexPairs(from, size, filter);
+  ): Promise<MoaPair[]> {
+    const filter = new MoaPairsFilter({ exchange, includeFarms });
+    return await this.moaPairsService.getMoaPairs(from, size, filter);
   }
 
-  @Get("/mex-pairs")
-  @ApiOperation({ summary: 'xExchange pairs', description: 'Returns active liquidity pools available on xExchange', deprecated: true })
-  @ApiOkResponse({ type: [MexPair] })
+  @Get("/moa-pairs")
+  @ApiOperation({ summary: 'Dharitrix pairs', description: 'Returns active liquidity pools available on Dharitrix', deprecated: true })
+  @ApiOkResponse({ type: [MoaPair] })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
-  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MexPairExchange })
-  async getMexPairsTemp(
+  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MoaPairExchange })
+  async getMoaPairsTemp(
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query("size", new DefaultValuePipe(25), ParseIntPipe) size: number,
-    @Query('exchange', new ParseEnumPipe(MexPairExchange)) exchange?: MexPairExchange,
-  ): Promise<MexPair[]> {
-    const filter = new MexPairsFilter({ exchange });
-    return await this.mexPairsService.getMexPairs(from, size, filter);
+    @Query('exchange', new ParseEnumPipe(MoaPairExchange)) exchange?: MoaPairExchange,
+  ): Promise<MoaPair[]> {
+    const filter = new MoaPairsFilter({ exchange });
+    return await this.moaPairsService.getMoaPairs(from, size, filter);
   }
 
-  @Get("/mex/pairs/count")
-  @ApiOperation({ summary: 'Maiar Exchange pairs count', description: 'Returns active liquidity pools count available on Maiar Exchange' })
-  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MexPairExchange })
+  @Get("/moa/pairs/count")
+  @ApiOperation({ summary: 'Durian Exchange pairs count', description: 'Returns active liquidity pools count available on Durian Exchange' })
+  @ApiQuery({ name: 'exchange', description: 'Filter by exchange', required: false, enum: MoaPairExchange })
   @ApiQuery({ name: 'includeFarms', description: 'Include farms information in response', required: false, type: Boolean })
-  async getMexPairsCount(
-    @Query('exchange', new ParseEnumPipe(MexPairExchange)) exchange?: MexPairExchange,
+  async getMoaPairsCount(
+    @Query('exchange', new ParseEnumPipe(MoaPairExchange)) exchange?: MoaPairExchange,
     @Query('includeFarms', new DefaultValuePipe(false), ParseBoolPipe) includeFarms?: boolean,
   ): Promise<number> {
-    const filter = new MexPairsFilter({ exchange, includeFarms });
-    return await this.mexPairsService.getMexPairsCount(filter);
+    const filter = new MoaPairsFilter({ exchange, includeFarms });
+    return await this.moaPairsService.getMoaPairsCount(filter);
   }
 
-  @Get("/mex/tokens")
-  @ApiOperation({ summary: 'xExchange tokens details', description: 'Returns a list of tokens listed on xExchange' })
-  @ApiOkResponse({ type: [MexToken] })
+  @Get("/moa/tokens")
+  @ApiOperation({ summary: 'Dharitrix tokens details', description: 'Returns a list of tokens listed on Dharitrix' })
+  @ApiOkResponse({ type: [MoaToken] })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
-  async getMexTokens(
+  async getMoaTokens(
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query("size", new DefaultValuePipe(25), ParseIntPipe) size: number,
-  ): Promise<MexToken[]> {
-    return await this.mexTokensService.getMexTokens(new QueryPagination({ from, size }));
+  ): Promise<MoaToken[]> {
+    return await this.moaTokensService.getMoaTokens(new QueryPagination({ from, size }));
   }
 
-  @Get("/mex/tokens/count")
-  @ApiOperation({ summary: 'Maiar Exchange tokens count', description: 'Returns tokens count available on Maiar Exchange' })
-  async getMexTokensCount(
+  @Get("/moa/tokens/count")
+  @ApiOperation({ summary: 'Durian Exchange tokens count', description: 'Returns tokens count available on Durian Exchange' })
+  async getMoaTokensCount(
   ): Promise<number> {
-    return await this.mexTokensService.getMexTokensCount();
+    return await this.moaTokensService.getMoaTokensCount();
   }
 
-  @Get("/mex/tokens/:identifier")
-  @ApiOperation({ summary: 'xExchange token details', description: 'Returns a specific token listed on xExchange' })
-  @ApiOkResponse({ type: MexToken })
+  @Get("/moa/tokens/:identifier")
+  @ApiOperation({ summary: 'Dharitrix token details', description: 'Returns a specific token listed on Dharitrix' })
+  @ApiOkResponse({ type: MoaToken })
   @ApiNotFoundResponse({ description: 'Token not found' })
-  async getMexTokenIdentifier(
+  async getMoaTokenIdentifier(
     @Param('identifier', ParseTokenPipe) identifier: string
-  ): Promise<MexToken> {
-    const mexToken = await this.mexTokensService.getMexTokenByIdentifier(identifier);
-    if (!mexToken) {
+  ): Promise<MoaToken> {
+    const moaToken = await this.moaTokensService.getMoaTokenByIdentifier(identifier);
+    if (!moaToken) {
       throw new NotFoundException('Token not found');
     }
 
-    return mexToken;
+    return moaToken;
   }
 
-  @Get("/mex/farms")
-  @ApiOperation({ summary: 'xExchange farms details', description: 'Returns a list of farms listed on xExchange' })
-  @ApiOkResponse({ type: [MexFarm] })
+  @Get("/moa/farms")
+  @ApiOperation({ summary: 'Dharitrix farms details', description: 'Returns a list of farms listed on Dharitrix' })
+  @ApiOkResponse({ type: [MoaFarm] })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
-  async getMexFarms(
+  async getMoaFarms(
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query("size", new DefaultValuePipe(25), ParseIntPipe) size: number
-  ): Promise<MexFarm[]> {
-    return await this.mexFarmsService.getMexFarms(new QueryPagination({ from, size }));
+  ): Promise<MoaFarm[]> {
+    return await this.moaFarmsService.getMoaFarms(new QueryPagination({ from, size }));
   }
 
-  @Get("/mex/farms/count")
-  @ApiOperation({ summary: 'Maiar Exchange farms count', description: 'Returns farms count available on Maiar Exchange' })
-  async getMexFarmsCount(
+  @Get("/moa/farms/count")
+  @ApiOperation({ summary: 'Durian Exchange farms count', description: 'Returns farms count available on Durian Exchange' })
+  async getMoaFarmsCount(
   ): Promise<number> {
-    return await this.mexFarmsService.getMexFarmsCount();
+    return await this.moaFarmsService.getMoaFarmsCount();
   }
 
-  @Get("/mex/pairs/:baseId/:quoteId")
-  @ApiOperation({ summary: 'xExchange pairs details', description: 'Returns liquidity pool details by providing a combination of two tokens' })
-  @ApiOkResponse({ type: MexPair })
+  @Get("/moa/pairs/:baseId/:quoteId")
+  @ApiOperation({ summary: 'Dharitrix pairs details', description: 'Returns liquidity pool details by providing a combination of two tokens' })
+  @ApiOkResponse({ type: MoaPair })
   @ApiNotFoundResponse({ description: 'Pair not found' })
   @ApiQuery({ name: 'includeFarms', description: 'Include farms information in response', required: false, type: Boolean })
-  async getMexPair(
+  async getMoaPair(
     @Param('baseId') baseId: string,
     @Param('quoteId') quoteId: string,
     @Query('includeFarms', new DefaultValuePipe(false), ParseBoolPipe) includeFarms?: boolean,
-  ): Promise<MexPair> {
-    const pair = await this.mexPairsService.getMexPair(baseId, quoteId, includeFarms);
+  ): Promise<MoaPair> {
+    const pair = await this.moaPairsService.getMoaPair(baseId, quoteId, includeFarms);
     if (!pair) {
       throw new NotFoundException('Pair not found');
     }
@@ -163,13 +163,13 @@ export class MexController {
     return pair;
   }
 
-  @Get('mex/tokens/prices/hourly/:identifier')
-  @ApiOperation({ summary: 'xExchange token prices hourly', description: 'Returns token prices hourly' })
-  @ApiOkResponse({ type: [MexTokenChart] })
+  @Get('moa/tokens/prices/hourly/:identifier')
+  @ApiOperation({ summary: 'Dharitrix token prices hourly', description: 'Returns token prices hourly' })
+  @ApiOkResponse({ type: [MoaTokenChart] })
   @ApiNotFoundResponse({ description: 'Price not available for given token identifier' })
   async getTokenPricesHourResolution(
-    @Param('identifier', ParseTokenPipe) identifier: string): Promise<MexTokenChart[] | undefined> {
-    const charts = await this.mexTokenChartsService.getTokenPricesHourResolution(identifier);
+    @Param('identifier', ParseTokenPipe) identifier: string): Promise<MoaTokenChart[] | undefined> {
+    const charts = await this.moaTokenChartsService.getTokenPricesHourResolution(identifier);
     if (!charts) {
       throw new NotFoundException('Price not available for given token identifier');
     }
@@ -177,16 +177,16 @@ export class MexController {
     return charts;
   }
 
-  @Get('mex/tokens/prices/daily/:identifier')
+  @Get('moa/tokens/prices/daily/:identifier')
   @ApiOperation({
-    summary: 'xExchange token prices daily',
+    summary: 'Dharitrix token prices daily',
     description: 'Returns token prices daily, ordered by timestamp in ascending order. The entries represent the latest complete daily values for the given token series.',
   })
-  @ApiOkResponse({ type: [MexTokenChart] })
+  @ApiOkResponse({ type: [MoaTokenChart] })
   @ApiNotFoundResponse({ description: 'Price not available for given token identifier' })
   async getTokenPricesDayResolution(
-    @Param('identifier', ParseTokenPipe) identifier: string): Promise<MexTokenChart[] | undefined> {
-    const charts = await this.mexTokenChartsService.getTokenPricesDayResolution(identifier);
+    @Param('identifier', ParseTokenPipe) identifier: string): Promise<MoaTokenChart[] | undefined> {
+    const charts = await this.moaTokenChartsService.getTokenPricesDayResolution(identifier);
     if (!charts) {
       throw new NotFoundException('Price not available for given token identifier');
     }

@@ -5,8 +5,8 @@ import { GatewayComponentRequest } from "src/common/gateway/entities/gateway.com
 import { GatewayService } from "src/common/gateway/gateway.service";
 import { ProtocolService } from "src/common/protocol/protocol.service";
 import { TokenHelpers } from "src/utils/token.helpers";
-import { EsdtDataSource } from "./entities/esdt.data.source";
-import { EsdtService } from "./esdt.service";
+import { DcdtDataSource } from "./entities/dcdt.data.source";
+import { DcdtService } from "./dcdt.service";
 import { GatewayNft } from "../nfts/entities/gateway.nft";
 import { NftAccount } from "../nfts/entities/nft.account";
 import { NftFilter } from "../nfts/entities/nft.filter";
@@ -16,10 +16,10 @@ import { NftCollectionWithRoles } from "../collections/entities/nft.collection.w
 import { CollectionService } from "../collections/collection.service";
 import { CollectionFilter } from "../collections/entities/collection.filter";
 import { CollectionRoles } from "../tokens/entities/collection.roles";
-import { AddressUtils, BinaryUtils, OriginLogger } from '@multiversx/sdk-nestjs-common';
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { MetricsService } from "@multiversx/sdk-nestjs-monitoring";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { AddressUtils, BinaryUtils, OriginLogger } from '@dharitricore/sdk-nestjs-common';
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { MetricsService } from "@dharitricore/sdk-nestjs-monitoring";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { TrieOperationsTimeoutError } from "./exceptions/trie.operations.timeout.error";
 import { CacheInfo } from "src/utils/cache.info";
@@ -27,13 +27,13 @@ import { AssetsService } from "src/common/assets/assets.service";
 import { NftQueryOptions } from "../nfts/entities/nft.query.options";
 
 @Injectable()
-export class EsdtAddressService {
-  private readonly logger = new OriginLogger(EsdtAddressService.name);
+export class DcdtAddressService {
+  private readonly logger = new OriginLogger(DcdtAddressService.name);
   private readonly NFT_THUMBNAIL_PREFIX: string;
 
   constructor(
     private readonly apiConfigService: ApiConfigService,
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     private readonly indexerService: IndexerService,
     private readonly gatewayService: GatewayService,
     private readonly cachingService: CacheService,
@@ -47,12 +47,12 @@ export class EsdtAddressService {
     this.NFT_THUMBNAIL_PREFIX = this.apiConfigService.getExternalMediaUrl() + '/nfts/asset';
   }
 
-  async getNftsForAddress(address: string, filter: NftFilter, pagination: QueryPagination, source?: EsdtDataSource, options?: NftQueryOptions): Promise<NftAccount[]> {
+  async getNftsForAddress(address: string, filter: NftFilter, pagination: QueryPagination, source?: DcdtDataSource, options?: NftQueryOptions): Promise<NftAccount[]> {
     if (filter.identifiers && filter.identifiers.length === 1) {
       return await this.getNftsForAddressFromGatewayWithElasticFallback(address, filter, pagination, options);
     }
 
-    if (source === EsdtDataSource.elastic || AddressUtils.isSmartContractAddress(address)) {
+    if (source === DcdtDataSource.elastic || AddressUtils.isSmartContractAddress(address)) {
       return await this.getNftsForAddressFromElastic(address, filter, pagination, options);
     }
 
@@ -68,25 +68,25 @@ export class EsdtAddressService {
   }
 
   private async getNftsForAddressFromElastic(address: string, filter: NftFilter, pagination: QueryPagination, options?: NftQueryOptions): Promise<NftAccount[]> {
-    const esdts = await this.indexerService.getNftsForAddress(address, filter, pagination) as any;
+    const dcdts = await this.indexerService.getNftsForAddress(address, filter, pagination) as any;
     const gatewayNfts: GatewayNft[] = [];
 
-    for (const esdt of esdts) {
-      const isToken = esdt.tokenNonce === undefined;
+    for (const dcdt of dcdts) {
+      const isToken = dcdt.tokenNonce === undefined;
       const nft = new GatewayNft();
       if (isToken) {
-        nft.balance = esdt.balance;
-        nft.tokenIdentifier = esdt.token;
+        nft.balance = dcdt.balance;
+        nft.tokenIdentifier = dcdt.token;
       } else {
-        nft.attributes = esdt.data?.attributes;
-        nft.balance = esdt.balance;
-        nft.creator = esdt.data?.creator;
-        nft.name = esdt.data?.name;
-        nft.nonce = esdt.tokenNonce;
-        nft.royalties = esdt.data?.royalties;
-        nft.tokenIdentifier = esdt.identifier;
-        nft.uris = esdt.data?.uris;
-        nft.timestamp = esdt.timestamp;
+        nft.attributes = dcdt.data?.attributes;
+        nft.balance = dcdt.balance;
+        nft.creator = dcdt.data?.creator;
+        nft.name = dcdt.data?.name;
+        nft.nonce = dcdt.tokenNonce;
+        nft.royalties = dcdt.data?.royalties;
+        nft.tokenIdentifier = dcdt.identifier;
+        nft.uris = dcdt.data?.uris;
+        nft.timestamp = dcdt.timestamp;
       }
 
       gatewayNfts.push(nft);
@@ -120,7 +120,7 @@ export class EsdtAddressService {
         const collectionWithRoles = ApiUtils.mergeObjects(new NftCollectionWithRoles(), accountCollection);
 
         if (indexedCollection.roles) {
-          if (!indexedCollection.roles['ESDTTransferRole']) {
+          if (!indexedCollection.roles['DCDTTransferRole']) {
             collectionWithRoles.canTransfer = true;
           }
 
@@ -152,7 +152,7 @@ export class EsdtAddressService {
     }
 
     for (const collection of collectionsWithRoles) {
-      if (collection.type === NftType.NonFungibleESDT) {
+      if (collection.type === NftType.NonFungibleDCDT) {
         //@ts-ignore
         delete collection.canAddQuantity;
       }
@@ -168,19 +168,19 @@ export class EsdtAddressService {
 
   //@ts-ignore ( TBD )
   private async applyRolesToAccountCollections(address: string, collections: NftCollectionWithRoles[]): Promise<void> {
-    const rolesResult = await this.gatewayService.getAddressEsdtRoles(address);
+    const rolesResult = await this.gatewayService.getAddressDcdtRoles(address);
     const roles = rolesResult.roles;
 
     for (const collection of collections) {
       const role = roles[collection.collection];
-      collection.role.canCreate = role ? role.includes('ESDTRoleNFTCreate') : false;
-      collection.role.canBurn = role ? role.includes('ESDTRoleNFTBurn') : false;
-      collection.role.canUpdateAttributes = role ? role.includes('ESDTRoleNFTUpdateAttributes') : false;
-      collection.role.canAddUri = role ? role.includes('ESDTRoleNFTAddURI') : false;
-      collection.role.canTransfer = role ? role.includes('ESDTTransferRole') : false;
+      collection.role.canCreate = role ? role.includes('DCDTRoleNFTCreate') : false;
+      collection.role.canBurn = role ? role.includes('DCDTRoleNFTBurn') : false;
+      collection.role.canUpdateAttributes = role ? role.includes('DCDTRoleNFTUpdateAttributes') : false;
+      collection.role.canAddUri = role ? role.includes('DCDTRoleNFTAddURI') : false;
+      collection.role.canTransfer = role ? role.includes('DCDTTransferRole') : false;
 
-      if (collection.type === NftType.SemiFungibleESDT) {
-        collection.role.canAddQuantity = role ? role.includes('ESDTRoleNFTAddQuantity') : false;
+      if (collection.type === NftType.SemiFungibleDCDT) {
+        collection.role.canAddQuantity = role ? role.includes('DCDTRoleNFTAddQuantity') : false;
       }
 
       if (collection.timestamp === 0) {
@@ -191,7 +191,7 @@ export class EsdtAddressService {
   }
 
   private async getNftsForAddressFromGatewayWithElasticFallback(address: string, filter: NftFilter, pagination: QueryPagination, options?: NftQueryOptions): Promise<NftAccount[]> {
-    const isTrieTimeout = await this.cachingService.get<boolean>(CacheInfo.AddressEsdtTrieTimeout(address).key);
+    const isTrieTimeout = await this.cachingService.get<boolean>(CacheInfo.AddressDcdtTrieTimeout(address).key);
     if (isTrieTimeout) {
       return await this.getNftsForAddressFromElastic(address, filter, pagination, options);
     }
@@ -200,7 +200,7 @@ export class EsdtAddressService {
       return await this.getNftsForAddressFromGateway(address, filter, pagination, options);
     } catch (error) {
       if (error instanceof TrieOperationsTimeoutError) {
-        await this.cachingService.set(CacheInfo.AddressEsdtTrieTimeout(address).key, true, CacheInfo.AddressEsdtTrieTimeout(address).ttl);
+        await this.cachingService.set(CacheInfo.AddressDcdtTrieTimeout(address).key, true, CacheInfo.AddressDcdtTrieTimeout(address).ttl);
         return await this.getNftsForAddressFromElastic(address, filter, pagination, options);
       }
 
@@ -209,7 +209,7 @@ export class EsdtAddressService {
   }
 
   private async getNftsForAddressFromGateway(address: string, filter: NftFilter, pagination: QueryPagination, options?: NftQueryOptions): Promise<NftAccount[]> {
-    let esdts: Record<string, any> = {};
+    let dcdts: Record<string, any> = {};
 
     if (filter.identifiers && filter.identifiers.length === 1) {
       const identifier = filter.identifiers[0];
@@ -234,19 +234,19 @@ export class EsdtAddressService {
 
       result.tokenData.tokenIdentifier = identifier;
 
-      esdts[identifier] = result.tokenData;
+      dcdts[identifier] = result.tokenData;
     } else {
-      esdts = await this.getAllEsdtsForAddressFromGateway(address);
+      dcdts = await this.getAllDcdtsForAddressFromGateway(address);
     }
 
-    const nfts: GatewayNft[] = Object.values(esdts).map(x => x as any).filter(x => x.tokenIdentifier.split('-').length === 3);
+    const nfts: GatewayNft[] = Object.values(dcdts).map(x => x as any).filter(x => x.tokenIdentifier.split('-').length === 3);
 
     const collator = new Intl.Collator('en', { sensitivity: 'base' });
     nfts.sort((a: GatewayNft, b: GatewayNft) => collator.compare(a.tokenIdentifier, b.tokenIdentifier));
 
     const nftAccounts: NftAccount[] = await this.mapToNftAccount(nfts, address, pagination, options);
 
-    return this.filterEsdtsForAddressFromGateway(filter, pagination, nftAccounts);
+    return this.filterDcdtsForAddressFromGateway(filter, pagination, nftAccounts);
   }
 
   private async mapToNftAccount(nfts: GatewayNft[], address?: string, pagination?: QueryPagination, options?: NftQueryOptions): Promise<NftAccount[]> {
@@ -280,7 +280,7 @@ export class EsdtAddressService {
         nft.tags = this.nftExtendedAttributesService.getTags(dataSourceNft.attributes);
       }
 
-      const collectionDetails = await this.esdtService.getEsdtTokenProperties(nft.collection);
+      const collectionDetails = await this.dcdtService.getDcdtTokenProperties(nft.collection);
       if (collectionDetails) {
         // @ts-ignore
         nft.type = collectionDetails.type;
@@ -288,7 +288,7 @@ export class EsdtAddressService {
         // @ts-ignore
         nft.subType = collectionDetails.subType;
 
-        if (nft.type === NftType.MetaESDT) {
+        if (nft.type === NftType.MetaDCDT) {
           const assets = await this.assetsService.getTokenAssets(nft.collection);
           if (assets && assets.name) {
             nft.name = assets.name;
@@ -338,9 +338,9 @@ export class EsdtAddressService {
     }
   }
 
-  private async getAllEsdtsForAddressFromGatewayRaw(address: string): Promise<{ [key: string]: any }> {
+  private async getAllDcdtsForAddressFromGatewayRaw(address: string): Promise<{ [key: string]: any }> {
     // eslint-disable-next-line require-await
-    const esdtResult = await this.gatewayService.get(`address/${address}/esdt`, GatewayComponentRequest.addressEsdt, async (error) => {
+    const dcdtResult = await this.gatewayService.get(`address/${address}/dcdt`, GatewayComponentRequest.addressDcdt, async (error) => {
       const errorMessage = error?.response?.data?.error;
       if (errorMessage) {
         if (errorMessage.includes('account was not found')) {
@@ -355,48 +355,48 @@ export class EsdtAddressService {
       return false;
     });
 
-    if (!esdtResult) {
+    if (!dcdtResult) {
       return {};
     }
 
-    return esdtResult.esdts;
+    return dcdtResult.dcdts;
   }
 
   private pendingRequestsDictionary: { [key: string]: any } = {};
 
-  async getAllEsdtsForAddressFromGateway(address: string): Promise<{ [key: string]: any }> {
+  async getAllDcdtsForAddressFromGateway(address: string): Promise<{ [key: string]: any }> {
     let pendingRequest = this.pendingRequestsDictionary[address];
     if (pendingRequest) {
       const result = await pendingRequest;
-      this.metricsService.incrementPendingApiHit('Gateway.AccountEsdts');
+      this.metricsService.incrementPendingApiHit('Gateway.AccountDcdts');
       return result;
     }
 
-    const cachedValue = this.cachingService.getLocal<{ [key: string]: any }>(`address:${address}:esdts`);
+    const cachedValue = this.cachingService.getLocal<{ [key: string]: any }>(`address:${address}:dcdts`);
 
     if (cachedValue) {
-      this.metricsService.incrementCachedApiHit('Gateway.AccountEsdts');
+      this.metricsService.incrementCachedApiHit('Gateway.AccountDcdts');
       return cachedValue;
     }
 
-    pendingRequest = this.getAllEsdtsForAddressFromGatewayRaw(address);
+    pendingRequest = this.getAllDcdtsForAddressFromGatewayRaw(address);
     this.pendingRequestsDictionary[address] = pendingRequest;
 
-    let esdts: { [key: string]: any };
+    let dcdts: { [key: string]: any };
     try {
-      esdts = await pendingRequest;
+      dcdts = await pendingRequest;
     } finally {
       delete this.pendingRequestsDictionary[address];
     }
 
     const ttl = await this.protocolService.getSecondsRemainingUntilNextRound();
 
-    this.cachingService.setLocal(`address:${address}:esdts`, esdts, ttl);
+    this.cachingService.setLocal(`address:${address}:dcdts`, dcdts, ttl);
 
-    return esdts;
+    return dcdts;
   }
 
-  private filterEsdtsForAddressFromGateway(filter: NftFilter, pagination: QueryPagination, nfts: NftAccount[]): NftAccount[] {
+  private filterDcdtsForAddressFromGateway(filter: NftFilter, pagination: QueryPagination, nfts: NftAccount[]): NftAccount[] {
     if (filter.search) {
       const searchLower = filter.search.toLowerCase();
 
@@ -453,8 +453,8 @@ export class EsdtAddressService {
       nfts = nfts.filter(x => !x.scamInfo);
     }
 
-    if (filter.excludeMetaESDT === true) {
-      nfts = nfts.filter(x => x.type.in(NftType.NonFungibleESDT, NftType.SemiFungibleESDT));
+    if (filter.excludeMetaDCDT === true) {
+      nfts = nfts.filter(x => x.type.in(NftType.NonFungibleDCDT, NftType.SemiFungibleDCDT));
     }
 
     const { from, size } = pagination;

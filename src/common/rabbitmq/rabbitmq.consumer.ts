@@ -5,7 +5,7 @@ import configuration from 'config/configuration';
 import { NotifierEvent as NotifierEvent } from './entities/notifier.event';
 import { NotifierEventIdentifier } from './entities/notifier.event.identifier';
 import { RabbitMqTokenHandlerService } from './rabbitmq.token.handler.service';
-import { OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { OriginLogger } from '@dharitricore/sdk-nestjs-common';
 
 @Injectable()
 export class RabbitMqConsumer {
@@ -35,20 +35,20 @@ export class RabbitMqConsumer {
 
   private async handleEvent(event: NotifierEvent): Promise<void> {
     switch (event.identifier) {
-      case NotifierEventIdentifier.ESDTNFTCreate:
+      case NotifierEventIdentifier.DCDTNFTCreate:
         await this.nftHandlerService.handleNftCreateEvent(event);
         break;
-      case NotifierEventIdentifier.ESDTNFTUpdateAttributes:
+      case NotifierEventIdentifier.DCDTNFTUpdateAttributes:
         await this.nftHandlerService.handleNftUpdateAttributesEvent(event);
         break;
-      case NotifierEventIdentifier.ESDTNFTBurn:
+      case NotifierEventIdentifier.DCDTNFTBurn:
         await this.nftHandlerService.handleNftBurnEvent(event);
         break;
-      case NotifierEventIdentifier.ESDTMetaDataUpdate:
-      case NotifierEventIdentifier.ESDTMetaDataRecreate:
+      case NotifierEventIdentifier.DCDTMetaDataUpdate:
+      case NotifierEventIdentifier.DCDTMetaDataRecreate:
         await this.nftHandlerService.handleNftMetadataEvent(event);
         break;
-      case NotifierEventIdentifier.ESDTModifyCreator:
+      case NotifierEventIdentifier.DCDTModifyCreator:
         await this.nftHandlerService.handleNftModifyCreatorEvent(event);
         break;
       case NotifierEventIdentifier.transferOwnership:

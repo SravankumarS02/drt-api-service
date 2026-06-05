@@ -117,7 +117,7 @@ describe('IdentityController', () => {
 
   describe('GET /identities/:identifier/avatar', () => {
     it('should redirect to the avatar of a specific identity when found', async () => {
-      const identifier = 'multiversx';
+      const identifier = 'dharitri';
       const avatarUrl = 'http://example.com/avatar.png';
       identitiesServiceMocks.getIdentityAvatar.mockResolvedValue(avatarUrl);
 
@@ -146,11 +146,11 @@ describe('IdentityController', () => {
 
   function createMockIdentitiesList(numberOfIdentities: number) {
     return Array.from({ length: numberOfIdentities }, (_, index) => ({
-      identity: "multiversx" + (index ? `_${index}` : ''),
+      identity: "dharitri" + (index ? `_${index}` : ''),
       name: `Name ${index}`,
       description: `Description for identity ${index}`,
-      avatar: "https://raw.githubusercontent.com/multiversx/mx-assets/master/identities/multiversx/logo.png",
-      website: "http://multiversx.com",
+      avatar: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/identities/dharitri/logo.png",
+      website: "http://dharitri.org",
       twitter: `@identity${index} `,
       location: `Location ${index} `,
       score: 636.0000000000013,

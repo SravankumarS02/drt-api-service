@@ -1,6 +1,6 @@
 import { TestingModule, Test } from "@nestjs/testing";
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { NotifierEvent } from "src/common/rabbitmq/entities/notifier.event";
 import { RabbitMqNftHandlerService } from "src/common/rabbitmq/rabbitmq.nft.handler.service";
 import { IndexerService } from "src/common/indexer/indexer.service";
@@ -70,8 +70,8 @@ describe('RabbitMqNftHandlerService', () => {
   describe('handleNftBurnEvent', () => {
     it('should invalidate cache for NFT', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTNFTBurn',
-        address: 'erd1',
+        identifier: 'DCDTNFTBurn',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -83,8 +83,8 @@ describe('RabbitMqNftHandlerService', () => {
 
     it('should handle errors and return false', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTNFTBurn',
-        address: 'erd1',
+        identifier: 'DCDTNFTBurn',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -106,8 +106,8 @@ describe('RabbitMqNftHandlerService', () => {
   describe('handleNftMetadataEvent', () => {
     it('should process NFT with metadata refresh', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTMetaDataUpdate',
-        address: 'erd1',
+        identifier: 'DCDTMetaDataUpdate',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -129,8 +129,8 @@ describe('RabbitMqNftHandlerService', () => {
 
     it('should return false if NFT not found', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTMetaDataUpdate',
-        address: 'erd1',
+        identifier: 'DCDTMetaDataUpdate',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -145,8 +145,8 @@ describe('RabbitMqNftHandlerService', () => {
 
     it('should handle errors', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTMetaDataUpdate',
-        address: 'erd1',
+        identifier: 'DCDTMetaDataUpdate',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -163,7 +163,7 @@ describe('RabbitMqNftHandlerService', () => {
       const result = await service.handleNftMetadataEvent(event);
 
       expect(result).toBe(false);
-      expect(loggerSpy).toHaveBeenCalledWith(`An unhandled error occurred when processing 'ESDTMetaDataUpdate' event for NFT with identifier 'TEST-abcdef-01'`);
+      expect(loggerSpy).toHaveBeenCalledWith(`An unhandled error occurred when processing 'DCDTMetaDataUpdate' event for NFT with identifier 'TEST-abcdef-01'`);
       expect(loggerSpy).toHaveBeenCalledWith(error);
     });
   });
@@ -171,8 +171,8 @@ describe('RabbitMqNftHandlerService', () => {
   describe('handleNftModifyCreatorEvent', () => {
     it('should invalidate cache for NFT', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTModifyCreator',
-        address: 'erd1',
+        identifier: 'DCDTModifyCreator',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 
@@ -184,8 +184,8 @@ describe('RabbitMqNftHandlerService', () => {
 
     it('should handle errors and return false', async () => {
       const event: NotifierEvent = {
-        identifier: 'ESDTModifyCreator',
-        address: 'erd1',
+        identifier: 'DCDTModifyCreator',
+        address: 'drt1',
         topics: ['collection', 'nonce'],
       };
 

@@ -8,10 +8,10 @@ import { DelegationData } from "./entities/delegation.data";
 import { CacheInfo } from "src/utils/cache.info";
 import { ProviderFilter } from "./entities/provider.filter";
 import { Provider } from "./entities/provider";
-import { AddressUtils, BinaryUtils, Constants } from "@multiversx/sdk-nestjs-common";
-import { ApiService, ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { AddressUtils, BinaryUtils, Constants } from "@dharitricore/sdk-nestjs-common";
+import { ApiService, ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { IdentitiesService } from "../identities/identities.service";
 import { ProviderQueryOptions } from "./entities/provider.query.options";
 import { QueryPagination } from "src/common/entities/query.pagination";
@@ -477,7 +477,7 @@ export class ProviderService {
     const [base64] = await this.vmQueryService.vmQuery(
       address,
       'getTotalCumulatedRewards',
-      'erd1qqqqqqqqqqqqqqqpqqqqqqqqlllllllllllllllllllllllllllsr9gav8',
+      'drt1qqqqqqqqqqqqqqqpqqqqqqqqllllllllllllllllllllllllllls7el70e',
     );
 
     if (base64) {

@@ -1,11 +1,11 @@
-import { EsdtType } from "../../esdt/entities/esdt.type";
+import { DcdtType } from "../../dcdt/entities/dcdt.type";
 
 export class TokenTransferProperties {
   constructor(init?: Partial<TokenTransferProperties>) {
     Object.assign(this, init);
   }
 
-  type: EsdtType = EsdtType.FungibleESDT;
+  type: DcdtType = DcdtType.FungibleDCDT;
   token?: string;
   collection?: string;
   identifier?: string;
@@ -14,5 +14,5 @@ export class TokenTransferProperties {
   name: string = '';
   svgUrl: string = '';
   valueUsd?: number;
-  valueEgld?: number;
+  valueRewa?: number;
 }

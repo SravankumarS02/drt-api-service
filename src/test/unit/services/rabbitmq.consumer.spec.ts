@@ -46,32 +46,32 @@ describe('RabbitMqConsumer', () => {
 
   it('should call the appropriate handler based on the event identifier', async () => {
     const event1: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTNFTCreate,
-      address: "erd1",
+      identifier: NotifierEventIdentifier.DCDTNFTCreate,
+      address: "drt1",
       topics: [''],
     };
 
     const event2: NotifierEvent = {
       identifier: NotifierEventIdentifier.transferOwnership,
-      address: "erd1",
+      address: "drt1",
       topics: [''],
     };
 
     const event3: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTNFTBurn,
-      address: "erd1",
+      identifier: NotifierEventIdentifier.DCDTNFTBurn,
+      address: "drt1",
       topics: [''],
     };
 
     const event4: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTMetaDataUpdate,
-      address: "erd1",
+      identifier: NotifierEventIdentifier.DCDTMetaDataUpdate,
+      address: "drt1",
       topics: [''],
     };
 
     const event5: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTModifyCreator,
-      address: "erd1",
+      identifier: NotifierEventIdentifier.DCDTModifyCreator,
+      address: "drt1",
       topics: [''],
     };
 
@@ -84,10 +84,10 @@ describe('RabbitMqConsumer', () => {
     expect(nftHandlerService.handleNftModifyCreatorEvent).toHaveBeenCalledWith(event5);
   });
 
-  it('should handle ESDTMetaDataRecreate with the metadata event handler', async () => {
+  it('should handle DCDTMetaDataRecreate with the metadata event handler', async () => {
     const event: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTMetaDataRecreate,
-      address: "erd1",
+      identifier: NotifierEventIdentifier.DCDTMetaDataRecreate,
+      address: "drt1",
       topics: [''],
     };
 
@@ -98,8 +98,8 @@ describe('RabbitMqConsumer', () => {
 
   it('should log the error when an unhandled error occurs', async () => {
     const event: NotifierEvent = {
-      identifier: NotifierEventIdentifier.ESDTNFTCreate,
-      address: "erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz",
+      identifier: NotifierEventIdentifier.DCDTNFTCreate,
+      address: "drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su",
       topics: [''],
     };
 
@@ -110,7 +110,7 @@ describe('RabbitMqConsumer', () => {
     });
 
     const loggerSpy = jest.spyOn(service['logger'], 'error').mockImplementation(() =>
-      `An unhandled error occurred when consuming events: {"events":[{"identifier":"ESDTNFTCreate","address":"erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz","topics":[""]}]}`);
+      `An unhandled error occurred when consuming events: {"events":[{"identifier":"DCDTNFTCreate","address":"drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su","topics":[""]}]}`);
 
     await service.consumeEvents({ events: [event] });
 

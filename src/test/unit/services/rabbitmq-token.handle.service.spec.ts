@@ -1,13 +1,13 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
 import { TestingModule, Test } from "@nestjs/testing";
 import { NotifierEvent } from "src/common/rabbitmq/entities/notifier.event";
 import { RabbitMqTokenHandlerService } from "src/common/rabbitmq/rabbitmq.token.handler.service";
-import { EsdtService } from "src/endpoints/esdt/esdt.service";
+import { DcdtService } from "src/endpoints/dcdt/dcdt.service";
 
 describe('RabbitMqTokenHandlerService', () => {
   let service: RabbitMqTokenHandlerService;
-  let esdtService: EsdtService;
+  let dcdtService: DcdtService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -20,9 +20,9 @@ describe('RabbitMqTokenHandlerService', () => {
           },
         },
         {
-          provide: EsdtService,
+          provide: DcdtService,
           useValue: {
-            getEsdtTokenPropertiesRaw: jest.fn(),
+            getDcdtTokenPropertiesRaw: jest.fn(),
           },
         },
         {
@@ -35,7 +35,7 @@ describe('RabbitMqTokenHandlerService', () => {
     }).compile();
 
     service = module.get<RabbitMqTokenHandlerService>(RabbitMqTokenHandlerService);
-    esdtService = module.get<EsdtService>(EsdtService);
+    dcdtService = module.get<DcdtService>(DcdtService);
   });
 
   it('should be defined', () => {
@@ -44,18 +44,18 @@ describe('RabbitMqTokenHandlerService', () => {
 
   describe('handleTransferOwnershipEvent', () => {
     const event: NotifierEvent = {
-      identifier: 'ESDTNFTCreate',
-      address: 'erd1',
+      identifier: 'DCDTNFTCreate',
+      address: 'drt1',
       topics: [BinaryUtils.base64Encode('test-topic')],
     };
 
     const tokenIdentifier = 'test-topic';
 
     it('should return false if no properties are found for the token', async () => {
-      jest.spyOn(esdtService, 'getEsdtTokenPropertiesRaw').mockResolvedValue(null);
+      jest.spyOn(dcdtService, 'getDcdtTokenPropertiesRaw').mockResolvedValue(null);
 
       expect(await service.handleTransferOwnershipEvent(event)).toBe(false);
-      expect(esdtService.getEsdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
+      expect(dcdtService.getDcdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
     });
   });
 });

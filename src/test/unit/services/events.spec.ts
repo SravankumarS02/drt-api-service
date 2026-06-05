@@ -16,8 +16,8 @@ describe('EventsService', () => {
   };
 
   const baseMockEventData = {
-    logAddress: "erd1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqeltmln",
-    address: "erd1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqeltmln",
+    logAddress: "drt1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqyrucud",
+    address: "drt1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqyrucud",
     data: "44697265637443616c6c",
     topics: [
       "2386f26fc10000",
@@ -66,12 +66,12 @@ describe('EventsService', () => {
 
       const mockElasticEvents = [
         generateMockEvent(),
-        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'ESDTNFTCreate' }),
+        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'DCDTNFTCreate' }),
       ];
 
       const expectedEvents = [
         createExpectedEvent("7e3faa2a4ea5cfe8667f2e13eb27076b0452742dbe01044871c8ea109f73ebed", "transferValueOnly"),
-        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "ESDTNFTCreate"),
+        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "DCDTNFTCreate"),
       ];
 
       mockIndexerService.getEvents.mockResolvedValue(mockElasticEvents);
@@ -100,12 +100,12 @@ describe('EventsService', () => {
 
       const mockElasticEvents = [
         generateMockEvent(),
-        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'ESDTNFTCreate' }),
+        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'DCDTNFTCreate' }),
       ];
 
       const expectedEvents = [
         createExpectedEvent("7e3faa2a4ea5cfe8667f2e13eb27076b0452742dbe01044871c8ea109f73ebed", "transferValueOnly"),
-        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "ESDTNFTCreate"),
+        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "DCDTNFTCreate"),
       ];
 
       mockIndexerService.getEvents.mockResolvedValue(mockElasticEvents);
@@ -122,12 +122,12 @@ describe('EventsService', () => {
 
       const mockElasticEvents = [
         generateMockEvent(),
-        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'ESDTNFTCreate' }),
+        generateMockEvent({ _id: "5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", identifier: 'DCDTNFTCreate' }),
       ];
 
       const expectedEvents = [
         createExpectedEvent("7e3faa2a4ea5cfe8667f2e13eb27076b0452742dbe01044871c8ea109f73ebed", "transferValueOnly"),
-        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "ESDTNFTCreate"),
+        createExpectedEvent("5d4a7cd39caf55aaaef038d2fe5fd864b01db2170253c158-1-1", "DCDTNFTCreate"),
       ];
 
       mockIndexerService.getEvents.mockResolvedValue(mockElasticEvents);
@@ -140,7 +140,7 @@ describe('EventsService', () => {
 
     it('should return events filtered by log address', async () => {
       const pagination: QueryPagination = { from: 0, size: 10 };
-      const filter: EventsFilter = new EventsFilter({ logAddress: "erd1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqeltmln" });
+      const filter: EventsFilter = new EventsFilter({ logAddress: "drt1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqyrucud" });
 
       const mockElasticEvents = [
         generateMockEvent(),
@@ -155,7 +155,7 @@ describe('EventsService', () => {
       const result = await service.getEvents(pagination, filter);
 
       for (const event of result) {
-        expect(event.logAddress).toEqual("erd1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqeltmln");
+        expect(event.logAddress).toEqual("drt1qqqqqqqqqqqqqpgq5lgsm8lsen2gv65gwtrs25js0ktx7ltgusrqyrucud");
       }
 
       expect(result).toEqual(expectedEvents);

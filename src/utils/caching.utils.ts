@@ -1,5 +1,5 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 
 export class CachingUtils {
   static async executeOptimistic<T>(param: { cachingService: CacheService, description: string, key: string, ttl: number, action: () => Promise<T> }): Promise<T | undefined> {

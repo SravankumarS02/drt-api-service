@@ -1,11 +1,11 @@
-import { AddressUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { AddressUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { CacheInfo } from "../../utils/cache.info";
 import { GatewayService } from "../gateway/gateway.service";
 import { IndexerService } from "../indexer/indexer.service";
 import { ApiConfigService } from "../api-config/api.config.service";
-import { Address } from "@multiversx/sdk-core/out";
+import { Address } from "@dharitricore/sdk-core/out";
 
 @Injectable()
 export class ProtocolService {
@@ -39,7 +39,7 @@ export class ProtocolService {
 
   private async getShardCountRaw(): Promise<number> {
     const networkConfig = await this.gatewayService.getNetworkConfig();
-    const shardCount = networkConfig.erd_num_shards_without_meta;
+    const shardCount = networkConfig.drt_num_shards_without_meta;
     return shardCount;
   }
 

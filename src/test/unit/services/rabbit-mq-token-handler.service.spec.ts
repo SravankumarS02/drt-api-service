@@ -1,15 +1,15 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { TestingModule, Test } from "@nestjs/testing";
 import { NotifierEvent } from "src/common/rabbitmq/entities/notifier.event";
 import { RabbitMqTokenHandlerService } from "src/common/rabbitmq/rabbitmq.token.handler.service";
-import { EsdtService } from "src/endpoints/esdt/esdt.service";
+import { DcdtService } from "src/endpoints/dcdt/dcdt.service";
 
 const cacheServiceMock = {
   set: jest.fn(),
 };
 
-const esdtServiceMock = {
-  getEsdtTokenPropertiesRaw: jest.fn(),
+const dcdtServiceMock = {
+  getDcdtTokenPropertiesRaw: jest.fn(),
 };
 
 const clientProxyMock = {
@@ -24,7 +24,7 @@ describe('RabbitMqTokenHandlerService', () => {
       providers: [
         RabbitMqTokenHandlerService,
         { provide: CacheService, useValue: cacheServiceMock },
-        { provide: EsdtService, useValue: esdtServiceMock },
+        { provide: DcdtService, useValue: dcdtServiceMock },
         { provide: 'PUBSUB_SERVICE', useValue: clientProxyMock },
       ],
     }).compile();
@@ -41,60 +41,60 @@ describe('RabbitMqTokenHandlerService', () => {
   });
 
   it('should handle transfer ownership event with valid token properties', async () => {
-    const tokenIdentifier = 'WEGLD-bd4d79';
+    const tokenIdentifier = 'WREWA-bd4d79';
     const event: NotifierEvent = {
       topics: [Buffer.from(tokenIdentifier).toString('base64')],
-      address: "erd1",
-      identifier: "WEGLD-bd4d79",
+      address: "drt1",
+      identifier: "WREWA-bd4d79",
     };
 
-    const esdtProperties = { someProperty: 'value' };
+    const dcdtProperties = { someProperty: 'value' };
 
-    esdtServiceMock.getEsdtTokenPropertiesRaw.mockResolvedValue(esdtProperties);
+    dcdtServiceMock.getDcdtTokenPropertiesRaw.mockResolvedValue(dcdtProperties);
 
     const result = await service.handleTransferOwnershipEvent(event);
 
     expect(result).toBe(true);
-    expect(esdtServiceMock.getEsdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
+    expect(dcdtServiceMock.getDcdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
     expect(cacheServiceMock.set).toHaveBeenCalled();
     expect(clientProxyMock.emit).toHaveBeenCalled();
   });
 
   it('should handle transfer ownership event with no token properties', async () => {
-    const tokenIdentifier = 'WEGLD-bd4d79';
+    const tokenIdentifier = 'WREWA-bd4d79';
     const event: NotifierEvent = {
       topics: [Buffer.from(tokenIdentifier).toString('base64')],
-      address: "erd1",
-      identifier: "WEGLD-bd4d79",
+      address: "drt1",
+      identifier: "WREWA-bd4d79",
     };
 
-    esdtServiceMock.getEsdtTokenPropertiesRaw.mockResolvedValue(null);
+    dcdtServiceMock.getDcdtTokenPropertiesRaw.mockResolvedValue(null);
 
     const result = await service.handleTransferOwnershipEvent(event);
 
     expect(result).toBe(false);
-    expect(esdtServiceMock.getEsdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
+    expect(dcdtServiceMock.getDcdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
     expect(cacheServiceMock.set).not.toHaveBeenCalled();
     expect(clientProxyMock.emit).not.toHaveBeenCalled();
   });
 
   it('should handle transfer ownership event with exception', async () => {
-    const tokenIdentifier = 'WEGLD-bd4d79';
+    const tokenIdentifier = 'WREWA-bd4d79';
     const event: NotifierEvent = {
       topics: [Buffer.from(tokenIdentifier).toString('base64')],
-      address: "erd1",
-      identifier: "WEGLD-bd4d79",
+      address: "drt1",
+      identifier: "WREWA-bd4d79",
     };
 
-    esdtServiceMock.getEsdtTokenPropertiesRaw.mockRejectedValue(new Error('Test error'));
+    dcdtServiceMock.getDcdtTokenPropertiesRaw.mockRejectedValue(new Error('Test error'));
 
     const loggerSpy = jest.spyOn(service['logger'], 'error').mockImplementation(() =>
-      "An unhandled error occurred when processing transferOwnership event for token with identifier 'WEGLD-bd4d79'");
+      "An unhandled error occurred when processing transferOwnership event for token with identifier 'WREWA-bd4d79'");
 
     const result = await service.handleTransferOwnershipEvent(event);
 
     expect(result).toBe(false);
-    expect(esdtServiceMock.getEsdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
+    expect(dcdtServiceMock.getDcdtTokenPropertiesRaw).toHaveBeenCalledWith(tokenIdentifier);
     expect(cacheServiceMock.set).not.toHaveBeenCalled();
     expect(clientProxyMock.emit).not.toHaveBeenCalled();
     expect(loggerSpy).toHaveBeenCalledTimes(2);

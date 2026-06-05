@@ -1,5 +1,5 @@
-import { ApiService } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { DelegationService } from "src/endpoints/delegation/delegation.service";
@@ -88,9 +88,9 @@ describe('Delegation Service', () => {
         online: true,
         nonce: 13736658,
         instances: 1,
-        owner: "erd1kz2kumr0clug4ht2ek0l4l9drvq3rne9lmkwrjf3qv2luyuuaj2szjwv0f",
+        owner: "drt1kz2kumr0clug4ht2ek0l4l9drvq3rne9lmkwrjf3qv2luyuuaj2slwe0vh",
         identity: "thepalmtreenw",
-        provider: "erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqy8lllls62y8s5",
+        provider: "drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqy8lllls8knyn2",
         stake: "1000",
         topUp: "1000",
         locked: "1000",
@@ -145,7 +145,7 @@ describe('Delegation Service', () => {
 
       jest.spyOn(delegationService['vmQueryService'], 'vmQuery').mockResolvedValueOnce(['someBase64Config']);
       jest.spyOn(delegationService['nodeService'], 'getAllNodes').mockResolvedValueOnce(mockNodes);
-      jest.spyOn(delegationService['apiConfigService'], 'getDelegationManagerContractAddress').mockReturnValue('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6');
+      jest.spyOn(delegationService['apiConfigService'], 'getDelegationManagerContractAddress').mockReturnValue('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllsz8he8y');
 
       const result = await delegationService.getDelegationRaw();
 
@@ -178,7 +178,7 @@ describe('Delegation Service', () => {
 
       jest.spyOn(delegationService['vmQueryService'], 'vmQuery').mockResolvedValueOnce(['someBase64Config']);
       jest.spyOn(delegationService['nodeService'], 'getAllNodes').mockResolvedValueOnce([]);
-      jest.spyOn(delegationService['apiConfigService'], 'getDelegationManagerContractAddress').mockReturnValue('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6');
+      jest.spyOn(delegationService['apiConfigService'], 'getDelegationManagerContractAddress').mockReturnValue('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllsz8he8y');
 
       const result = await delegationService.getDelegationRaw();
 
@@ -187,13 +187,13 @@ describe('Delegation Service', () => {
   });
 
   describe('getDelegationForAddress', () => {
-    const mockAddress = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const mockAddress = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
 
     it('should return account delegation details for the given address', async () => {
       const mockResponse: AccountDelegation[] = [
         {
-          address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
-          contract: 'erd1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
+          contract: 'drt1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
           userUnBondable: '1000000000000000000',
           userActiveStake: '0',
           claimableRewards: '0',
@@ -214,7 +214,7 @@ describe('Delegation Service', () => {
       const mockGetFn = jest.fn().mockRejectedValue(mockError);
       jest.spyOn(apiService, 'get').mockImplementation(mockGetFn);
       jest.spyOn(delegationService['logger'], 'error').mockImplementation(() =>
-        "Error when getting account delegation details for address erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz");
+        "Error when getting account delegation details for address drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su");
 
       await expect(delegationService.getDelegationForAddress(mockAddress)).rejects.toThrow(mockError);
       expect(mockGetFn).toHaveBeenCalledWith(`${apiConfigService.getDelegationUrl()}/accounts/${mockAddress}/delegations`);
@@ -223,8 +223,8 @@ describe('Delegation Service', () => {
     it('should initialize empty userUndelegatedList when the field is missing from external API response', async () => {
       const mockResponseWithMissingField = [
         {
-          address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
-          contract: 'erd1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
+          contract: 'drt1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
           userUnBondable: '1000000000000000000',
           userActiveStake: '0',
           claimableRewards: '0',
@@ -233,8 +233,8 @@ describe('Delegation Service', () => {
 
       const expectedResult = [
         {
-          address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
-          contract: 'erd1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
+          contract: 'drt1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
           userUnBondable: '1000000000000000000',
           userActiveStake: '0',
           claimableRewards: '0',
@@ -255,8 +255,8 @@ describe('Delegation Service', () => {
     it('should preserve explicitly returned empty userUndelegatedList arrays from external API', async () => {
       const mockResponseWithExplicitEmptyArray = [
         {
-          address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
-          contract: 'erd1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
+          contract: 'drt1qqqqqqqqqqqqqqqqqqqqqqqqqq6nzrxnyhzer9lmudqhjgy7ycqjjyknz',
           userUnBondable: '1000000000000000000',
           userActiveStake: '0',
           claimableRewards: '0',

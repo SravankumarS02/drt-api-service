@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { AddressUtils } from "@multiversx/sdk-nestjs-common";
+import { AddressUtils } from "@dharitricore/sdk-nestjs-common";
 
 axios.defaults.adapter = 'fetch';
 axios.defaults.headers.common['Connection'] = 'close';
@@ -7,9 +7,9 @@ axios.defaults.headers.common['Connection'] = 'close';
 const VM_TYPE = '0500';
 const CODE_METADATA = '0100';
 const SC_DEPLOY_ADDRESS =
-  'erd1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gq4hu';
-const ESDT_ADDRESS =
-  'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+  'drt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq85hk5z';
+const DCDT_ADDRESS =
+  'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
 
 export async function fundAddress(chainSimulatorUrl: string, address: string) {
   const payload = [
@@ -67,12 +67,12 @@ export async function deploySc(args: DeployScArgs): Promise<string> {
   }
 }
 
-export async function issueEsdt(args: IssueEsdtArgs) {
+export async function issueDcdt(args: IssueDcdtArgs) {
   const txHash = await sendTransaction(
     new SendTransactionArgs({
       chainSimulatorUrl: args.chainSimulatorUrl,
       sender: args.issuer,
-      receiver: ESDT_ADDRESS,
+      receiver: DCDT_ADDRESS,
       dataField: `issue@${Buffer.from(args.tokenName).toString(
         'hex',
       )}@${Buffer.from(args.tokenTicker).toString(
@@ -85,11 +85,11 @@ export async function issueEsdt(args: IssueEsdtArgs) {
   const txResponse = await axios.get(
     `${args.chainSimulatorUrl}/transaction/${txHash}?withResults=true`,
   );
-  const esdtIssueLog = txResponse?.data?.data?.transaction?.logs?.events?.find(
+  const dcdtIssueLog = txResponse?.data?.data?.transaction?.logs?.events?.find(
     (event: { identifier: string }) => event.identifier === 'issue',
   );
   const tokenIdentifier = Buffer.from(
-    esdtIssueLog.topics[0],
+    dcdtIssueLog.topics[0],
     'base64',
   ).toString();
   console.log(
@@ -98,7 +98,7 @@ export async function issueEsdt(args: IssueEsdtArgs) {
   return tokenIdentifier;
 }
 
-export async function transferEsdt(args: TransferEsdtArgs) {
+export async function transferDcdt(args: TransferDcdtArgs) {
   const transferValue = args.plainAmountOfTokens * 10 ** 18;
   console.log(`Transferring ${args.plainAmountOfTokens} ${args.tokenIdentifier} from ${args.sender} to ${args.receiver}`);
   let hexAmountOfTokens = transferValue.toString(16);
@@ -111,13 +111,13 @@ export async function transferEsdt(args: TransferEsdtArgs) {
       chainSimulatorUrl: args.chainSimulatorUrl,
       sender: args.sender,
       receiver: args.receiver,
-      dataField: `ESDTTransfer@${Buffer.from(args.tokenIdentifier).toString(
+      dataField: `DCDTTransfer@${Buffer.from(args.tokenIdentifier).toString(
         'hex',
       )}@${hexAmountOfTokens}`,
       value: '0',
     }),
   );
-  console.log(`ESDT transfer completed. Transaction hash: ${txHash}`);
+  console.log(`DCDT transfer completed. Transaction hash: ${txHash}`);
   return txHash;
 }
 
@@ -165,7 +165,7 @@ export async function sendTransaction(
   }
 }
 
-export async function issueMultipleEsdts(
+export async function issueMultipleDcdts(
   chainSimulatorUrl: string,
   issuer: string,
   numTokens: number,
@@ -174,8 +174,8 @@ export async function issueMultipleEsdts(
   for (let i = 1; i <= numTokens; i++) {
     const tokenName = `Token${i}`;
     const tokenTicker = `TKN${i}`;
-    const tokenIdentifier = await issueEsdt(
-      new IssueEsdtArgs({
+    const tokenIdentifier = await issueDcdt(
+      new IssueDcdtArgs({
         chainSimulatorUrl,
         issuer,
         tokenName,
@@ -202,25 +202,25 @@ export class SendTransactionArgs {
   }
 }
 
-export class IssueEsdtArgs {
+export class IssueDcdtArgs {
   chainSimulatorUrl: string = '';
   issuer: string = '';
   tokenName: string = '';
   tokenTicker: string = '';
 
-  constructor(options: Partial<IssueEsdtArgs> = {}) {
+  constructor(options: Partial<IssueDcdtArgs> = {}) {
     Object.assign(this, options);
   }
 }
 
-export class TransferEsdtArgs {
+export class TransferDcdtArgs {
   chainSimulatorUrl: string = '';
   sender: string = '';
   receiver: string = '';
   tokenIdentifier: string = '';
   plainAmountOfTokens: number = 1;
 
-  constructor(options: Partial<TransferEsdtArgs> = {}) {
+  constructor(options: Partial<TransferDcdtArgs> = {}) {
     Object.assign(this, options);
   }
 }
@@ -263,7 +263,7 @@ export async function issueCollection(args: IssueNftArgs, type: 'NonFungible' | 
     new SendTransactionArgs({
       chainSimulatorUrl: args.chainSimulatorUrl,
       sender: args.issuer,
-      receiver: ESDT_ADDRESS,
+      receiver: DCDT_ADDRESS,
       dataField: dataFields.join('@'),
       value: '50000000000000000',
       gasLimit: 60000000,
@@ -344,18 +344,18 @@ export async function issueMultipleNftsCollections(
     const roles = [];
     if (type === 'sft') {
       roles.push(
-        Buffer.from('ESDTRoleNFTCreate').toString('hex'),
-        Buffer.from('ESDTRoleNFTBurn').toString('hex'),
-        Buffer.from('ESDTRoleNFTAddQuantity').toString('hex'),
-        Buffer.from('ESDTTransferRole').toString('hex')
+        Buffer.from('DCDTRoleNFTCreate').toString('hex'),
+        Buffer.from('DCDTRoleNFTBurn').toString('hex'),
+        Buffer.from('DCDTRoleNFTAddQuantity').toString('hex'),
+        Buffer.from('DCDTTransferRole').toString('hex')
       );
     } else {
       roles.push(
-        Buffer.from('ESDTRoleNFTCreate').toString('hex'),
-        Buffer.from('ESDTRoleNFTBurn').toString('hex'),
-        Buffer.from('ESDTRoleNFTUpdateAttributes').toString('hex'),
-        Buffer.from('ESDTRoleNFTAddURI').toString('hex'),
-        Buffer.from('ESDTTransferRole').toString('hex')
+        Buffer.from('DCDTRoleNFTCreate').toString('hex'),
+        Buffer.from('DCDTRoleNFTBurn').toString('hex'),
+        Buffer.from('DCDTRoleNFTUpdateAttributes').toString('hex'),
+        Buffer.from('DCDTRoleNFTAddURI').toString('hex'),
+        Buffer.from('DCDTTransferRole').toString('hex')
       );
     }
 
@@ -370,7 +370,7 @@ export async function issueMultipleNftsCollections(
       new SendTransactionArgs({
         chainSimulatorUrl,
         sender: issuer,
-        receiver: ESDT_ADDRESS,
+        receiver: DCDT_ADDRESS,
         dataField: dataFields.join('@'),
         value: '0',
         gasLimit: 60000000,
@@ -387,7 +387,7 @@ export async function issueMultipleNftsCollections(
     // Create multiple NFT's / SFT's for each collection
     for (let j = 1; j <= numNfts; j++) {
       const nftCreateDataFields = [
-        'ESDTNFTCreate',
+        'DCDTNFTCreate',
         Buffer.from(tokenIdentifier).toString('hex'),
         type === 'sft' ? '0a' : '01',
         Buffer.from(`Test${type === 'sft' ? 'SFT' : 'NFT'}${j}`).toString('hex'),
@@ -439,27 +439,27 @@ export class IssueNftArgs {
   }
 }
 
-export async function issueMultipleMetaESDTCollections(
+export async function issueMultipleMetaDCDTCollections(
   chainSimulatorUrl: string,
   issuer: string,
   numberOfCollections: number,
   tokensPerCollection: number
 ): Promise<string[]> {
-  const metaEsdtCollectionIdentifiers: { identifier: string }[] = [];
+  const metaDcdtCollectionIdentifiers: { identifier: string }[] = [];
 
   for (let i = 0; i < numberOfCollections; i++) {
-    const tokenName = `MetaESDTCollection${i}`;
+    const tokenName = `MetaDCDTCollection${i}`;
     const tokenTicker = `META${i}`;
 
     const txHash = await sendTransaction(
       new SendTransactionArgs({
         chainSimulatorUrl: chainSimulatorUrl,
         sender: issuer,
-        receiver: ESDT_ADDRESS,
+        receiver: DCDT_ADDRESS,
         value: '50000000000000000',
         gasLimit: 60000000,
         dataField: [
-          'registerMetaESDT',
+          'registerMetaDCDT',
           Buffer.from(tokenName).toString('hex'),
           Buffer.from(tokenTicker).toString('hex'),
           '12', // number of decimals
@@ -485,37 +485,37 @@ export async function issueMultipleMetaESDTCollections(
       `${chainSimulatorUrl}/transaction/${txHash}?withResults=true`,
     );
 
-    const esdtIssueLog = txResponse?.data?.data?.transaction?.logs?.events?.find(
-      (event: { identifier: string }) => event.identifier === 'registerMetaESDT',
+    const dcdtIssueLog = txResponse?.data?.data?.transaction?.logs?.events?.find(
+      (event: { identifier: string }) => event.identifier === 'registerMetaDCDT',
     );
 
-    if (esdtIssueLog) {
+    if (dcdtIssueLog) {
       const tokenIdentifier = Buffer.from(
-        esdtIssueLog.topics[0],
+        dcdtIssueLog.topics[0],
         'base64',
       ).toString();
 
-      metaEsdtCollectionIdentifiers.push({ identifier: tokenIdentifier });
+      metaDcdtCollectionIdentifiers.push({ identifier: tokenIdentifier });
 
       console.log(
-        `Issued MetaESDT collection ${tokenName}. tx hash: ${txHash}. identifier: ${tokenIdentifier}`,
+        `Issued MetaDCDT collection ${tokenName}. tx hash: ${txHash}. identifier: ${tokenIdentifier}`,
       );
 
-      // Set special roles for the MetaESDT collection
+      // Set special roles for the MetaDCDT collection
       const setRolesTxHash = await sendTransaction(
         new SendTransactionArgs({
           chainSimulatorUrl: chainSimulatorUrl,
           sender: issuer,
-          receiver: ESDT_ADDRESS,
+          receiver: DCDT_ADDRESS,
           value: '0',
           gasLimit: 60000000,
           dataField: [
             'setSpecialRole',
             Buffer.from(tokenIdentifier).toString('hex'),
             AddressUtils.bech32Decode(issuer),
-            Buffer.from('ESDTRoleNFTCreate').toString('hex'),
-            Buffer.from('ESDTRoleNFTBurn').toString('hex'),
-            Buffer.from('ESDTRoleNFTAddQuantity').toString('hex'),
+            Buffer.from('DCDTRoleNFTCreate').toString('hex'),
+            Buffer.from('DCDTRoleNFTBurn').toString('hex'),
+            Buffer.from('DCDTRoleNFTAddQuantity').toString('hex'),
           ].join('@'),
         }),
       );
@@ -527,7 +527,7 @@ export async function issueMultipleMetaESDTCollections(
       // Wait a bit after setting roles
       await new Promise(resolve => setTimeout(resolve, 5000));
 
-      // Create MetaESDT tokens for this collection
+      // Create MetaDCDT tokens for this collection
       for (let j = 1; j <= tokensPerCollection; j++) {
         const createTxHash = await sendTransaction(
           new SendTransactionArgs({
@@ -535,13 +535,13 @@ export async function issueMultipleMetaESDTCollections(
             sender: issuer,
             receiver: issuer,
             dataField: [
-              'ESDTNFTCreate',
+              'DCDTNFTCreate',
               Buffer.from(tokenIdentifier).toString('hex'),
               '0a', // Initial quantity (10)
-              Buffer.from(`TestMetaESDT${j}`).toString('hex'),
+              Buffer.from(`TestMetaDCDT${j}`).toString('hex'),
               '0064', // Royalties (100 = 1%)
               Buffer.from('TestHash').toString('hex'),
-              Buffer.from(`tags:test,example;description:Test MetaESDT ${j}`).toString('hex'),
+              Buffer.from(`tags:test,example;description:Test MetaDCDT ${j}`).toString('hex'),
               Buffer.from('https://example.com/nft.png').toString('hex'),
               Buffer.from('https://example.com/nft.json').toString('hex'),
             ].join('@'),
@@ -551,13 +551,13 @@ export async function issueMultipleMetaESDTCollections(
         );
 
         console.log(
-          `Created MetaESDT${j} for collection ${tokenIdentifier}. tx hash: ${createTxHash}`
+          `Created MetaDCDT${j} for collection ${tokenIdentifier}. tx hash: ${createTxHash}`
         );
       }
     }
   }
 
-  return metaEsdtCollectionIdentifiers.map(x => x.identifier);
+  return metaDcdtCollectionIdentifiers.map(x => x.identifier);
 }
 
 export async function transferNft(args: TransferNftArgs) {
@@ -574,7 +574,7 @@ export async function transferNft(args: TransferNftArgs) {
 
   // Prepare data field components
   const dataField = [
-    'ESDTNFTTransfer',
+    'DCDTNFTTransfer',
     Buffer.from(args.collectionIdentifier).toString('hex'),
     nonceHex,
     quantityHex, // Always specify quantity
@@ -635,27 +635,27 @@ export async function transferNftFromTo(
   return txHash;
 }
 
-export async function transferEgld(
+export async function transferRewa(
   chainSimulatorUrl: string,
   senderAddress: string,
   receiverAddress: string,
-  amountInEgldNominated: number
+  amountInRewaNominated: number
 ): Promise<string> {
-  const amountInEgldNominatedStr = amountInEgldNominated.toString();
-  const egldDecimals = '0'.repeat(18);
-  console.log(`Transferring ${amountInEgldNominated} EGLD from ${senderAddress} to ${receiverAddress}`);
+  const amountInRewaNominatedStr = amountInRewaNominated.toString();
+  const rewaDecimals = '0'.repeat(18);
+  console.log(`Transferring ${amountInRewaNominated} REWA from ${senderAddress} to ${receiverAddress}`);
 
   const txHash = await sendTransaction(
     new SendTransactionArgs({
       chainSimulatorUrl,
       sender: senderAddress,
       receiver: receiverAddress,
-      value: (amountInEgldNominatedStr.concat(egldDecimals)),
+      value: (amountInRewaNominatedStr.concat(rewaDecimals)),
       dataField: '',
     }),
   );
 
-  console.log(`EGLD transfer completed. Transaction hash: ${txHash}`);
+  console.log(`REWA transfer completed. Transaction hash: ${txHash}`);
   await axios.post(
     `${chainSimulatorUrl}/simulator/generate-blocks-until-transaction-processed/${txHash}`,
   );

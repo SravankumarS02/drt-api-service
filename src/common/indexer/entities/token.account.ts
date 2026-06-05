@@ -14,27 +14,27 @@ export interface TokenAccount {
 }
 
 export enum TokenType {
-  FungibleESDT = 'FungibleESDT',
-  NonFungibleESDT = 'NonFungibleESDT',
-  SemiFungibleESDT = 'SemiFungibleESDT',
-  MetaESDT = 'MetaESDT',
+  FungibleDCDT = 'FungibleDCDT',
+  NonFungibleDCDT = 'NonFungibleDCDT',
+  SemiFungibleDCDT = 'SemiFungibleDCDT',
+  MetaDCDT = 'MetaDCDT',
 }
 
 registerEnumType(TokenType, {
   name: 'TokenType',
   description: 'Token Type object.',
   valuesMap: {
-    FungibleESDT: {
-      description: 'FungibleESDT.',
+    FungibleDCDT: {
+      description: 'FungibleDCDT.',
     },
-    NonFungibleESDT: {
-      description: 'NonFungibleESDT.',
+    NonFungibleDCDT: {
+      description: 'NonFungibleDCDT.',
     },
-    SemiFungibleESDT: {
-      description: 'SemiFungibleESDT.',
+    SemiFungibleDCDT: {
+      description: 'SemiFungibleDCDT.',
     },
-    MetaESDT: {
-      description: 'MetaESDT.',
+    MetaDCDT: {
+      description: 'MetaDCDT.',
     },
   },
 });

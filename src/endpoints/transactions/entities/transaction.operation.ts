@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { AccountAssets } from "src/common/assets/entities/account.assets";
-import { EsdtType } from "src/endpoints/esdt/entities/esdt.type";
+import { DcdtType } from "src/endpoints/dcdt/entities/dcdt.type";
 import { TransactionOperationAction } from "./transaction.operation.action";
 import { TransactionOperationType } from "./transaction.operation.type";
 
@@ -18,8 +18,8 @@ export class TransactionOperation {
   @ApiProperty({ enum: TransactionOperationType, default: TransactionOperationType.none })
   type: TransactionOperationType = TransactionOperationType.none;
 
-  @ApiProperty({ enum: EsdtType, required: false })
-  esdtType?: EsdtType;
+  @ApiProperty({ enum: DcdtType, required: false })
+  dcdtType?: DcdtType;
 
   @ApiProperty({ type: String, required: false })
   identifier: string = '';

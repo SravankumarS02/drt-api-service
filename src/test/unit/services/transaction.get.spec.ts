@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BinaryUtils } from '@multiversx/sdk-nestjs-common';
-import { ApiUtils } from '@multiversx/sdk-nestjs-http';
+import { BinaryUtils } from '@dharitricore/sdk-nestjs-common';
+import { ApiUtils } from '@dharitricore/sdk-nestjs-http';
 import { TransactionGetService } from '../../../endpoints/transactions/transaction.get.service';
 import { IndexerService } from '../../../common/indexer/indexer.service';
 import { GatewayService } from '../../../common/gateway/gateway.service';
@@ -21,8 +21,8 @@ describe('TransactionGetService', () => {
   let apiConfigService: jest.Mocked<ApiConfigService>;
 
   const mockTransactionHash = 'abc123def456';
-  const mockSender = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
-  const mockReceiver = 'erd15hmuycqw4mkaksfp0yu0auy548urd0wp6wyd4vtjkg3t6h9he5ystm2sv6';
+  const mockSender = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
+  const mockReceiver = 'drt15hmuycqw4mkaksfp0yu0auy548urd0wp6wyd4vtjkg3t6h9he5ysk8an0y';
 
   const createMockTransaction = (overrides?: any) => ({
     txHash: mockTransactionHash,
@@ -57,7 +57,7 @@ describe('TransactionGetService', () => {
     hasScResults: false,
     hasOperations: false,
     tokens: [],
-    esdtValues: [],
+    dcdtValues: [],
     operation: 'transfer',
     function: '',
     isRelayed: false,
@@ -262,9 +262,9 @@ describe('TransactionGetService', () => {
     const mockEventsData = [
       {
         txHash: 'hash1',
-        logAddress: 'erd1addr1',
-        identifier: 'ESDTTransfer',
-        address: 'erd1addr1',
+        logAddress: 'drt1addr1',
+        identifier: 'DCDTTransfer',
+        address: 'drt1addr1',
         data: '48656c6c6f', // "Hello" in hex
         additionalData: ['576f726c64'], // ["World"] in hex
         topics: ['746f70696331', '746f70696332'], // ["topic1", "topic2"] in hex
@@ -273,9 +273,9 @@ describe('TransactionGetService', () => {
       },
       {
         txHash: 'hash1',
-        logAddress: 'erd1addr1',
+        logAddress: 'drt1addr1',
         identifier: 'transferValueOnly',
-        address: 'erd1addr1',
+        address: 'drt1addr1',
         data: '4461746132', // "Data2" in hex
         additionalData: undefined,
         topics: ['746f70696333'],
@@ -284,9 +284,9 @@ describe('TransactionGetService', () => {
       },
       {
         txHash: 'hash2',
-        logAddress: 'erd1addr2',
+        logAddress: 'drt1addr2',
         identifier: 'writeLog',
-        address: 'erd1addr2',
+        address: 'drt1addr2',
         data: '',
         additionalData: [],
         topics: [],
@@ -307,12 +307,12 @@ describe('TransactionGetService', () => {
       expect(hash1Log).toBeDefined();
       if (hash1Log) {
         expect(hash1Log.id).toBe('hash1');
-        expect(hash1Log.address).toBe('erd1addr1');
+        expect(hash1Log.address).toBe('drt1addr1');
         expect(hash1Log.events).toHaveLength(2);
 
         const firstEvent = hash1Log.events[0];
-        expect(firstEvent.identifier).toBe('ESDTTransfer');
-        expect(firstEvent.address).toBe('erd1addr1');
+        expect(firstEvent.identifier).toBe('DCDTTransfer');
+        expect(firstEvent.address).toBe('drt1addr1');
         expect(firstEvent.order).toBe(1);
       }
 
@@ -327,9 +327,9 @@ describe('TransactionGetService', () => {
     it('should handle empty data correctly', async () => {
       const emptyDataEvent = {
         txHash: 'hash1',
-        logAddress: 'erd1addr',
+        logAddress: 'drt1addr',
         identifier: 'test',
-        address: 'erd1addr',
+        address: 'drt1addr',
         data: '',
         additionalData: [''],
         topics: [''],
@@ -353,9 +353,9 @@ describe('TransactionGetService', () => {
       const sameHashEvents = [
         {
           txHash: 'hash1',
-          logAddress: 'erd1addr',
+          logAddress: 'drt1addr',
           identifier: 'event1',
-          address: 'erd1addr',
+          address: 'drt1addr',
           data: '48656c6c6f',
           topics: [],
           order: 1,
@@ -363,9 +363,9 @@ describe('TransactionGetService', () => {
         },
         {
           txHash: 'hash1',
-          logAddress: 'erd1addr',
+          logAddress: 'drt1addr',
           identifier: 'event2',
-          address: 'erd1addr',
+          address: 'drt1addr',
           data: '576f726c64',
           topics: [],
           order: 2,
@@ -444,7 +444,7 @@ describe('TransactionGetService', () => {
       const transactionWithRelayer = createMockTransaction({
         hasScResults: true,
         hasOperations: true,
-        relayerAddr: 'erd1relayer',
+        relayerAddr: 'drt1relayer',
       });
 
       indexerService.getTransaction.mockResolvedValue(transactionWithRelayer);
@@ -541,107 +541,107 @@ describe('TransactionGetService', () => {
     });
   });
 
-  describe('removeDuplicatedESDTTransferEvents', () => {
-    it('should remove duplicate ESDTTransfer events with identical content', () => {
+  describe('removeDuplicatedDCDTTransferEvents', () => {
+    it('should remove duplicate DCDTTransfer events with identical content', () => {
       const events = [
         new TransactionLogEvent({
-          identifier: 'ESDTTransfer',
-          address: 'erd1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssycr6th',
+          identifier: 'DCDTTransfer',
+          address: 'drt1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssey5egf',
           topics: ['T05FLTgzYTdjMA==', '', 'CteOvFrGIAAA', 'O7KEpcfOqbXzBNR3sVA22d7LTk6wxoyr3gsDuSXrKdg='],
           additionalData: ['', 'RVNEVFRyYW5zZmVy', 'T05FLTgzYTdjMA==', 'CteOvFrGIAAA'],
         }),
         new TransactionLogEvent({
           identifier: 'writeLog',
-          address: 'erd18wegffw8e65mtucy63mmz5pkm80vknjwkrrge277pvpmjf0t98vq0wgr49',
+          address: 'drt18wegffw8e65mtucy63mmz5pkm80vknjwkrrge277pvpmjf0t98vqjjlqkm',
           topics: ['ATlHLv9ohncamC8wg9pdQh8kwpGB5jiIIo3IHKYNaeE='],
           data: 'QDZmNmI=',
           additionalData: ['QDZmNmI='],
         }),
         new TransactionLogEvent({
-          identifier: 'ESDTTransfer',
-          address: 'erd1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssycr6th',
+          identifier: 'DCDTTransfer',
+          address: 'drt1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssey5egf',
           topics: ['T05FLTgzYTdjMA==', '', 'CteOvFrGIAAA', 'O7KEpcfOqbXzBNR3sVA22d7LTk6wxoyr3gsDuSXrKdg='],
           additionalData: ['', 'RVNEVFRyYW5zZmVy', 'T05FLTgzYTdjMA==', 'CteOvFrGIAAA'],
         }),
         new TransactionLogEvent({
           identifier: 'completedTxEvent',
-          address: 'erd18wegffw8e65mtucy63mmz5pkm80vknjwkrrge277pvpmjf0t98vq0wgr49',
+          address: 'drt18wegffw8e65mtucy63mmz5pkm80vknjwkrrge277pvpmjf0t98vqjjlqkm',
           topics: ['RaB5PmNc/Gb1ucHpxQ8Q2XviQgobRKw0nvrlRqSpED4='],
         }),
       ];
 
-      service['removeDuplicatedESDTTransferEvents'](events);
+      service['removeDuplicatedDCDTTransferEvents'](events);
 
       expect(events.length).toBe(3);
 
-      const esdtTransferEvents = events.filter(e => e.identifier === 'ESDTTransfer');
-      expect(esdtTransferEvents.length).toBe(1);
+      const dcdtTransferEvents = events.filter(e => e.identifier === 'DCDTTransfer');
+      expect(dcdtTransferEvents.length).toBe(1);
 
       expect(events.filter(e => e.identifier === 'writeLog').length).toBe(1);
       expect(events.filter(e => e.identifier === 'completedTxEvent').length).toBe(1);
     });
 
-    it('should not remove ESDTTransfer events with different content', () => {
+    it('should not remove DCDTTransfer events with different content', () => {
       const events = [
         new TransactionLogEvent({
-          identifier: 'ESDTTransfer',
-          address: 'erd1address1',
+          identifier: 'DCDTTransfer',
+          address: 'drt1address1',
           topics: ['topic1', 'topic2'],
           data: 'data1',
           additionalData: ['additional1'],
         }),
         new TransactionLogEvent({
-          identifier: 'ESDTTransfer',
-          address: 'erd1address2',
+          identifier: 'DCDTTransfer',
+          address: 'drt1address2',
           topics: ['topic3', 'topic4'],
           data: 'data2',
           additionalData: ['additional2'],
         }),
       ];
 
-      service['removeDuplicatedESDTTransferEvents'](events);
+      service['removeDuplicatedDCDTTransferEvents'](events);
 
       // Should keep both events since they have different content
       expect(events.length).toBe(2);
-      expect(events.filter(e => e.identifier === 'ESDTTransfer').length).toBe(2);
+      expect(events.filter(e => e.identifier === 'DCDTTransfer').length).toBe(2);
     });
 
-    it('should do nothing when there are no ESDTTransfer events', () => {
+    it('should do nothing when there are no DCDTTransfer events', () => {
       const events = [
         new TransactionLogEvent({
           identifier: 'writeLog',
-          address: 'erd1address1',
+          address: 'drt1address1',
           topics: ['topic1'],
           data: 'data1',
         }),
         new TransactionLogEvent({
           identifier: 'completedTxEvent',
-          address: 'erd1address2',
+          address: 'drt1address2',
           topics: ['topic2'],
           data: 'data2',
         }),
       ];
 
       const originalLength = events.length;
-      service['removeDuplicatedESDTTransferEvents'](events);
+      service['removeDuplicatedDCDTTransferEvents'](events);
 
       expect(events.length).toBe(originalLength);
     });
 
-    it('should do nothing when there is only one ESDTTransfer event', () => {
+    it('should do nothing when there is only one DCDTTransfer event', () => {
       const events = [
         new TransactionLogEvent({
-          identifier: 'ESDTTransfer',
-          address: 'erd1address1',
+          identifier: 'DCDTTransfer',
+          address: 'drt1address1',
           topics: ['topic1'],
           data: 'data1',
         }),
       ];
 
-      service['removeDuplicatedESDTTransferEvents'](events);
+      service['removeDuplicatedDCDTTransferEvents'](events);
 
       expect(events.length).toBe(1);
-      expect(events[0].identifier).toBe('ESDTTransfer');
+      expect(events[0].identifier).toBe('DCDTTransfer');
     });
   });
 
@@ -683,9 +683,9 @@ describe('TransactionGetService', () => {
         },
       ],
       logs: { events: [] },
-      guardian: 'erd1guardian',
+      guardian: 'drt1guardian',
       guardianSignature: 'guardianSig',
-      relayerAddress: 'erd1relayer',
+      relayerAddress: 'drt1relayer',
       relayerSignature: 'relayerSig',
     });
 

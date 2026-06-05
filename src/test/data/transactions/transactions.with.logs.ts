@@ -5,16 +5,16 @@ import { TransactionLogEvent } from "src/endpoints/transactions/entities/transac
 const transactionsWithLogs: TransactionLog[] =
   [{
     id: "f09434ed2c399fd2d0ca76b2674ff88f8e55626c8052a3b6beca92235736e8fb",
-    address: "erd1qqqqqqqqqqqqqpgqg8a36rqxu4ch5v2522jv5avlun94sdv80n4sygxs94",
+    address: "drt1qqqqqqqqqqqqqpgqg8a36rqxu4ch5v2522jv5avlun94sdv80n4se53nxt",
     addressAssets: {
       description: "",
       icon: "",
       iconPng: "",
       iconSvg: "",
       proof: "",
-      name: "Maiar Exchange: WEGLD/USDC Liquidity Pool",
+      name: "Durian Exchange: WREWA/USDC Liquidity Pool",
       tags: [
-        "mex",
+        "moa",
         "liquiditypool",
       ],
       social: new AccountAssetsSocial(),

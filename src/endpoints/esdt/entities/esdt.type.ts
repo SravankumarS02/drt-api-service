@@ -1,27 +1,27 @@
 import { registerEnumType } from '@nestjs/graphql';
 
-export enum EsdtType {
-  FungibleESDT = 'FungibleESDT',
-  NonFungibleESDT = 'NonFungibleESDT',
-  SemiFungibleESDT = 'SemiFungibleESDT',
-  MetaESDT = 'MetaESDT',
+export enum DcdtType {
+  FungibleDCDT = 'FungibleDCDT',
+  NonFungibleDCDT = 'NonFungibleDCDT',
+  SemiFungibleDCDT = 'SemiFungibleDCDT',
+  MetaDCDT = 'MetaDCDT',
 }
 
-registerEnumType(EsdtType, {
-  name: 'EsdtType',
-  description: 'Esdt type enum.',
+registerEnumType(DcdtType, {
+  name: 'DcdtType',
+  description: 'Dcdt type enum.',
   valuesMap: {
-    FungibleESDT: {
-      description: 'Fungible ESDT token type.',
+    FungibleDCDT: {
+      description: 'Fungible DCDT token type.',
     },
-    NonFungibleESDT: {
-      description: 'Non-fungible ESDT token type.',
+    NonFungibleDCDT: {
+      description: 'Non-fungible DCDT token type.',
     },
-    SemiFungibleESDT: {
-      description: 'Semi-fungible ESDT token type.',
+    SemiFungibleDCDT: {
+      description: 'Semi-fungible DCDT token type.',
     },
-    MetaESDT: {
-      description: 'Meta ESDT token type.',
+    MetaDCDT: {
+      description: 'Meta DCDT token type.',
     },
   },
 });

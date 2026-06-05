@@ -1,6 +1,6 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { AddressUtils } from "@multiversx/sdk-nestjs-common";
-import { ApiService, ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { AddressUtils } from "@dharitricore/sdk-nestjs-common";
+import { ApiService, ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { AssetsService } from "src/common/assets/assets.service";
@@ -14,7 +14,7 @@ import { ProtocolService } from "src/common/protocol/protocol.service";
 import { AccountService } from "src/endpoints/accounts/account.service";
 import { Account } from "src/endpoints/accounts/entities/account";
 import { AccountDetailed } from "src/endpoints/accounts/entities/account.detailed";
-import { AccountEsdtHistory } from "src/endpoints/accounts/entities/account.esdt.history";
+import { AccountDcdtHistory } from "src/endpoints/accounts/entities/account.dcdt.history";
 import { AccountQueryOptions } from "src/endpoints/accounts/entities/account.query.options";
 import { AccountHistory } from "src/endpoints/accounts/entities/account.history";
 import { AccountHistoryFilter } from "src/endpoints/accounts/entities/account.history.filter";
@@ -60,8 +60,8 @@ describe('Account Service', () => {
             getAccountTokenHistoryCount: jest.fn(),
             getScDeploy: jest.fn(),
             getTransaction: jest.fn(),
-            getAccountEsdtHistory: jest.fn(),
-            getAccountEsdtHistoryCount: jest.fn(),
+            getAccountDcdtHistory: jest.fn(),
+            getAccountDcdtHistoryCount: jest.fn(),
           },
         },
         {
@@ -197,7 +197,7 @@ describe('Account Service', () => {
     });
 
     it('should call indexerService.getAccountsCount directly if filter.ownerAddress is provided', async () => {
-      const filter = new AccountQueryOptions({ ownerAddress: "erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz" });
+      const filter = new AccountQueryOptions({ ownerAddress: "drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su" });
       const expectedResult = 10;
 
       jest.spyOn(cacheService, 'getOrSet').mockResolvedValue(expectedResult);
@@ -251,8 +251,8 @@ describe('Account Service', () => {
     });
 
     it('should return verification data if the address is valid', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
-      const verifierUrl = 'https://play-api.multiversx.com';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
+      const verifierUrl = 'https://play-api.dharitri.org';
       const verificationData = { verified: true };
 
       jest.spyOn(AddressUtils, 'isAddressValid').mockReturnValue(true);
@@ -278,9 +278,9 @@ describe('Account Service', () => {
     });
 
     it('should return account data if the address is valid', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const accountData: AccountDetailed = {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         balance: '162486906126924046',
         nonce: 45,
         timestampMs: 0,
@@ -294,7 +294,7 @@ describe('Account Service', () => {
         rootHash: 'w4fUiW+zHBmft9XlGbzVfcfn3rMtWKwi4bF+cjPPZ2k=',
         txCount: 0,
         scrCount: 0,
-        username: 'alice.elrond',
+        username: 'alice.numbat',
         developerReward: '0',
         isPayableBySmartContract: undefined,
         scamInfo: undefined,
@@ -315,7 +315,7 @@ describe('Account Service', () => {
 
   describe('getAccountTxCount', () => {
     it('should return account transactions count from transfer service', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const expectedTxCount = 100;
 
       jest.spyOn(transferService, 'getTransfersCount').mockResolvedValue(expectedTxCount);
@@ -333,7 +333,7 @@ describe('Account Service', () => {
   describe('getAccountScResults', () => {
     it('should return account smart contract results from transfer service',
       async () => {
-        const address = "erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz";
+        const address = "drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su";
         const expectedTxCount = 100;
 
         jest.spyOn(transferService, 'getTransfersCount').mockResolvedValue(expectedTxCount);
@@ -350,7 +350,7 @@ describe('Account Service', () => {
 
   describe('getAccountDeployedAt', () => {
     it('should call cachingService.getOrSet with the correct key and TTL', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const expectedResult = 1620000000;
 
       jest.spyOn(cacheService, 'getOrSet').mockResolvedValue(expectedResult);
@@ -365,7 +365,7 @@ describe('Account Service', () => {
 
   describe('getAccountDeployedAtRaw', () => {
     it('should return null if no scDeploy is found', async () => {
-      const address = 'erd1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsp6shh2';
+      const address = 'drt1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsux8555';
 
       jest.spyOn(indexerService, 'getScDeploy').mockResolvedValue(undefined);
 
@@ -376,7 +376,7 @@ describe('Account Service', () => {
     });
 
     it('should return null if no deployTxHash is found', async () => {
-      const address = 'erd1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsp6shh2';
+      const address = 'drt1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsux8555';
 
       jest.spyOn(indexerService, 'getScDeploy').mockResolvedValue(
         Promise.resolve({ deployTxHash: '', address: address, contract: address, initialCodeHash: '', deployer: address, timestamp: 1620000000, upgrades: [] }));
@@ -388,7 +388,7 @@ describe('Account Service', () => {
     });
 
     it('should return the timestamp if scDeploy, deployTxHash, and transaction are found', async () => {
-      const address = 'erd1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsp6shh2';
+      const address = 'drt1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsux8555';
       const txHash = "ca7acccc20a07695ba5657aac9c6e97b50fdcc9a77763447b9003721812271c7";
       const timestamp = 1620000000;
 
@@ -421,7 +421,7 @@ describe('Account Service', () => {
         hasScResults: true,
         hasOperations: true,
         tokens: [],
-        esdtValues: [],
+        dcdtValues: [],
         receivers: [],
         receiversShardIDs: [],
         operation: '',
@@ -443,7 +443,7 @@ describe('Account Service', () => {
     });
 
     it('should return null if transaction is not found', async () => {
-      const address = 'erd1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsp6shh2';
+      const address = 'drt1qqqqqqqqqqqqqpgqa0fsfshnff4n76jhcye6k7uvd7qacsq42jpsux8555';
       const txHash = "invalid-tx";
 
       jest.spyOn(indexerService, 'getScDeploy').mockResolvedValue(
@@ -460,7 +460,7 @@ describe('Account Service', () => {
 
   describe('getAccountDeployedTxHash', () => {
     it('should call cachingService.getOrSet with the correct key and TTL', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const expectedResult = '1620000000';
 
       jest.spyOn(cacheService, 'getOrSet').mockResolvedValue(expectedResult);
@@ -474,7 +474,7 @@ describe('Account Service', () => {
   });
 
   describe('getAccountDeployedTxHashRaw', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const txHash = 'ca7acccc20a07695ba5657aac9c6e97b50fdcc9a77763447b9003721812271c7';
     const initialCodeHash = 'kUVJtdwvHG2sCTi9l2uneSONUVonWfgHCK69gdB+52o=';
 
@@ -502,7 +502,7 @@ describe('Account Service', () => {
   });
 
   describe('getAccountIsVerified', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const codeHash = 'ca7acccc20a07695ba5657aac9c6e97b50fdcc9a77763447b9003721812271c7';
 
     it('should call cachingService.getOrSet', async () => {
@@ -519,9 +519,9 @@ describe('Account Service', () => {
   });
 
   describe('getAccountIsVerifiedRaw', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const codeHash = 'ca7acccc20a07695ba5657aac9c6e97b50fdcc9a77763447b9003721812271c7';
-    const verifierUrl = 'https://play-api.multiversx.com';
+    const verifierUrl = 'https://play-api.dharitri.org';
 
     beforeEach(() => {
       jest.spyOn(apiConfigService, 'getVerifierUrl').mockReturnValue(verifierUrl);
@@ -559,7 +559,7 @@ describe('Account Service', () => {
 
   describe('getAccountContractsCount', () => {
     it('should return the number of contracts', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       const contractsCount = 5;
 
       jest.spyOn(indexerService, 'getAccountDeploysCount').mockResolvedValue(contractsCount);
@@ -572,7 +572,7 @@ describe('Account Service', () => {
   });
 
   describe('getAccountHistoryCount', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const filter = new AccountHistoryFilter({});
     const historyCount = 10;
 
@@ -587,8 +587,8 @@ describe('Account Service', () => {
   });
 
   describe('getAccountTokenHistoryCount', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
-    const tokenIdentifier = 'WEGLD-bd4d79';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
+    const tokenIdentifier = 'WREWA-bd4d79';
     const filter = new AccountHistoryFilter({});
     const tokenHistoryCount = 5;
 
@@ -603,18 +603,18 @@ describe('Account Service', () => {
   });
 
   describe('getAccountHistory', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const pagination = { from: 0, size: 10 };
     const filter = new AccountHistoryFilter({});
 
     const elasticResult = [
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1671354534,
         balance: '162486906126924046',
       },
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1671354486,
         balance: '162363149176924046',
       },
@@ -633,29 +633,29 @@ describe('Account Service', () => {
   });
 
   describe('getAccountTokenHistory', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
-    const token = 'WEGLD-bd4d79';
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
+    const token = 'WREWA-bd4d79';
     const pagination = { from: 0, size: 10 };
     const filter = new AccountHistoryFilter({});
 
     const elasticResult = [
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1640603532,
         balance: '0',
-        token: 'WEGLD-bd4d79',
-        identifier: 'WEGLD-bd4d79',
+        token: 'WREWA-bd4d79',
+        identifier: 'WREWA-bd4d79',
         tokenNonce: 10,
         isSender: true,
         shardID: 0,
         isSmartContract: false,
       },
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1640603532,
         balance: '0',
-        token: 'WEGLD-bd4d79',
-        identifier: 'WEGLD-bd4d79',
+        token: 'WREWA-bd4d79',
+        identifier: 'WREWA-bd4d79',
         tokenNonce: 10,
         isSender: true,
         shardID: 0,
@@ -670,34 +670,34 @@ describe('Account Service', () => {
 
       expect(indexerService.getAccountTokenHistory).toHaveBeenCalledWith(address, token, pagination, filter);
 
-      const expectedResult = elasticResult.map(item => ApiUtils.mergeObjects(new AccountEsdtHistory(), item));
+      const expectedResult = elasticResult.map(item => ApiUtils.mergeObjects(new AccountDcdtHistory(), item));
       expect(result).toEqual(expectedResult);
     });
   });
 
-  describe('getAccountEsdtHistory', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+  describe('getAccountDcdtHistory', () => {
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const pagination = { from: 0, size: 10 };
     const filter = new AccountHistoryFilter({});
 
     const elasticResult = [
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1640603532,
         balance: '0',
-        token: 'WEGLD-bd4d79',
-        identifier: 'WEGLD-bd4d79',
+        token: 'WREWA-bd4d79',
+        identifier: 'WREWA-bd4d79',
         tokenNonce: 10,
         isSender: true,
         shardID: 0,
         isSmartContract: false,
       },
       {
-        address: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+        address: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
         timestamp: 1640603532,
         balance: '0',
-        token: 'WEGLD-bd4d79',
-        identifier: 'WEGLD-bd4d79',
+        token: 'WREWA-bd4d79',
+        identifier: 'WREWA-bd4d79',
         tokenNonce: 10,
         isSender: true,
         shardID: 0,
@@ -706,67 +706,67 @@ describe('Account Service', () => {
     ];
 
     it('should return the account tokens history', async () => {
-      jest.spyOn(indexerService, 'getAccountEsdtHistory').mockResolvedValue(elasticResult);
+      jest.spyOn(indexerService, 'getAccountDcdtHistory').mockResolvedValue(elasticResult);
 
-      const result = await service.getAccountEsdtHistory(address, pagination, filter);
+      const result = await service.getAccountDcdtHistory(address, pagination, filter);
 
-      expect(indexerService.getAccountEsdtHistory).toHaveBeenCalledWith(address, pagination, filter);
+      expect(indexerService.getAccountDcdtHistory).toHaveBeenCalledWith(address, pagination, filter);
 
-      const expectedResult = elasticResult.map(item => ApiUtils.mergeObjects(new AccountEsdtHistory(), item));
+      const expectedResult = elasticResult.map(item => ApiUtils.mergeObjects(new AccountDcdtHistory(), item));
       expect(result).toEqual(expectedResult);
     });
 
     it('should return an empty array if no token history is found', async () => {
-      jest.spyOn(indexerService, 'getAccountEsdtHistory').mockResolvedValue([]);
+      jest.spyOn(indexerService, 'getAccountDcdtHistory').mockResolvedValue([]);
 
-      const result = await service.getAccountEsdtHistory(address, pagination, filter);
+      const result = await service.getAccountDcdtHistory(address, pagination, filter);
 
-      expect(indexerService.getAccountEsdtHistory).toHaveBeenCalledWith(address, pagination, filter);
+      expect(indexerService.getAccountDcdtHistory).toHaveBeenCalledWith(address, pagination, filter);
       expect(result).toEqual([]);
     });
   });
 
-  describe('getAccountEsdtHistoryCount', () => {
-    const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+  describe('getAccountDcdtHistoryCount', () => {
+    const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
     const filter = new AccountHistoryFilter({});
-    const esdtHistoryCount = 5;
+    const dcdtHistoryCount = 5;
 
-    it('should return the account esdt history count', async () => {
-      jest.spyOn(indexerService, 'getAccountEsdtHistoryCount').mockResolvedValue(esdtHistoryCount);
+    it('should return the account dcdt history count', async () => {
+      jest.spyOn(indexerService, 'getAccountDcdtHistoryCount').mockResolvedValue(dcdtHistoryCount);
 
-      const result = await service.getAccountEsdtHistoryCount(address, filter);
+      const result = await service.getAccountDcdtHistoryCount(address, filter);
 
-      expect(indexerService.getAccountEsdtHistoryCount).toHaveBeenCalledWith(address, filter);
-      expect(result).toEqual(esdtHistoryCount);
+      expect(indexerService.getAccountDcdtHistoryCount).toHaveBeenCalledWith(address, filter);
+      expect(result).toEqual(dcdtHistoryCount);
     });
   });
 
   describe('getContractUpgrades', () => {
     const queryPagination = new QueryPagination({ from: 0, size: 2 });
-    const address = 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq';
+    const address = 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77';
 
     const details = {
-      address: 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq',
+      address: 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77',
       deployTxHash: '32be840b215a7343ca7c0cbd35c517fd2c04aba22e4465ee1146d59dc7359cd3',
-      deployer: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+      deployer: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
       initialCodeHash: 'kUVJtdwvHG2sCTi9l2uneSONUVonWfgHCK69gdB',
       timestamp: 1636895604,
-      contract: 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq',
+      contract: 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77',
       upgrades: [
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG2g=',
           upgradeTxHash: '1c8c6b2148f25621fa2c798a2c9a184df61fdd1991aa0af7ea01eb7b89025d2a',
           timestamp: 1638577452,
         },
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG3g=',
           upgradeTxHash: 'fb586bdbdeadab8e7a5d0cf6b4aa815e459614eea357b912de6a9087a7c00ab3',
           timestamp: 1638577752,
         },
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG4g=',
           upgradeTxHash: 'a0a94ee0e8f9c4de12fe35d849d81f7b0885eb203eca33275faf115536290af8',
           timestamp: 1654616658,
@@ -774,7 +774,7 @@ describe('Account Service', () => {
         {
           upgradeTxHash: '7af97da5a00e9f927df7f19a095800f381c185a6a0a6d6bca46b3db6235ff1d2',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG5g=',
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           timestamp: 1670612868,
         },
       ],
@@ -810,30 +810,30 @@ describe('Account Service', () => {
 
   describe('getAccountContracts', () => {
     const pagination = { from: 0, size: 2 };
-    const address = 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq';
+    const address = 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77';
 
     const details = [{
-      address: 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq',
+      address: 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77',
       deployTxHash: '32be840b215a7343ca7c0cbd35c517fd2c04aba22e4465ee1146d59dc7359cd3',
-      deployer: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+      deployer: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
       initialCodeHash: 'kUVJtdwvHG2sCTi9l2uneSONUVonWfgHCK69gdB',
       timestamp: 1636895604,
-      contract: 'erd1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jpsg2pqaq',
+      contract: 'drt1qqqqqqqqqqqqqpgqeel2kumf0r8ffyhth7pqdujjat9nx0862jps4kkr77',
       upgrades: [
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG2g=',
           upgradeTxHash: '1c8c6b2148f25621fa2c798a2c9a184df61fdd1991aa0af7ea01eb7b89025d2a',
           timestamp: 1638577452,
         },
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG3g=',
           upgradeTxHash: 'fb586bdbdeadab8e7a5d0cf6b4aa815e459614eea357b912de6a9087a7c00ab3',
           timestamp: 1638577752,
         },
         {
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG4g=',
           upgradeTxHash: 'a0a94ee0e8f9c4de12fe35d849d81f7b0885eb203eca33275faf115536290af8',
           timestamp: 1654616658,
@@ -841,24 +841,24 @@ describe('Account Service', () => {
         {
           upgradeTxHash: '7af97da5a00e9f927df7f19a095800f381c185a6a0a6d6bca46b3db6235ff1d2',
           codeHash: 'WFdobEwmytuddWRc8yVm0Pm1AMwoES5n4yQ0WRjtG5g=',
-          upgrader: 'erd1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jps2fy57p',
+          upgrader: 'drt1qqqqqqqqqqqqqpgqq66xk9gfr4esuhem3jru86wg5hvp33a62jpsh4nhal',
           timestamp: 1670612868,
         },
       ],
     }];
 
     const assets: { [key: string]: AccountAssets } = {
-      erd1qqqqqqqqqqqqqpgqc0htpys8vhtf5m3tg7t6ts2wvkgx3favqrhsdsz9w0: {
-        name: 'Multiversx DNS: Contract 239',
+      drt1qqqqqqqqqqqqqpgqc0htpys8vhtf5m3tg7t6ts2wvkgx3favqrhssv4xd3: {
+        name: 'Dharitri DNS: Contract 239',
         description: '',
         social: new AccountAssetsSocial({
-          website: "https://xexchange.com",
-          twitter: "https://twitter.com/xExchangeApp",
-          telegram: "https://t.me/xExchangeApp",
-          blog: "https://multiversx.com/blog/maiar-exchange-mex-tokenomics",
+          website: "https://dharitrix.com",
+          twitter: "https://twitter.com/DharitrixApp",
+          telegram: "https://t.me/DharitrixApp",
+          blog: "https://dharitri.org/blog/durian-exchange-moa-tokenomics",
         }),
         tags: ['dns'],
-        icon: 'multiversx',
+        icon: 'dharitri',
         iconPng: '',
         iconSvg: '',
         proof: '',
@@ -888,13 +888,13 @@ describe('Account Service', () => {
   describe('getAccounts', () => {
     const elasticIndexerMock = [
       {
-        address: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l',
+        address: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp',
         developerRewardsNum: 1.2784189545,
         totalBalanceWithStakeNum: 17420283.932524484,
         balance: '17420283932524481604580318',
         balanceNum: 17420283.932524484,
         developerRewards: '1278418954499998714',
-        currentOwner: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l',
+        currentOwner: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp',
         totalBalanceWithStake: '17420283932524481604580318',
         shardID: 4294967295,
         nonce: 1,
@@ -903,16 +903,16 @@ describe('Account Service', () => {
     ];
 
     const assets: { [key: string]: AccountAssets } = {
-      erd1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdq07cak6: {
+      drt1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdqjz074y: {
         name: "System: Staking Module",
-        description: "Smart contract containing all staked eGLD on the network",
+        description: "Smart contract containing all staked REWA on the network",
         tags: [
           "system",
           "staking",
           "module",
         ],
-        iconPng: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png",
-        iconSvg: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.svg",
+        iconPng: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png",
+        iconSvg: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.svg",
         icon: '',
         proof: '',
         social: undefined,
@@ -920,16 +920,16 @@ describe('Account Service', () => {
     };
 
     const ownerAssets: { [key: string]: AccountAssets } = {
-      erd1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdq07cak6: {
+      drt1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdqjz074y: {
         name: "System: Staking Module",
-        description: "Smart contract containing all staked eGLD on the network",
+        description: "Smart contract containing all staked REWA on the network",
         tags: [
           "system",
           "staking",
           "module",
         ],
-        iconPng: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png",
-        iconSvg: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.svg",
+        iconPng: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png",
+        iconSvg: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.svg",
         icon: '',
         proof: '',
         social: undefined,
@@ -938,27 +938,27 @@ describe('Account Service', () => {
 
     const accountsRawMock = [
       new Account({
-        address: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l',
+        address: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp',
         balance: '17420808473771662313204012',
         nonce: 1,
         timestamp: 1703677860,
         shard: 4294967295,
-        ownerAddress: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l',
+        ownerAddress: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp',
         assets: {
           name: "System: Staking Module",
-          description: "Smart contract containing all staked eGLD on the network",
+          description: "Smart contract containing all staked REWA on the network",
           tags: [
             "system",
             "staking",
             "module",
           ],
-          iconPng: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png",
-          iconSvg: "https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.svg",
+          iconPng: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png",
+          iconSvg: "https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.svg",
           icon: '',
           proof: '',
           social: undefined,
         },
-        ownerAssets: ownerAssets['erd1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdq07cak6'],
+        ownerAssets: ownerAssets['drt1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdqjz074y'],
       }),
     ];
 
@@ -1005,7 +1005,7 @@ describe('Account Service', () => {
 
       expect(service.getAccountsRaw).toHaveBeenCalledWith(new QueryPagination({ size: 1 }), filter);
       expect(result[0]).toHaveProperty('ownerAssets');
-      expect(result[0].ownerAssets).toEqual(ownerAssets['erd1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdq07cak6']);
+      expect(result[0].ownerAssets).toEqual(ownerAssets['drt1qqqqqqqqqqqqqpgqykt0f03czqj2p9qltpygzu7jwlzkaxqaqpdqjz074y']);
     });
   });
 });

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { config } from "./config/env.config";
-import { fundAddress, issueMultipleEsdts, transferEgld, transferEsdt } from "./utils/chain.simulator.operations";
+import { fundAddress, issueMultipleDcdts, transferRewa, transferDcdt } from "./utils/chain.simulator.operations";
 import { io, Socket } from "socket.io-client";
 import { ChainSimulatorUtils } from "./utils/test.utils";
 
@@ -49,8 +49,8 @@ const eventFilters = {
 
 const transferFilters = {
   CLIENT_5: { address: config.aliceAddress }, // Filter by Address (Sender or Receiver)
-  CLIENT_6: { token: 'EGLD', address: config.aliceAddress },                // Filter by EGLD only
-  CLIENT_7: { token: '' },                    // Filter by specific ESDT (populated later)
+  CLIENT_6: { token: 'REWA', address: config.aliceAddress },                // Filter by REWA only
+  CLIENT_7: { token: '' },                    // Filter by specific DCDT (populated later)
 };
 
 const filterKeys = {
@@ -58,8 +58,8 @@ const filterKeys = {
   CLIENT_2: "KEY_CLIENT_2",
   CLIENT_3: "KEY_CLIENT_3",
   CLIENT_5: "KEY_CLIENT_5_ADDR",
-  CLIENT_6: "KEY_CLIENT_6_EGLD",
-  CLIENT_7: "KEY_CLIENT_7_ESDT",
+  CLIENT_6: "KEY_CLIENT_6_REWA",
+  CLIENT_7: "KEY_CLIENT_7_DCDT",
 };
 
 // Map configuration to clients
@@ -71,12 +71,12 @@ const filterMap = [
 
   // Transfer Clients
   { key: filterKeys.CLIENT_5, txFilter: null, eventFilter: null, transferFilter: transferFilters.CLIENT_5, clientId: "client5_addr" },
-  { key: filterKeys.CLIENT_6, txFilter: null, eventFilter: null, transferFilter: transferFilters.CLIENT_6, clientId: "client6_egld" },
-  { key: filterKeys.CLIENT_7, txFilter: null, eventFilter: null, transferFilter: transferFilters.CLIENT_7, clientId: "client7_esdt" },
+  { key: filterKeys.CLIENT_6, txFilter: null, eventFilter: null, transferFilter: transferFilters.CLIENT_6, clientId: "client6_rewa" },
+  { key: filterKeys.CLIENT_7, txFilter: null, eventFilter: null, transferFilter: transferFilters.CLIENT_7, clientId: "client7_dcdt" },
 ];
 
 let pingPongScAddress = '';
-const aliceEsdts: string[] = [];
+const aliceDcdts: string[] = [];
 
 describe('Websocket subscriptions e2e tests', () => {
   const clients: Socket[] = [];
@@ -170,15 +170,15 @@ describe('Websocket subscriptions e2e tests', () => {
       eventFilters.CLIENT_2.address = pingPongScAddress;
       eventFilters.CLIENT_3.address = pingPongScAddress;
 
-      log("Issuing ESDT Token...");
-      const newAliceEsdts = await issueMultipleEsdts(config.chainSimulatorUrl, config.aliceAddress, 1);
-      aliceEsdts.push(...newAliceEsdts);
+      log("Issuing DCDT Token...");
+      const newAliceDcdts = await issueMultipleDcdts(config.chainSimulatorUrl, config.aliceAddress, 1);
+      aliceDcdts.push(...newAliceDcdts);
 
       await axios.post(`${config.chainSimulatorUrl}/simulator/generate-blocks/10`);
 
       for (const item of filterMap) {
         if (item.key === filterKeys.CLIENT_7) {
-          item.transferFilter = { token: aliceEsdts[0] };
+          item.transferFilter = { token: aliceDcdts[0] };
         }
         connectAndSubscribe(item.key, item.txFilter, item.eventFilter, item.transferFilter, item.clientId);
       }
@@ -190,17 +190,17 @@ describe('Websocket subscriptions e2e tests', () => {
       log("\n--- Starting Operations ---");
 
 
-      await transferEgld(config.chainSimulatorUrl, config.aliceAddress, config.bobAddress, 1);
-      await transferEgld(config.chainSimulatorUrl, config.bobAddress, config.aliceAddress, 2);
+      await transferRewa(config.chainSimulatorUrl, config.aliceAddress, config.bobAddress, 1);
+      await transferRewa(config.chainSimulatorUrl, config.bobAddress, config.aliceAddress, 2);
 
       await ChainSimulatorUtils.pingContract(config.aliceAddress, pingPongScAddress);
       await ChainSimulatorUtils.pongContract(config.aliceAddress, pingPongScAddress);
 
-      await transferEsdt({
+      await transferDcdt({
         chainSimulatorUrl: config.chainSimulatorUrl,
         sender: config.aliceAddress,
         receiver: config.bobAddress,
-        tokenIdentifier: aliceEsdts[0],
+        tokenIdentifier: aliceDcdts[0],
         plainAmountOfTokens: 1,
       });
 
@@ -274,7 +274,7 @@ describe('Websocket subscriptions e2e tests', () => {
     });
   });
 
-  it('should receive ONLY EGLD transfers where ALICE is involved (Client 6 - Token EGLD Filter)', () => {
+  it('should receive ONLY REWA transfers where ALICE is involved (Client 6 - Token REWA Filter)', () => {
     const transfers = transferResponses.get(filterKeys.CLIENT_6);
     expect(transfers?.length).toBeGreaterThan(0);
 
@@ -292,14 +292,14 @@ describe('Websocket subscriptions e2e tests', () => {
     });
   });
 
-  it('should receive ONLY specific ESDT transfers (Client 7 - Dynamic Token Filter)', () => {
+  it('should receive ONLY specific DCDT transfers (Client 7 - Dynamic Token Filter)', () => {
     const transfers = transferResponses.get(filterKeys.CLIENT_7);
     expect(transfers?.length).toBeGreaterThan(0);
 
     transfers?.forEach(t => {
-      const esdtTransfers = t.action?.arguments?.transfers;
-      const containsAliceEsdt = esdtTransfers.filter((et: any) => et.token === aliceEsdts[0]).length > 0;
-      expect(containsAliceEsdt).toBe(true);
+      const dcdtTransfers = t.action?.arguments?.transfers;
+      const containsAliceDcdt = dcdtTransfers.filter((et: any) => et.token === aliceDcdts[0]).length > 0;
+      expect(containsAliceDcdt).toBe(true);
     });
   });
 

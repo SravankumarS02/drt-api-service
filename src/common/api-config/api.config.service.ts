@@ -1,9 +1,9 @@
-import { Constants, OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { Constants, OriginLogger } from '@dharitricore/sdk-nestjs-common';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DatabaseConnectionOptions } from '../persistence/entities/connection.options';
 import { StatusCheckerThresholds } from './entities/status-checker-thresholds';
-import { LogTopic } from '@multiversx/sdk-transaction-processor/lib/types/log-topic';
+import { LogTopic } from '@dharitricore/sdk-transaction-processor/lib/types/log-topic';
 import { TimeUtils } from 'src/utils/time.utils';
 
 @Injectable()
@@ -87,14 +87,14 @@ export class ApiConfigService {
     return url;
   }
 
-  getMaiarIdUrl(): string | undefined {
-    return this.configService.get<string>('urls.maiarId');
+  getDurianIdUrl(): string | undefined {
+    return this.configService.get<string>('urls.durianId');
   }
 
-  getEsdtContractAddress(): string {
-    const address = this.configService.get<string>('contracts.esdt');
+  getDcdtContractAddress(): string {
+    const address = this.configService.get<string>('contracts.dcdt');
     if (!address) {
-      throw new Error('No ESDT contract present');
+      throw new Error('No DCDT contract present');
     }
 
     return address;
@@ -676,7 +676,7 @@ export class ApiConfigService {
   }
 
   private getExchangeServiceUrlLegacy(): string | undefined {
-    return this.configService.get<string>('transaction-action.mex.microServiceUrl') ?? this.configService.get<string>('plugins.transaction-action.mex.microServiceUrl');
+    return this.configService.get<string>('transaction-action.moa.microServiceUrl') ?? this.configService.get<string>('plugins.transaction-action.moa.microServiceUrl');
   }
 
   isExchangeEnabled(): boolean {
@@ -932,7 +932,7 @@ export class ApiConfigService {
   getAssetsCdnUrl(): string {
     return this.configService.get<string>('features.assetsFetch.assetsUrl')
       ?? this.configService.get<string>('features.assetsFetch.assetesUrl') // todo: remove this in the future
-      ?? 'https://tools.multiversx.com/assets-cdn';
+      ?? 'https://tools.dharitri.org/assets-cdn';
   }
 
   isTokensFetchFeatureEnabled(): boolean {

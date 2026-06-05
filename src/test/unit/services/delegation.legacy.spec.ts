@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { DelegationLegacyService } from "src/endpoints/delegation.legacy/delegation.legacy.service";
@@ -92,7 +92,7 @@ describe('DelegationLegacyService', () => {
       jest.spyOn(delegationLegacyService['vmQueryService'], 'vmQuery').mockResolvedValueOnce(totalStakeByTypeEncoded);
       jest.spyOn(delegationLegacyService['vmQueryService'], 'vmQuery').mockResolvedValueOnce(numUsersEncoded);
 
-      (apiConfigService.getDelegationContractAddress as jest.Mock).mockReturnValueOnce('erd1');
+      (apiConfigService.getDelegationContractAddress as jest.Mock).mockReturnValueOnce('drt1');
 
       const actualDelegation = await delegationLegacyService.getDelegationRaw();
 

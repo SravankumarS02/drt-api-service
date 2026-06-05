@@ -1,5 +1,5 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Controller } from "@nestjs/common";
 import { EventPattern } from "@nestjs/microservices";
 

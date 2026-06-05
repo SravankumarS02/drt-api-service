@@ -1,23 +1,23 @@
 import { registerEnumType } from "@nestjs/graphql";
 
 export enum NftType {
-  NonFungibleESDT = 'NonFungibleESDT',
-  SemiFungibleESDT = 'SemiFungibleESDT',
-  MetaESDT = 'MetaESDT',
+  NonFungibleDCDT = 'NonFungibleDCDT',
+  SemiFungibleDCDT = 'SemiFungibleDCDT',
+  MetaDCDT = 'MetaDCDT',
 }
 
 registerEnumType(NftType, {
   name: 'NftType',
   description: 'NFT type.',
   valuesMap: {
-    NonFungibleESDT: {
+    NonFungibleDCDT: {
       description: 'Non-fungible NFT type.',
     },
-    SemiFungibleESDT: {
+    SemiFungibleDCDT: {
       description: 'Semi-fungible NFT type.',
     },
-    MetaESDT: {
-      description: 'Meta ESDT NFT type.',
+    MetaDCDT: {
+      description: 'Meta DCDT NFT type.',
     },
   },
 });

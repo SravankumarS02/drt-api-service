@@ -1,9 +1,9 @@
 export enum NotifierEventIdentifier {
-  ESDTNFTCreate = 'ESDTNFTCreate',
-  ESDTNFTUpdateAttributes = 'ESDTNFTUpdateAttributes',
-  ESDTNFTBurn = 'ESDTNFTBurn',
-  ESDTMetaDataUpdate = 'ESDTMetaDataUpdate',
-  ESDTMetaDataRecreate = 'ESDTMetaDataRecreate',
-  ESDTModifyCreator = 'ESDTModifyCreator',
+  DCDTNFTCreate = 'DCDTNFTCreate',
+  DCDTNFTUpdateAttributes = 'DCDTNFTUpdateAttributes',
+  DCDTNFTBurn = 'DCDTNFTBurn',
+  DCDTMetaDataUpdate = 'DCDTMetaDataUpdate',
+  DCDTMetaDataRecreate = 'DCDTMetaDataRecreate',
+  DCDTModifyCreator = 'DCDTModifyCreator',
   transferOwnership = 'transferOwnership',
 }

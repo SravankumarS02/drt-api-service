@@ -1,13 +1,13 @@
 import { registerEnumType } from "@nestjs/graphql";
 
 export enum NftSubType {
-  NonFungibleESDT = 'NonFungibleESDT',
-  SemiFungibleESDT = 'SemiFungibleESDT',
-  MetaESDT = 'MetaESDT',
-  NonFungibleESDTv2 = 'NonFungibleESDTv2',
-  DynamicNonFungibleESDT = 'DynamicNonFungibleESDT',
-  DynamicSemiFungibleESDT = 'DynamicSemiFungibleESDT',
-  DynamicMetaESDT = 'DynamicMetaESDT',
+  NonFungibleDCDT = 'NonFungibleDCDT',
+  SemiFungibleDCDT = 'SemiFungibleDCDT',
+  MetaDCDT = 'MetaDCDT',
+  NonFungibleDCDTv2 = 'NonFungibleDCDTv2',
+  DynamicNonFungibleDCDT = 'DynamicNonFungibleDCDT',
+  DynamicSemiFungibleDCDT = 'DynamicSemiFungibleDCDT',
+  DynamicMetaDCDT = 'DynamicMetaDCDT',
   None = '',
 }
 
@@ -15,26 +15,26 @@ registerEnumType(NftSubType, {
   name: 'NftSubType',
   description: 'NFT subtype.',
   valuesMap: {
-    NonFungibleESDT: {
-      description: 'Non-fungible ESDT NFT type.',
+    NonFungibleDCDT: {
+      description: 'Non-fungible DCDT NFT type.',
     },
-    SemiFungibleESDT: {
-      description: 'Semi-fungible ESDT NFT type.',
+    SemiFungibleDCDT: {
+      description: 'Semi-fungible DCDT NFT type.',
     },
-    MetaESDT: {
-      description: 'Meta ESDT NFT type.',
+    MetaDCDT: {
+      description: 'Meta DCDT NFT type.',
     },
-    NonFungibleESDTv2: {
-      description: 'Non-fungible ESDT v2 NFT type.',
+    NonFungibleDCDTv2: {
+      description: 'Non-fungible DCDT v2 NFT type.',
     },
-    DynamicNonFungibleESDT: {
+    DynamicNonFungibleDCDT: {
       description: 'Dynamic non-fungible NFT type.',
     },
-    DynamicSemiFungibleESDT: {
+    DynamicSemiFungibleDCDT: {
       description: 'Dynamic semi-fungible NFT type.',
     },
-    DynamicMetaESDT: {
-      description: 'Dynamic meta ESDT NFT type.',
+    DynamicMetaDCDT: {
+      description: 'Dynamic meta DCDT NFT type.',
     },
     None: {
       description: '',

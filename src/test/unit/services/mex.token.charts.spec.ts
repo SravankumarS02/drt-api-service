@@ -1,20 +1,20 @@
 import { Test } from "@nestjs/testing";
-import { MexTokenChartsService } from "src/endpoints/mex/mex.token.charts.service";
+import { MoaTokenChartsService } from "src/endpoints/moa/moa.token.charts.service";
 import { GraphQlService } from "src/common/graphql/graphql.service";
-import { MexTokenChart } from "src/endpoints/mex/entities/mex.token.chart";
-import { MexTokenService } from "src/endpoints/mex/mex.token.service";
-import { MexToken } from "src/endpoints/mex/entities/mex.token";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { MoaTokenChart } from "src/endpoints/moa/entities/moa.token.chart";
+import { MoaTokenService } from "src/endpoints/moa/moa.token.service";
+import { MoaToken } from "src/endpoints/moa/entities/moa.token";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 
-describe('MexTokenChartsService', () => {
-  let mexTokenChartsService: MexTokenChartsService;
+describe('MoaTokenChartsService', () => {
+  let moaTokenChartsService: MoaTokenChartsService;
   let graphQlService: GraphQlService;
-  let mexTokenService: MexTokenService;
+  let moaTokenService: MoaTokenService;
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
-        MexTokenChartsService,
+        MoaTokenChartsService,
         {
           provide: GraphQlService,
           useValue: {
@@ -22,9 +22,9 @@ describe('MexTokenChartsService', () => {
           },
         },
         {
-          provide: MexTokenService,
+          provide: MoaTokenService,
           useValue: {
-            getMexTokenByIdentifier: jest.fn(),
+            getMoaTokenByIdentifier: jest.fn(),
           },
         },
         {
@@ -36,18 +36,18 @@ describe('MexTokenChartsService', () => {
       ],
     }).compile();
 
-    mexTokenChartsService = moduleRef.get<MexTokenChartsService>(MexTokenChartsService);
+    moaTokenChartsService = moduleRef.get<MoaTokenChartsService>(MoaTokenChartsService);
     graphQlService = moduleRef.get<GraphQlService>(GraphQlService);
-    mexTokenService = moduleRef.get<MexTokenService>(MexTokenService);
+    moaTokenService = moduleRef.get<MoaTokenService>(MoaTokenService);
   });
 
   it('service should be defined', () => {
-    expect(mexTokenChartsService).toBeDefined();
+    expect(moaTokenChartsService).toBeDefined();
   });
 
   describe('getTokenPricesHourResolutionRaw', () => {
-    it('should return an array of MexTokenChart when data is available', async () => {
-      const mockToken: MexToken = { id: 'TOKEN-123456', symbol: 'TEST', name: 'Test Token' } as MexToken;
+    it('should return an array of MoaTokenChart when data is available', async () => {
+      const mockToken: MoaToken = { id: 'TOKEN-123456', symbol: 'TEST', name: 'Test Token' } as MoaToken;
       const mockData = {
         values24h: [
           { timestamp: '2023-05-08 10:00:00', value: '1.5' },
@@ -56,14 +56,14 @@ describe('MexTokenChartsService', () => {
       };
 
       jest.spyOn(graphQlService, 'getExchangeServiceData').mockResolvedValue(mockData);
-      jest.spyOn(mexTokenService, 'getMexTokenByIdentifier').mockResolvedValue(mockToken);
-      jest.spyOn(mexTokenChartsService as any, 'isMexToken').mockReturnValue(true);
+      jest.spyOn(moaTokenService, 'getMoaTokenByIdentifier').mockResolvedValue(mockToken);
+      jest.spyOn(moaTokenChartsService as any, 'isMoaToken').mockReturnValue(true);
 
-      const result = await mexTokenChartsService.getTokenPricesHourResolutionRaw('TOKEN-123456');
+      const result = await moaTokenChartsService.getTokenPricesHourResolutionRaw('TOKEN-123456');
 
       if (result) {
         expect(result).toHaveLength(2);
-        expect(result[0]).toBeInstanceOf(MexTokenChart);
+        expect(result[0]).toBeInstanceOf(MoaTokenChart);
         expect(result[0].timestamp).toBe(Math.floor(new Date('2023-05-08 10:00:00').getTime() / 1000));
         expect(result[0].value).toBe(1.5);
       }
@@ -71,17 +71,17 @@ describe('MexTokenChartsService', () => {
 
     it('should return an empty array when no data is available', async () => {
       jest.spyOn(graphQlService, 'getExchangeServiceData').mockResolvedValue({});
-      jest.spyOn(mexTokenChartsService as any, 'isMexToken').mockReturnValue(true);
+      jest.spyOn(moaTokenChartsService as any, 'isMoaToken').mockReturnValue(true);
 
-      const result = await mexTokenChartsService.getTokenPricesHourResolutionRaw('TOKEN-123456');
+      const result = await moaTokenChartsService.getTokenPricesHourResolutionRaw('TOKEN-123456');
 
       expect(result).toEqual([]);
     });
   });
 
   describe('getTokenPricesDayResolutionRaw', () => {
-    it('should return an array of MexTokenChart when data is available', async () => {
-      const mockToken: MexToken = { id: 'TOKEN-123456', symbol: 'TEST', name: 'Test Token' } as MexToken;
+    it('should return an array of MoaTokenChart when data is available', async () => {
+      const mockToken: MoaToken = { id: 'TOKEN-123456', symbol: 'TEST', name: 'Test Token' } as MoaToken;
 
       const mockData = {
         latestCompleteValues: [
@@ -91,14 +91,14 @@ describe('MexTokenChartsService', () => {
       };
 
       jest.spyOn(graphQlService, 'getExchangeServiceData').mockResolvedValue(mockData);
-      jest.spyOn(mexTokenService, 'getMexTokenByIdentifier').mockResolvedValue(mockToken);
-      jest.spyOn(mexTokenChartsService as any, 'isMexToken').mockReturnValue(true);
+      jest.spyOn(moaTokenService, 'getMoaTokenByIdentifier').mockResolvedValue(mockToken);
+      jest.spyOn(moaTokenChartsService as any, 'isMoaToken').mockReturnValue(true);
 
-      const result = await mexTokenChartsService.getTokenPricesDayResolutionRaw('TOKEN-123456');
+      const result = await moaTokenChartsService.getTokenPricesDayResolutionRaw('TOKEN-123456');
 
       if (result) {
         expect(result).toHaveLength(2);
-        expect(result[0]).toBeInstanceOf(MexTokenChart);
+        expect(result[0]).toBeInstanceOf(MoaTokenChart);
         expect(result[0].timestamp).toBe(Math.floor(new Date('2023-05-01 00:00:00').getTime() / 1000));
         expect(result[0].value).toBe(1.5);
       }
@@ -106,24 +106,24 @@ describe('MexTokenChartsService', () => {
 
     it('should return an empty array when no data is available', async () => {
       jest.spyOn(graphQlService, 'getExchangeServiceData').mockResolvedValue({});
-      jest.spyOn(mexTokenChartsService as any, 'isMexToken').mockReturnValue(true);
-      const result = await mexTokenChartsService.getTokenPricesDayResolutionRaw('TOKEN-123456');
+      jest.spyOn(moaTokenChartsService as any, 'isMoaToken').mockReturnValue(true);
+      const result = await moaTokenChartsService.getTokenPricesDayResolutionRaw('TOKEN-123456');
 
       expect(result).toEqual([]);
     });
   });
 
-  describe('convertToMexTokenChart', () => {
-    it('should correctly convert data to MexTokenChart array', () => {
+  describe('convertToMoaTokenChart', () => {
+    it('should correctly convert data to MoaTokenChart array', () => {
       const inputData = [
         { timestamp: '2023-05-08 10:00:00', value: '1.5' },
         { timestamp: '2023-05-08 11:00:00', value: '1.6' },
       ];
 
-      const result = mexTokenChartsService['convertToMexTokenChart'](inputData);
+      const result = moaTokenChartsService['convertToMoaTokenChart'](inputData);
 
       expect(result).toHaveLength(2);
-      expect(result[0]).toBeInstanceOf(MexTokenChart);
+      expect(result[0]).toBeInstanceOf(MoaTokenChart);
       expect(result[0].timestamp).toBe(Math.floor(new Date('2023-05-08 10:00:00').getTime() / 1000));
       expect(result[0].value).toBe(1.5);
       expect(result[1].timestamp).toBe(Math.floor(new Date('2023-05-08 11:00:00').getTime() / 1000));

@@ -1,4 +1,4 @@
-import { ParseArrayPipe, ParseEnumArrayPipe } from "@multiversx/sdk-nestjs-common";
+import { ParseArrayPipe, ParseEnumArrayPipe } from "@dharitricore/sdk-nestjs-common";
 import { Controller, DefaultValuePipe, Get, HttpException, HttpStatus, Param, ParseIntPipe, Query, Res } from "@nestjs/common";
 import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { Identity } from "./entities/identity";

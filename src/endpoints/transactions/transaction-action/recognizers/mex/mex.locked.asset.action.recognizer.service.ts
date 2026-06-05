@@ -2,35 +2,35 @@ import { Injectable } from "@nestjs/common";
 import { TransactionAction } from "../../entities/transaction.action";
 import { TransactionActionCategory } from "../../entities/transaction.action.category";
 import { TransactionMetadata } from "../../entities/transaction.metadata";
-import { TransactionActionEsdtNftRecognizerService } from "../esdt/transaction.action.esdt.nft.recognizer.service";
-import { MexFunction } from "./entities/mex.function.options";
-import { MexSettings } from "../../../../mex/entities/mex.settings";
-import { MexSettingsService } from "../../../../mex/mex.settings.service";
-import { NumberUtils } from "@multiversx/sdk-nestjs-common";
+import { TransactionActionDcdtNftRecognizerService } from "../dcdt/transaction.action.dcdt.nft.recognizer.service";
+import { MoaFunction } from "./entities/moa.function.options";
+import { MoaSettings } from "../../../../moa/entities/moa.settings";
+import { MoaSettingsService } from "../../../../moa/moa.settings.service";
+import { NumberUtils } from "@dharitricore/sdk-nestjs-common";
 
 @Injectable()
-export class MexLockedAssetActionRecognizerService {
+export class MoaLockedAssetActionRecognizerService {
   constructor(
-    private readonly mexSettingsService: MexSettingsService,
-    private readonly transactionActionEsdtNftRecognizerService: TransactionActionEsdtNftRecognizerService,
+    private readonly moaSettingsService: MoaSettingsService,
+    private readonly transactionActionDcdtNftRecognizerService: TransactionActionDcdtNftRecognizerService,
   ) { }
 
-  recognize(settings: MexSettings, metadata: TransactionMetadata): TransactionAction | undefined {
+  recognize(settings: MoaSettings, metadata: TransactionMetadata): TransactionAction | undefined {
     if (metadata.receiver !== settings.lockedAssetContract) {
       return undefined;
     }
 
     switch (metadata.functionName) {
-      case MexFunction.lockAssets:
+      case MoaFunction.lockAssets:
         return this.getAssetsAction(metadata, 'Lock');
-      case MexFunction.unlockAssets:
+      case MoaFunction.unlockAssets:
         const action = this.getAssetsAction(metadata, 'Unlock');
         if (action) {
           action.description = 'Unlock assets';
         }
 
         return action;
-      case MexFunction.mergeLockedAssetTokens:
+      case MoaFunction.mergeLockedAssetTokens:
         return this.getMergeLockedAssetTokens(metadata);
       default:
         return undefined;
@@ -38,7 +38,7 @@ export class MexLockedAssetActionRecognizerService {
   }
 
   private getMergeLockedAssetTokens(metadata: TransactionMetadata): TransactionAction | undefined {
-    const transfers = this.mexSettingsService.getTransfers(metadata);
+    const transfers = this.moaSettingsService.getTransfers(metadata);
     if (!transfers) {
       return undefined;
     }
@@ -46,12 +46,12 @@ export class MexLockedAssetActionRecognizerService {
     const value = transfers.sumBigInt(x => BigInt(x.value.toString()));
     const valueDenominated = NumberUtils.toDenominatedString(value);
 
-    const description = `Merge ${transfers.length} LKMEX positions into a single LKMEX position of value ${valueDenominated}`;
+    const description = `Merge ${transfers.length} LKMOA positions into a single LKMOA position of value ${valueDenominated}`;
 
-    return this.transactionActionEsdtNftRecognizerService.getMultiTransferAction(metadata, TransactionActionCategory.mex, MexFunction.mergeLockedAssetTokens, description);
+    return this.transactionActionDcdtNftRecognizerService.getMultiTransferAction(metadata, TransactionActionCategory.moa, MoaFunction.mergeLockedAssetTokens, description);
   }
 
   private getAssetsAction(metadata: TransactionMetadata, action: string): TransactionAction | undefined {
-    return this.transactionActionEsdtNftRecognizerService.getMultiTransferActionWithTicker(metadata, TransactionActionCategory.mex, metadata.functionName ?? '', action);
+    return this.transactionActionDcdtNftRecognizerService.getMultiTransferActionWithTicker(metadata, TransactionActionCategory.moa, metadata.functionName ?? '', action);
   }
 }

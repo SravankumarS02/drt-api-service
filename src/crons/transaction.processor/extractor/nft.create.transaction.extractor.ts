@@ -1,5 +1,5 @@
-import { AddressUtils, BinaryUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { ShardTransaction } from "@multiversx/sdk-transaction-processor";
+import { AddressUtils, BinaryUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { ShardTransaction } from "@dharitricore/sdk-transaction-processor";
 import { Logger } from "@nestjs/common";
 import { TransactionDetailed } from "src/endpoints/transactions/entities/transaction.detailed";
 import { TransactionExtractorInterface } from "./transaction.extractor.interface";
@@ -31,7 +31,7 @@ export class NftCreateTransactionExtractor implements TransactionExtractorInterf
       }
 
       for (const event of events) {
-        if (!event.identifier || event.identifier !== 'ESDTNFTCreate') {
+        if (!event.identifier || event.identifier !== 'DCDTNFTCreate') {
           continue;
         }
 
@@ -51,7 +51,7 @@ export class NftCreateTransactionExtractor implements TransactionExtractorInterf
     }
 
 
-    if (transaction.getDataFunctionName() !== 'ESDTNFTCreate') {
+    if (transaction.getDataFunctionName() !== 'DCDTNFTCreate') {
       return undefined;
     }
 

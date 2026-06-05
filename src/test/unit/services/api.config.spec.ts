@@ -22,10 +22,10 @@ describe('API Config', () => {
     it("should return gateway url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => ['https://gateway.multiversx.com']));
+        .mockImplementation(jest.fn(() => ['https://gateway.dharitri.org']));
 
       const results = apiConfigService.getGatewayUrl();
-      expect(results).toEqual('https://gateway.multiversx.com');
+      expect(results).toEqual('https://gateway.dharitri.org');
     });
 
     it("should throw error because test simulates that gateway url is not defined", () => {
@@ -38,13 +38,13 @@ describe('API Config', () => {
   });
 
   describe("getVerifierUrl", () => {
-    it("should return verifier (play-api.multiversx.com) url", () => {
+    it("should return verifier (play-api.dharitri.org) url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://play-api.multiversx.com'));
+        .mockImplementation(jest.fn(() => 'https://play-api.dharitri.org'));
 
       const results = apiConfigService.getVerifierUrl();
-      expect(results).toEqual('https://play-api.multiversx.com');
+      expect(results).toEqual('https://play-api.dharitri.org');
     });
 
     it("should throw error because test simulates that verifier url is not defined", () => {
@@ -60,10 +60,10 @@ describe('API Config', () => {
     it("should return elastic url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => ['https://index.multiversx.com']));
+        .mockImplementation(jest.fn(() => ['https://index.dharitri.org']));
 
       const results = apiConfigService.getElasticUrl();
-      expect(results).toEqual('https://index.multiversx.com');
+      expect(results).toEqual('https://index.dharitri.org');
     });
 
     it("should throw error because test simulates that elastic url is not defined", () => {
@@ -99,10 +99,10 @@ describe('API Config', () => {
     it("should return socket url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => ['socket-fra.elrond.com']));
+        .mockImplementation(jest.fn(() => ['socket-fra.numbat.com']));
 
       const results = apiConfigService.getSocketUrl();
-      expect(results).toEqual(['socket-fra.elrond.com']);
+      expect(results).toEqual(['socket-fra.numbat.com']);
     });
 
     it("should throw error because test simulates that socket url is not defined", () => {
@@ -114,33 +114,33 @@ describe('API Config', () => {
     });
   });
 
-  describe("getMaiarIdUrl", () => {
-    it("should return maiarId url", () => {
+  describe("getDurianIdUrl", () => {
+    it("should return durianId url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://testnet-id.maiar.com'));
+        .mockImplementation(jest.fn(() => 'https://testnet-id.durian.com'));
 
       const results = apiConfigService.getSocketUrl();
-      expect(results).toEqual('https://testnet-id.maiar.com');
+      expect(results).toEqual('https://testnet-id.durian.com');
     });
   });
 
-  describe("getEsdtContractAddress", () => {
-    it("should return esdt contract address", () => {
+  describe("getDcdtContractAddress", () => {
+    it("should return dcdt contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez'));
 
-      const results = apiConfigService.getEsdtContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u');
+      const results = apiConfigService.getDcdtContractAddress();
+      expect(results).toEqual('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez');
     });
 
-    it("should throw error because test simulates that esdt contract address is not defined", () => {
+    it("should throw error because test simulates that dcdt contract address is not defined", () => {
       jest
         .spyOn(ConfigService.prototype, 'get')
         .mockImplementation(jest.fn(() => undefined));
 
-      expect(() => apiConfigService.getEsdtContractAddress()).toThrowError('No ESDT contract present');
+      expect(() => apiConfigService.getDcdtContractAddress()).toThrowError('No DCDT contract present');
     });
   });
 
@@ -148,10 +148,10 @@ describe('API Config', () => {
     it("should return auction contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp'));
 
       const results = apiConfigService.getAuctionContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l');
+      expect(results).toEqual('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp');
     });
   });
 
@@ -159,10 +159,10 @@ describe('API Config', () => {
     it("should return staking contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqllls0lczs7'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqlllsjr0pnq'));
 
       const results = apiConfigService.getStakingContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqllls0lczs7');
+      expect(results).toEqual('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqlllsjr0pnq');
     });
   });
 
@@ -170,10 +170,10 @@ describe('API Config', () => {
     it("should return delegation contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q6shuwt'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q8vqld4'));
 
       const results = apiConfigService.getDelegationContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q6shuwt');
+      expect(results).toEqual('drt1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q8vqld4');
     });
   });
 
@@ -181,10 +181,10 @@ describe('API Config', () => {
     it("should return metabonding contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpsk39rjj'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpstdjq3v'));
 
       const results = apiConfigService.getMetabondingContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpsk39rjj');
+      expect(results).toEqual('drt1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpstdjq3v');
     });
   });
 
@@ -192,10 +192,10 @@ describe('API Config', () => {
     it("should return delegation manager contract address", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6'));
+        .mockImplementation(jest.fn(() => 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllsz8he8y'));
 
       const results = apiConfigService.getDelegationManagerContractAddress();
-      expect(results).toEqual('erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6');
+      expect(results).toEqual('drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllsz8he8y');
     });
 
     it("should throw error because test simulates that delegation manager contract address is not defined", () => {
@@ -211,10 +211,10 @@ describe('API Config', () => {
     it("should return vm query url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => ['https://gateway.multiversx.com']));
+        .mockImplementation(jest.fn(() => ['https://gateway.dharitri.org']));
 
       const results = apiConfigService.getVmQueryUrl();
-      expect(results).toEqual('https://gateway.multiversx.com');
+      expect(results).toEqual('https://gateway.dharitri.org');
     });
 
     it("should throw error because test simulates that vm query url is not defined", () => {
@@ -516,10 +516,10 @@ describe('API Config', () => {
     it("should return providers url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://internal-delegation-api.multiversx.com/providers'));
+        .mockImplementation(jest.fn(() => 'https://internal-delegation-api.dharitri.org/providers'));
 
       const results = apiConfigService.getProvidersUrl();
-      expect(results).toEqual('https://internal-delegation-api.multiversx.com/providers');
+      expect(results).toEqual('https://internal-delegation-api.dharitri.org/providers');
     });
 
     it("should throw error because test simulates that providers url is not defined", () => {
@@ -1090,10 +1090,10 @@ describe('API Config', () => {
     it("should return media url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://media.elrond.com'));
+        .mockImplementation(jest.fn(() => 'https://media.numbat.com'));
 
       const results = apiConfigService.getMediaUrl();
-      expect(results).toEqual('https://media.elrond.com');
+      expect(results).toEqual('https://media.numbat.com');
     });
 
     it.skip("should throw error because test simulates that media url is not defined", () => {
@@ -1109,10 +1109,10 @@ describe('API Config', () => {
     it("should return media internal url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://media-internal.elrond.com'));
+        .mockImplementation(jest.fn(() => 'https://media-internal.numbat.com'));
 
       const results = apiConfigService.getMediaInternalUrl();
-      expect(results).toEqual('https://media-internal.elrond.com');
+      expect(results).toEqual('https://media-internal.numbat.com');
     });
 
     it("should throw error because test simulates that media internal url is not defined", () => {
@@ -1302,17 +1302,17 @@ describe('API Config', () => {
     });
   });
 
-  describe("getMaiarExchangeUrlMandatory", () => {
-    it("should return Maiar Exchange Url", () => {
+  describe("getDurianExchangeUrlMandatory", () => {
+    it("should return Durian Exchange Url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://graph.xexchange.com/graphql'));
+        .mockImplementation(jest.fn(() => 'https://graph.dharitrix.com/graphql'));
 
       const results = apiConfigService.getExchangeServiceUrlMandatory();
-      expect(results).toEqual('https://graph.xexchange.com/graphql');
+      expect(results).toEqual('https://graph.dharitrix.com/graphql');
     });
 
-    it("should throw new error because test simulates that Maiar Exchange Url is not defined", () => {
+    it("should throw new error because test simulates that Durian Exchange Url is not defined", () => {
       jest
         .spyOn(ConfigService.prototype, 'get')
         .mockImplementation(jest.fn(() => undefined));
@@ -1442,17 +1442,17 @@ describe('API Config', () => {
       jest
         .spyOn(ConfigService.prototype, "get")
         .mockImplementation(jest.fn(() => [
-          'https://api.multiversx.com',
-          'https://devnet-api.multiversx.com',
-          'https://testnet-api.multiversx.com',
+          'https://api.dharitri.org',
+          'https://devnet-api.dharitri.org',
+          'https://testnet-api.dharitri.org',
         ]));
 
       const results = apiConfigService.getConfig('urls.api');
 
       expect(results).toEqual(expect.arrayContaining([
-        'https://api.multiversx.com',
-        'https://devnet-api.multiversx.com',
-        'https://testnet-api.multiversx.com',
+        'https://api.dharitri.org',
+        'https://devnet-api.dharitri.org',
+        'https://testnet-api.dharitri.org',
       ]));
     });
   });
@@ -1520,10 +1520,10 @@ describe('API Config', () => {
     it("should return data api service url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://data-api.multiversx.com'));
+        .mockImplementation(jest.fn(() => 'https://data-api.dharitri.org'));
 
       const results = apiConfigService.getDataApiServiceUrl();
-      expect(results).toEqual('https://data-api.multiversx.com');
+      expect(results).toEqual('https://data-api.dharitri.org');
     });
 
     it("should throw error because test simulates that data api service url is not defined", () => {
@@ -1539,10 +1539,10 @@ describe('API Config', () => {
     it("should return marketplace service url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://nfts-graph.multiversx.com/graphql'));
+        .mockImplementation(jest.fn(() => 'https://nfts-graph.dharitri.org/graphql'));
 
       const results = apiConfigService.getMarketplaceServiceUrl();
-      expect(results).toEqual('https://nfts-graph.multiversx.com/graphql');
+      expect(results).toEqual('https://nfts-graph.dharitri.org/graphql');
     });
 
     it("should throw error because test simulates that marketplace service url is not defined", () => {
@@ -1604,10 +1604,10 @@ describe('API Config', () => {
     it("should return delegation url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://delegation-api.multiversx.com'));
+        .mockImplementation(jest.fn(() => 'https://delegation-api.dharitri.org'));
 
       const results = apiConfigService.getDelegationUrl();
-      expect(results).toEqual('https://delegation-api.multiversx.com');
+      expect(results).toEqual('https://delegation-api.dharitri.org');
     });
 
     it("should throw error because test simulates that the delegation url is not defined", () => {
@@ -1623,10 +1623,10 @@ describe('API Config', () => {
     it("should return self url", () => {
       jest
         .spyOn(ConfigService.prototype, "get")
-        .mockImplementation(jest.fn(() => 'https://api.multiversx.com'));
+        .mockImplementation(jest.fn(() => 'https://api.dharitri.org'));
 
       const results = apiConfigService.getSelfUrl();
-      expect(results).toEqual('https://api.multiversx.com');
+      expect(results).toEqual('https://api.dharitri.org');
     });
 
     it("should throw error because test simulates that the self url is not defined", () => {

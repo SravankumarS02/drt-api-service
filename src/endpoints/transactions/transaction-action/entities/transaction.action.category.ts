@@ -1,6 +1,6 @@
 export enum TransactionActionCategory {
-  esdtNft = 'esdtNft',
-  mex = 'mex',
+  dcdtNft = 'dcdtNft',
+  moa = 'moa',
   stake = 'stake',
   scCall = 'scCall',
   scDeploy = 'scDeploy',

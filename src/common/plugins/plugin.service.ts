@@ -4,7 +4,7 @@ import { AccountDetailed } from "src/endpoints/accounts/entities/account.detaile
 import { About } from "src/endpoints/network/entities/about";
 import { Nft } from "src/endpoints/nfts/entities/nft";
 import { Transaction } from "src/endpoints/transactions/entities/transaction";
-import { EsdtSupply } from "../gateway/entities/esdt.supply";
+import { DcdtSupply } from "../gateway/entities/dcdt.supply";
 
 @Injectable()
 export class PluginService {
@@ -20,5 +20,5 @@ export class PluginService {
 
   async processAbout(_about: About): Promise<void> { }
 
-  formatTokenSupply(_identifier: string, _esdtSupply: EsdtSupply) { }
+  formatTokenSupply(_identifier: string, _dcdtSupply: DcdtSupply) { }
 }

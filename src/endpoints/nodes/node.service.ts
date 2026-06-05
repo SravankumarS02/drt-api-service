@@ -15,8 +15,8 @@ import { CacheInfo } from "src/utils/cache.info";
 import { Stake } from "../stake/entities/stake";
 import { GatewayComponentRequest } from "src/common/gateway/entities/gateway.component.request";
 import { Auction } from "src/common/gateway/entities/auction";
-import { AddressUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { AddressUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { NodeSort } from "./entities/node.sort";
 import { ProtocolService } from "src/common/protocol/protocol.service";
 import { KeysService } from "../keys/keys.service";
@@ -25,7 +25,7 @@ import { NodeAuction } from "./entities/node.auction";
 import { NodeAuctionFilter } from "./entities/node.auction.filter";
 import { Identity } from "../identities/entities/identity";
 import { NodeSortAuction } from "./entities/node.sort.auction";
-import { ApiService } from "@multiversx/sdk-nestjs-http";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
 
 @Injectable()
 export class NodeService {
@@ -733,7 +733,7 @@ export class NodeService {
         }
       }
 
-      node.issues = this.getIssues(node, config.erd_latest_tag_software_version);
+      node.issues = this.getIssues(node, config.drt_latest_tag_software_version);
 
       nodes.push(node);
     }

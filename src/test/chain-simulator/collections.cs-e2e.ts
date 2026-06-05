@@ -31,15 +31,15 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should filter by type', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/collections?type=NonFungibleESDT`);
+      const response = await axios.get(`${config.apiServiceUrl}/collections?type=NonFungibleDCDT`);
       expect(response.status).toBe(200);
-      expect(response.data.every((collection: any) => collection.type === 'NonFungibleESDT')).toBe(true);
+      expect(response.data.every((collection: any) => collection.type === 'NonFungibleDCDT')).toBe(true);
     });
 
-    it('should exclude MetaESDT collections when specified', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/collections?excludeMetaESDT=true`);
+    it('should exclude MetaDCDT collections when specified', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/collections?excludeMetaDCDT=true`);
       expect(response.status).toBe(200);
-      expect(response.data.every((collection: any) => collection.type !== 'MetaESDT')).toBe(true);
+      expect(response.data.every((collection: any) => collection.type !== 'MetaDCDT')).toBe(true);
     });
 
     it('should sort collections', async () => {
@@ -77,7 +77,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return filtered collection count by type', async () => {
-      const type = NftType.NonFungibleESDT;
+      const type = NftType.NonFungibleDCDT;
       const response = await axios.get(`${config.apiServiceUrl}/collections/count?type=${type}`);
 
       expect(response.status).toBe(200);
@@ -111,7 +111,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return filtered collection count by type', async () => {
-      const type = NftType.NonFungibleESDT;
+      const type = NftType.NonFungibleDCDT;
       const response = await axios.get(`${config.apiServiceUrl}/collections/c?type=${type}`);
 
       expect(response.status).toBe(200);
@@ -133,7 +133,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collections/nfts', () => {
     it('should return all nfts for a collection', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts`);
 
@@ -142,7 +142,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should support pagination', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?from=0&size=1`);
 
@@ -151,7 +151,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return different NFTs with same pagination size', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const firstSet = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?from=0&size=1`);
@@ -167,7 +167,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with search term', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const collectionNft = await axios.get(`${config.apiServiceUrl}/collections/${collection}/nfts`);
@@ -179,7 +179,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts by identifiers', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=2&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=2&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const collectionNft = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts`);
@@ -192,7 +192,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with name', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const collectionNft = await axios.get(`${config.apiServiceUrl}/collections/${collection}/nfts`);
@@ -204,7 +204,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with tags', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?tags=test`);
@@ -214,7 +214,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with creator', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?creator=${config.aliceAddress}`);
@@ -224,7 +224,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with isWhitelistedStorage false', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?isWhitelistedStorage=false`);
@@ -234,7 +234,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts that have uris', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?hasUris=true`);
@@ -251,7 +251,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with nonceBefore', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?nonceBefore=1`);
@@ -262,7 +262,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with nonceBefore', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?nonceBefore=2`);
@@ -274,7 +274,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with nonceAfter', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?nonceAfter=2`);
@@ -288,7 +288,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts with withOwner', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?withOwner=true`);
@@ -298,11 +298,11 @@ describe('Collections e2e tests with chain simulator', () => {
       expect(response.data.supply).toBeUndefined();
 
       expect(response.data.every((nft: any) => nft.owner === config.aliceAddress)).toBe(true);
-      expect(response.data.every((nft: any) => nft.type === NftType.NonFungibleESDT)).toBe(true);
+      expect(response.data.every((nft: any) => nft.type === NftType.NonFungibleDCDT)).toBe(true);
     });
 
     it('should return nfts with withSupply', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts?withSupply=true`);
@@ -312,13 +312,13 @@ describe('Collections e2e tests with chain simulator', () => {
       expect(response.data.owner).toBeUndefined();
 
       expect(response.data.every((nft: any) => nft.supply === "10")).toBe(true);
-      expect(response.data.every((nft: any) => nft.type === NftType.SemiFungibleESDT)).toBe(true);
+      expect(response.data.every((nft: any) => nft.type === NftType.SemiFungibleDCDT)).toBe(true);
     });
   });
 
   describe('GET /collections/:collection/nfts/count', () => {
     it('should return nfts count for a collection', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count`);
@@ -328,7 +328,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with search term', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const collectionNft = await axios.get(`${config.apiServiceUrl}/collections/${collection}/nfts`);
@@ -341,7 +341,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with name', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const collectionNft = await axios.get(`${config.apiServiceUrl}/collections/${collection}/nfts`);
@@ -354,7 +354,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with tags', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?tags=test`);
@@ -365,7 +365,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
     it('should return nfts count for a collection with identifiers', async () => {
       const collectionsIdentifiers = await axios
-        .get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+        .get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
 
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
@@ -382,7 +382,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with creator', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?creator=${config.aliceAddress}`);
@@ -392,7 +392,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with isWhitelistedStorage', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?isWhitelistedStorage=false`);
@@ -402,7 +402,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with hasUris', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?hasUris=true`);
@@ -412,7 +412,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with nonceBefore', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const firstSet = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?nonceBefore=1`);
@@ -425,7 +425,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return nfts count for a collection with nonceAfter', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/nfts/count?nonceAfter=2`);
@@ -437,7 +437,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collection/accounts', () => {
     it('should return accounts for a collection', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/accounts`);
@@ -449,7 +449,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return accounts for a collection with from and size', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/accounts?from=0&size=1`);
@@ -464,7 +464,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return accounts for a collection with identifier', async () => {
-      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionsIdentifiers = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collection = collectionsIdentifiers.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collection[0]}/accounts?identifier=${collection[0]}`);
@@ -481,7 +481,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collection/transactions', () => {
     it('should return transactions for a collection of type NFT', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -491,7 +491,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type SFT', async () => {
-      const collectionSFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleESDT`);
+      const collectionSFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleDCDT`);
       const collectionSFTDetails = collectionSFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionSFTDetails[0]}/transactions`);
@@ -500,18 +500,18 @@ describe('Collections e2e tests with chain simulator', () => {
       expect(response.data.length).toStrictEqual(5);
     });
 
-    it('should return transactions for a collection of type MetaESDT', async () => {
-      const collectionMetaESDT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=MetaESDT`);
-      const collectionMetaESDTDetails = collectionMetaESDT.data.map((collection: any) => collection.collection);
+    it('should return transactions for a collection of type MetaDCDT', async () => {
+      const collectionMetaDCDT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=MetaDCDT`);
+      const collectionMetaDCDTDetails = collectionMetaDCDT.data.map((collection: any) => collection.collection);
 
-      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionMetaESDTDetails[0]}/transactions`);
+      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionMetaDCDTDetails[0]}/transactions`);
 
       expect(response.status).toBe(200);
       expect(response.data.length).toStrictEqual(5);
     });
 
     it('should return transactions for a collection of type NFT and contains properties', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -548,7 +548,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific sender', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?sender=${config.aliceAddress}`);
@@ -562,7 +562,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific receiver', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?receiver=${config.aliceAddress}`);
@@ -576,7 +576,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific senderShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?senderShard=1`);
@@ -590,7 +590,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific receiverShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?receiverShard=1`);
@@ -604,7 +604,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific miniBlockHash', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
       const txCollectionMiniBlockHash = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
       const miniBlockHash = txCollectionMiniBlockHash.data.map((transaction: any) => transaction.miniBlockHash);
@@ -620,7 +620,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with specific hashes', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionHashes = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -637,7 +637,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific status', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?status=success`);
@@ -651,21 +651,21 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific function', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
-      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?function=ESDTNFTCreate`);
+      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?function=DCDTNFTCreate`);
 
       expect(response.status).toBe(200);
       expect(response.data.length).toStrictEqual(5);
 
       for (const transaction of response.data) {
-        expect(transaction.function).toStrictEqual('ESDTNFTCreate');
+        expect(transaction.function).toStrictEqual('DCDTNFTCreate');
       }
     });
 
     it('should return transactions for a collection of type NFT with a specific before', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionBefore = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -681,7 +681,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific after', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionAfter = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -697,7 +697,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with a specific round', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionRound = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -714,7 +714,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT paginated', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?from=0&size=1`);
@@ -724,7 +724,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return different transactions when using different pagination parameters', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const firstPage = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?from=0&size=1`);
@@ -743,7 +743,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with operations when withOperations is true', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?withOperations=true`);
@@ -757,7 +757,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should throw 400 bad request when withOperations=true and size=51', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       try {
@@ -769,7 +769,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transactions for a collection of type NFT with operations when withLogs is true', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions?withLogs=true`);
@@ -783,7 +783,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should throw 400 bad request when withLogs=true and size=51', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       try {
@@ -797,7 +797,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collection/transactions/count', () => {
     it('should return the count of transactions for a collection of type NFT', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count`);
@@ -807,7 +807,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific sender', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count?sender=${config.aliceAddress}`);
@@ -817,7 +817,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific receiver', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count?receiver=${config.aliceAddress}`);
@@ -827,7 +827,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific senderShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count?senderShard=1`);
@@ -837,7 +837,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific receiverShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count?receiverShard=1`);
@@ -847,7 +847,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific miniBlockHash', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
       const txCollectionMiniBlockHash = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
       const miniBlockHash = txCollectionMiniBlockHash.data.map((transaction: any) => transaction.miniBlockHash);
@@ -859,7 +859,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific hashes', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionHashes = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -872,7 +872,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transactions for a collection of type NFT with a specific status', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions/count?status=success`);
@@ -882,7 +882,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transaction for a collection of type NFT with a specific round', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionRound = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transactions`);
@@ -897,7 +897,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collection/transfers', () => {
     it('should return transfers for a collection of type NFT', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -907,7 +907,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type SFT', async () => {
-      const collectionSFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleESDT`);
+      const collectionSFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=SemiFungibleDCDT`);
       const collectionSFTDetails = collectionSFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionSFTDetails[0]}/transfers`);
@@ -916,18 +916,18 @@ describe('Collections e2e tests with chain simulator', () => {
       expect(response.data.length).toStrictEqual(5);
     });
 
-    it('should return transfers for a collection of type MetaESDT', async () => {
-      const collectionMetaESDT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=MetaESDT`);
-      const collectionMetaESDTDetails = collectionMetaESDT.data.map((collection: any) => collection.collection);
+    it('should return transfers for a collection of type MetaDCDT', async () => {
+      const collectionMetaDCDT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=MetaDCDT`);
+      const collectionMetaDCDTDetails = collectionMetaDCDT.data.map((collection: any) => collection.collection);
 
-      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionMetaESDTDetails[0]}/transfers`);
+      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionMetaDCDTDetails[0]}/transfers`);
 
       expect(response.status).toBe(200);
       expect(response.data.length).toStrictEqual(5);
     });
 
     it('should return transfers for a collection of type NFT and contains properties', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -964,7 +964,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific sender', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?sender=${config.aliceAddress}`);
@@ -978,7 +978,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific receiver', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?receiver=${config.aliceAddress}`);
@@ -992,7 +992,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific senderShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?senderShard=1`);
@@ -1006,7 +1006,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific receiverShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?receiverShard=1`);
@@ -1020,7 +1020,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific miniBlockHash', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
       const txCollectionMiniBlockHash = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
       const miniBlockHash = txCollectionMiniBlockHash.data.map((transaction: any) => transaction.miniBlockHash);
@@ -1036,7 +1036,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with specific hashes', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionHashes = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -1053,7 +1053,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific status', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?status=success`);
@@ -1067,21 +1067,21 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific function', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
-      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?function=ESDTNFTCreate`);
+      const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?function=DCDTNFTCreate`);
 
       expect(response.status).toBe(200);
       expect(response.data.length).toStrictEqual(5);
 
       for (const transfer of response.data) {
-        expect(transfer.function).toStrictEqual('ESDTNFTCreate');
+        expect(transfer.function).toStrictEqual('DCDTNFTCreate');
       }
     });
 
     it('should return transfers for a collection of type NFT with a specific before', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionBefore = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -1097,7 +1097,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific after', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionAfter = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -1113,7 +1113,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with a specific round', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionRound = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -1130,7 +1130,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT paginated', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?from=0&size=1`);
@@ -1140,7 +1140,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return different transfers when using different pagination parameters', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const firstPage = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?from=0&size=1`);
@@ -1159,7 +1159,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with operations when withOperations is true', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?withOperations=true`);
@@ -1173,7 +1173,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should throw 400 bad request when withOperations=true and size=51', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       try {
@@ -1185,7 +1185,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return transfers for a collection of type NFT with operations when withLogs is true', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers?withLogs=true`);
@@ -1199,7 +1199,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should throw 400 bad request when withLogs=true and size=51', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       try {
@@ -1213,7 +1213,7 @@ describe('Collections e2e tests with chain simulator', () => {
 
   describe('GET /collections/:collection/transfers/count', () => {
     it('should return the count of transfers for a collection of type NFT', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count`);
@@ -1223,7 +1223,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific sender', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count?sender=${config.aliceAddress}`);
@@ -1233,7 +1233,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific receiver', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count?receiver=${config.aliceAddress}`);
@@ -1243,7 +1243,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific senderShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count?senderShard=1`);
@@ -1253,7 +1253,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific receiverShard', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count?receiverShard=1`);
@@ -1263,7 +1263,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific miniBlockHash', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
       const txCollectionMiniBlockHash = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
       const miniBlockHash = txCollectionMiniBlockHash.data.map((transaction: any) => transaction.miniBlockHash);
@@ -1275,7 +1275,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific hashes', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionHashes = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);
@@ -1288,7 +1288,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific status', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const response = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers/count?status=success`);
@@ -1298,7 +1298,7 @@ describe('Collections e2e tests with chain simulator', () => {
     });
 
     it('should return the count of transfers for a collection of type NFT with a specific round', async () => {
-      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleESDT`);
+      const collectionNFT = await axios.get(`${config.apiServiceUrl}/collections?size=1&type=NonFungibleDCDT`);
       const collectionNFTDetails = collectionNFT.data.map((collection: any) => collection.collection);
 
       const txCollectionRound = await axios.get(`${config.apiServiceUrl}/collections/${collectionNFTDetails[0]}/transfers`);

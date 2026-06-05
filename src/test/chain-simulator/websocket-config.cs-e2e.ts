@@ -6,7 +6,7 @@ describe('Websocket config e2e tests with chain simulator', () => {
     it('should return status code 200 and websocket config', async () => {
       const response = await axios.get(`${config.apiServiceUrl}/websocket/config`);
       expect(response.status).toBe(200);
-      expect(response.data.url).toStrictEqual('socket-api-fra.multiversx.com');
+      expect(response.data.url).toStrictEqual('socket-api-fra.dharitri.org');
     });
   });
 });

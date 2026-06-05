@@ -1,5 +1,5 @@
-import { AddressUtils } from "@multiversx/sdk-nestjs-common";
-import { ShardTransaction } from "@multiversx/sdk-transaction-processor";
+import { AddressUtils } from "@dharitricore/sdk-nestjs-common";
+import { ShardTransaction } from "@dharitricore/sdk-transaction-processor";
 import { Injectable } from "@nestjs/common";
 import { WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { Server, Socket } from 'socket.io';

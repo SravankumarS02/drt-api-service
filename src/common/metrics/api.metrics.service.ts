@@ -1,4 +1,4 @@
-import { MetricsService } from '@multiversx/sdk-nestjs-monitoring';
+import { MetricsService } from '@dharitricore/sdk-nestjs-monitoring';
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { OnEvent } from '@nestjs/event-emitter';
 import { register, Histogram, Gauge, Counter } from 'prom-client';
@@ -252,6 +252,6 @@ export class ApiMetricsService {
 
   async getCurrentNonce(shardId: number): Promise<number> {
     const shardInfo = await this.gatewayService.getNetworkStatus(shardId);
-    return shardInfo.erd_nonce;
+    return shardInfo.drt_nonce;
   }
 }

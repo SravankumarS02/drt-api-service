@@ -3,9 +3,9 @@ import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { VmQueryService } from "src/endpoints/vm.query/vm.query.service";
 import { Delegation } from "./entities/delegation";
 import { NodeService } from "../nodes/node.service";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { ApiService } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { CacheInfo } from "src/utils/cache.info";
 import { AccountDelegation } from "../stake/entities/account.delegation";
 

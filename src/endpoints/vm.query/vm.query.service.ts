@@ -1,6 +1,6 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { PerformanceProfiler } from "@multiversx/sdk-nestjs-monitoring";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { PerformanceProfiler } from "@dharitricore/sdk-nestjs-monitoring";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { LogMetricsEvent } from "src/common/entities/log.metrics.event";

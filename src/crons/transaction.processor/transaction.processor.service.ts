@@ -10,11 +10,11 @@ import { TransactionExtractorInterface } from "./extractor/transaction.extractor
 import { TransferOwnershipExtractor } from "./extractor/transfer.ownership.extractor";
 import { MetricsEvents } from "src/utils/metrics-events.constants";
 import { LogMetricsEvent } from "src/common/entities/log.metrics.event";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { BinaryUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { PerformanceProfiler } from "@multiversx/sdk-nestjs-monitoring";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { BinaryUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { PerformanceProfiler } from "@dharitricore/sdk-nestjs-monitoring";
 import { StakeFunction } from "src/endpoints/transactions/transaction-action/recognizers/staking/entities/stake.function";
-import { ShardTransaction, TransactionProcessor } from "@multiversx/sdk-transaction-processor";
+import { ShardTransaction, TransactionProcessor } from "@dharitricore/sdk-transaction-processor";
 
 @Injectable()
 export class TransactionProcessorService {
@@ -83,7 +83,7 @@ export class TransactionProcessorService {
   }
 
   private async tryInvalidateTokenProperties(transaction: ShardTransaction): Promise<string[]> {
-    if (transaction.receiver !== this.apiConfigService.getEsdtContractAddress()) {
+    if (transaction.receiver !== this.apiConfigService.getDcdtContractAddress()) {
       return [];
     }
 
@@ -125,7 +125,7 @@ export class TransactionProcessorService {
     const metadataTransferOwnership = tryExtractTransferOwnership.extract(transaction);
     if (metadataTransferOwnership) {
       this.logger.log(`Detected NFT Transfer ownership for collection with identifier '${metadataTransferOwnership.identifier}'`);
-      const key = CacheInfo.EsdtProperties(collectionIdentifier).key;
+      const key = CacheInfo.DcdtProperties(collectionIdentifier).key;
       await this.cachingService.deleteInCache(key);
 
       return [key];

@@ -3,7 +3,7 @@ import { Server, Socket } from 'socket.io';
 import { UseFilters, UseInterceptors } from '@nestjs/common';
 import { WebsocketExceptionsFilter } from 'src/utils/ws-exceptions.filter';
 import { WsValidationPipe } from 'src/utils/ws-validation.pipe';
-import { OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { OriginLogger } from '@dharitricore/sdk-nestjs-common';
 import { EventsService } from '../../endpoints/events/events.service';
 import { EventsFilter } from '../../endpoints/events/entities/events.filter';
 import { EventsSubscribePayload } from '../../endpoints/events/entities/events.subscribe';

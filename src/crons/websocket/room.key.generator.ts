@@ -41,7 +41,7 @@ export class RoomKeyGenerator {
   private static addTokenFilters(activeFilters: { key: string; value: any }[], data: Record<string, any>) {
     const value = data['value'];
     if (this.isValidFilterValue(value) && value !== '0') {
-      activeFilters.push({ key: 'token', value: 'EGLD' });
+      activeFilters.push({ key: 'token', value: 'REWA' });
     }
 
     const transfers = data?.action?.arguments?.transfers;

@@ -1,7 +1,7 @@
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { QueryPagination } from "src/common/entities/query.pagination";
-import { EsdtService } from "../esdt/esdt.service";
+import { DcdtService } from "../dcdt/dcdt.service";
 import { CollectionFilter } from "./entities/collection.filter";
 import { NftCollection } from "./entities/nft.collection";
 import { NftType } from "../nfts/entities/nft.type";
@@ -11,13 +11,13 @@ import { NftCollectionWithRoles } from "./entities/nft.collection.with.roles";
 import { TokenProperties } from "../tokens/entities/token.properties";
 import { CacheInfo } from "src/utils/cache.info";
 import { TokenAssets } from "../../common/assets/entities/token.assets";
-import { EsdtAddressService } from "../esdt/esdt.address.service";
+import { DcdtAddressService } from "../dcdt/dcdt.address.service";
 import { CollectionRoles } from "../tokens/entities/collection.roles";
 import { TokenHelpers } from "src/utils/token.helpers";
 import { NftCollectionAccount } from "./entities/nft.collection.account";
-import { BinaryUtils, TokenUtils } from "@multiversx/sdk-nestjs-common";
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { BinaryUtils, TokenUtils } from "@dharitricore/sdk-nestjs-common";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { Collection } from "src/common/indexer/entities";
 import { PersistenceService } from "src/common/persistence/persistence.service";
@@ -36,12 +36,12 @@ export class CollectionService {
   constructor(
     private readonly apiConfigService: ApiConfigService,
     private readonly indexerService: IndexerService,
-    private readonly esdtService: EsdtService,
+    private readonly dcdtService: DcdtService,
     private readonly assetsService: AssetsService,
     private readonly vmQueryService: VmQueryService,
     private readonly cachingService: CacheService,
-    @Inject(forwardRef(() => EsdtAddressService))
-    private readonly esdtAddressService: EsdtAddressService,
+    @Inject(forwardRef(() => DcdtAddressService))
+    private readonly dcdtAddressService: DcdtAddressService,
     private readonly persistenceService: PersistenceService,
   ) { }
 
@@ -82,7 +82,7 @@ export class CollectionService {
       filter.canUpdateAttributes === undefined &&
       filter.canAddUri === undefined &&
       filter.canTransferRole === undefined &&
-      filter.excludeMetaESDT === undefined &&
+      filter.excludeMetaDCDT === undefined &&
       filter.sort === undefined &&
       filter.order === undefined;
   }
@@ -106,7 +106,7 @@ export class CollectionService {
       const assets = collectionsAssets[esCollection.token];
       const props = esCollection.properties;
 
-      const isMetaESDT = esCollection.type === ElasticNftType.MetaESDT || esCollection.type === ElasticNftType.DynamicMetaESDT;
+      const isMetaDCDT = esCollection.type === ElasticNftType.MetaDCDT || esCollection.type === ElasticNftType.DynamicMetaDCDT;
 
       const nftCollection = new NftCollection({
         name: esCollection.name,
@@ -121,7 +121,7 @@ export class CollectionService {
         canChangeOwner: props?.canChangeOwner,
         canUpgrade: props?.canUpgrade,
         canAddSpecialRoles: props?.canAddSpecialRoles,
-        decimals: isMetaESDT ? esCollection.numDecimals : undefined,
+        decimals: isMetaDCDT ? esCollection.numDecimals : undefined,
       });
 
       nftCollection.ticker = nftCollection.assets ? ticker : nftCollection.collection;
@@ -137,25 +137,25 @@ export class CollectionService {
 
   applyPropertiesToCollectionFromElasticSearch(nftCollection: NftCollection, indexedCollection: Collection) {
     switch (indexedCollection.type) {
-      case ElasticNftType.NonFungibleESDT:
-      case ElasticNftType.NonFungibleESDTv2:
-      case ElasticNftType.DynamicNonFungibleESDT:
-        nftCollection.type = NftType.NonFungibleESDT;
+      case ElasticNftType.NonFungibleDCDT:
+      case ElasticNftType.NonFungibleDCDTv2:
+      case ElasticNftType.DynamicNonFungibleDCDT:
+        nftCollection.type = NftType.NonFungibleDCDT;
         break;
-      case ElasticNftType.MetaESDT:
-      case ElasticNftType.DynamicMetaESDT:
-        nftCollection.type = NftType.MetaESDT;
+      case ElasticNftType.MetaDCDT:
+      case ElasticNftType.DynamicMetaDCDT:
+        nftCollection.type = NftType.MetaDCDT;
         break;
-      case ElasticNftType.SemiFungibleESDT:
-      case ElasticNftType.DynamicSemiFungibleESDT:
-        nftCollection.type = NftType.SemiFungibleESDT;
+      case ElasticNftType.SemiFungibleDCDT:
+      case ElasticNftType.DynamicSemiFungibleDCDT:
+        nftCollection.type = NftType.SemiFungibleDCDT;
         break;
     }
 
     nftCollection.subType = indexedCollection.type as NftSubType;
     nftCollection.timestamp = indexedCollection.timestamp;
 
-    if (nftCollection.type.in(NftType.NonFungibleESDT, NftType.SemiFungibleESDT, NftType.MetaESDT)) {
+    if (nftCollection.type.in(NftType.NonFungibleDCDT, NftType.SemiFungibleDCDT, NftType.MetaDCDT)) {
       nftCollection.isVerified = indexedCollection.api_isVerified;
       nftCollection.nftCount = indexedCollection.api_nftCount;
       nftCollection.holderCount = indexedCollection.api_holderCount;
@@ -207,7 +207,7 @@ export class CollectionService {
         canAddSpecialRoles: collectionProperties.canAddSpecialRoles,
         owner: collectionProperties.owner,
         assets: assets,
-        decimals: (collectionProperties.type as any) === NftType.MetaESDT ? collectionProperties.decimals : undefined,
+        decimals: (collectionProperties.type as any) === NftType.MetaDCDT ? collectionProperties.decimals : undefined,
       });
 
       nftCollection.ticker = nftCollection.assets ? collectionIdentifier.split('-')[0] : nftCollection.collection;
@@ -228,7 +228,7 @@ export class CollectionService {
         if (this.apiConfigService.getCollectionPropertiesFromGateway()) {
           return await this.getCollectionProperties(chunk);
         }
-        return await this.getEsdtProperties(chunk);
+        return await this.getDcdtProperties(chunk);
       },
       4,
       'CollectionService.batchGetCollectionsProperties'
@@ -251,10 +251,10 @@ export class CollectionService {
       async (chunk) => {
         await this.cachingService.batchApplyAll(
           chunk,
-          identifier => CacheInfo.EsdtAssets(identifier).key,
+          identifier => CacheInfo.DcdtAssets(identifier).key,
           identifier => Promise.resolve(allAssets[identifier]),
           (identifier, properties) => collectionsAssets[identifier] = properties,
-          CacheInfo.EsdtAssets('').ttl
+          CacheInfo.DcdtAssets('').ttl
         );
       },
       4,
@@ -343,7 +343,7 @@ export class CollectionService {
   }
 
   async getNftCollectionRolesFromGateway(elasticCollection: any): Promise<CollectionRoles[]> {
-    return await this.getNftCollectionRolesFromEsdtContract(elasticCollection.token);
+    return await this.getNftCollectionRolesFromDcdtContract(elasticCollection.token);
   }
 
   private getNftCollectionRolesFromElasticResponse(elasticCollection: any): CollectionRoles[] {
@@ -373,9 +373,9 @@ export class CollectionService {
     return allRoles;
   }
 
-  private async getNftCollectionRolesFromEsdtContract(identifier: string): Promise<CollectionRoles[]> {
+  private async getNftCollectionRolesFromDcdtContract(identifier: string): Promise<CollectionRoles[]> {
     const collectionRolesEncoded = await this.vmQueryService.vmQuery(
-      this.apiConfigService.getEsdtContractAddress(),
+      this.apiConfigService.getDcdtContractAddress(),
       'getSpecialRoles',
       undefined,
       [BinaryUtils.stringToHex(identifier)]
@@ -407,7 +407,7 @@ export class CollectionService {
   async getCollectionForAddressWithRole(address: string, collection: string): Promise<NftCollectionWithRoles | undefined> {
     const filter: CollectionFilter = { collection };
 
-    const collections = await this.esdtAddressService.getCollectionsForAddress(address, filter, new QueryPagination({ from: 0, size: 1 }));
+    const collections = await this.dcdtAddressService.getCollectionsForAddress(address, filter, new QueryPagination({ from: 0, size: 1 }));
     if (collections.length === 0) {
       return undefined;
     }
@@ -416,7 +416,7 @@ export class CollectionService {
   }
 
   async getCollectionsWithRolesForAddress(address: string, filter: CollectionFilter, pagination: QueryPagination): Promise<NftCollectionWithRoles[]> {
-    return await this.esdtAddressService.getCollectionsForAddress(address, filter, pagination);
+    return await this.dcdtAddressService.getCollectionsForAddress(address, filter, pagination);
   }
 
   async getCollectionCountForAddress(address: string, filter: CollectionFilter): Promise<number> {
@@ -496,7 +496,7 @@ export class CollectionService {
     return !filter.search &&
       !(filter.type && filter.type.length > 0) &&
       !(filter.subType && filter.subType.length > 0) &&
-      !filter.excludeMetaESDT &&
+      !filter.excludeMetaDCDT &&
       !filter.collection;
   }
 
@@ -504,12 +504,12 @@ export class CollectionService {
     if (this.isDefaultAddressCollectionFilter(filter)) {
       return await this.cachingService.getOrSet(
         CacheInfo.CollectionRolesCountForAddress(address).key,
-        () => this.esdtAddressService.getCollectionCountForAddressFromElastic(address, filter),
+        () => this.dcdtAddressService.getCollectionCountForAddressFromElastic(address, filter),
         CacheInfo.CollectionRolesCountForAddress(address).ttl,
       );
     }
 
-    return await this.esdtAddressService.getCollectionCountForAddressFromElastic(address, filter);
+    return await this.dcdtAddressService.getCollectionCountForAddressFromElastic(address, filter);
   }
 
   private async getCollectionLogo(identifier: string): Promise<CollectionLogo | undefined> {
@@ -545,7 +545,7 @@ export class CollectionService {
     await this.cachingService.batchApplyAll(
       identifiers,
       identifier => CacheInfo.CollectionProperties(identifier).key,
-      identifier => this.esdtService.getCollectionProperties(identifier),
+      identifier => this.dcdtService.getCollectionProperties(identifier),
       (identifier, properties) => collectionsProperties[identifier] = properties,
       CacheInfo.CollectionProperties('').ttl
     );
@@ -553,15 +553,15 @@ export class CollectionService {
     return collectionsProperties;
   }
 
-  private async getEsdtProperties(identifiers: string[]): Promise<{ [key: string]: TokenProperties | undefined }> {
+  private async getDcdtProperties(identifiers: string[]): Promise<{ [key: string]: TokenProperties | undefined }> {
     const collectionsProperties: { [key: string]: TokenProperties | undefined } = {};
 
     await this.cachingService.batchApplyAll(
       identifiers,
-      identifier => CacheInfo.EsdtProperties(identifier).key,
-      identifier => this.esdtService.getEsdtTokenProperties(identifier),
+      identifier => CacheInfo.DcdtProperties(identifier).key,
+      identifier => this.dcdtService.getDcdtTokenProperties(identifier),
       (identifier, properties) => collectionsProperties[identifier] = properties,
-      CacheInfo.EsdtProperties('').ttl
+      CacheInfo.DcdtProperties('').ttl
     );
 
     return collectionsProperties;

@@ -41,46 +41,46 @@ describe('NFTs e2e tests with chain simulator', () => {
 
 
     it('should return nfts filtered by different type combinations', async () => {
-      // Test NonFungibleESDT filter
-      const nonFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.NonFungibleESDT}`);
+      // Test NonFungibleDCDT filter
+      const nonFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.NonFungibleDCDT}`);
       expect(nonFungibleResponse.status).toBe(200);
       expect(nonFungibleResponse.data).toBeInstanceOf(Array);
-      expect(nonFungibleResponse.data.every((nft: any) => nft.type === NftType.NonFungibleESDT)).toBe(true);
+      expect(nonFungibleResponse.data.every((nft: any) => nft.type === NftType.NonFungibleDCDT)).toBe(true);
 
-      // Test SemiFungibleESDT filter  
-      const semiFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.SemiFungibleESDT}`);
+      // Test SemiFungibleDCDT filter  
+      const semiFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.SemiFungibleDCDT}`);
       expect(semiFungibleResponse.status).toBe(200);
       expect(semiFungibleResponse.data).toBeInstanceOf(Array);
-      expect(semiFungibleResponse.data.every((nft: any) => nft.type === NftType.SemiFungibleESDT)).toBe(true);
+      expect(semiFungibleResponse.data.every((nft: any) => nft.type === NftType.SemiFungibleDCDT)).toBe(true);
 
       // Test combined NonFungible and SemiFungible filter
-      const combinedResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.NonFungibleESDT},${NftType.SemiFungibleESDT}`);
+      const combinedResponse = await axios.get(`${config.apiServiceUrl}/nfts?type=${NftType.NonFungibleDCDT},${NftType.SemiFungibleDCDT}`);
       expect(combinedResponse.status).toBe(200);
       expect(combinedResponse.data).toBeInstanceOf(Array);
       expect(combinedResponse.data.every((nft: any) =>
-        [NftType.NonFungibleESDT, NftType.SemiFungibleESDT].includes(nft.type)
+        [NftType.NonFungibleDCDT, NftType.SemiFungibleDCDT].includes(nft.type)
       )).toBe(true);
     });
 
     it('should return nfts filtered by different subType combinations', async () => {
-      // Test NonFungibleESDTv2 filter
-      const nonFungibleV2Response = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.NonFungibleESDTv2}`);
+      // Test NonFungibleDCDTv2 filter
+      const nonFungibleV2Response = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(nonFungibleV2Response.status).toBe(200);
       expect(nonFungibleV2Response.data).toBeInstanceOf(Array);
-      expect(nonFungibleV2Response.data.every((nft: any) => nft.subType === NftSubType.NonFungibleESDTv2)).toBe(true);
+      expect(nonFungibleV2Response.data.every((nft: any) => nft.subType === NftSubType.NonFungibleDCDTv2)).toBe(true);
 
-      // Test SemiFungibleESDT filter
-      const semiFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.SemiFungibleESDT}`);
+      // Test SemiFungibleDCDT filter
+      const semiFungibleResponse = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(semiFungibleResponse.status).toBe(200);
       expect(semiFungibleResponse.data).toBeInstanceOf(Array);
-      expect(semiFungibleResponse.data.every((nft: any) => nft.subType === NftSubType.SemiFungibleESDT)).toBe(true);
+      expect(semiFungibleResponse.data.every((nft: any) => nft.subType === NftSubType.SemiFungibleDCDT)).toBe(true);
 
-      // Test combined NonFungibleESDTv2 and SemiFungibleESDT filter
-      const combinedResponse = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.NonFungibleESDTv2},${NftSubType.SemiFungibleESDT}`);
+      // Test combined NonFungibleDCDTv2 and SemiFungibleDCDT filter
+      const combinedResponse = await axios.get(`${config.apiServiceUrl}/nfts?subType=${NftSubType.NonFungibleDCDTv2},${NftSubType.SemiFungibleDCDT}`);
       expect(combinedResponse.status).toBe(200);
       expect(combinedResponse.data).toBeInstanceOf(Array);
       expect(combinedResponse.data.every((nft: any) =>
-        [NftSubType.NonFungibleESDTv2, NftSubType.SemiFungibleESDT].includes(nft.subType)
+        [NftSubType.NonFungibleDCDTv2, NftSubType.SemiFungibleDCDT].includes(nft.subType)
       )).toBe(true);
     });
 
@@ -136,11 +136,11 @@ describe('NFTs e2e tests with chain simulator', () => {
       expect(response.data.every((nft: any) => nft.uris.length > 0)).toBe(true);
     });
 
-    it('should return nfts with owner field defined only for NonFungibleESDT type', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/nfts?withOwner=true&type=${NftType.NonFungibleESDT}`);
+    it('should return nfts with owner field defined only for NonFungibleDCDT type', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/nfts?withOwner=true&type=${NftType.NonFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toBeInstanceOf(Array);
-      expect(response.data.every((nft: any) => nft.type === 'NonFungibleESDT')).toBe(true);
+      expect(response.data.every((nft: any) => nft.type === 'NonFungibleDCDT')).toBe(true);
       expect(response.data.every((nft: any) => nft.owner !== undefined)).toBe(true);
     });
 
@@ -151,11 +151,11 @@ describe('NFTs e2e tests with chain simulator', () => {
       expect(response.data.every((nft: any) => nft.owner === undefined)).toBe(true);
     });
 
-    it('should return nfts with supply field defined only for SemiFungibleESDT type', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/nfts?withSupply=true&type=${NftType.SemiFungibleESDT}`);
+    it('should return nfts with supply field defined only for SemiFungibleDCDT type', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/nfts?withSupply=true&type=${NftType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toBeInstanceOf(Array);
-      expect(response.data.every((nft: any) => nft.type === 'SemiFungibleESDT')).toBe(true);
+      expect(response.data.every((nft: any) => nft.type === 'SemiFungibleDCDT')).toBe(true);
       expect(response.data.every((nft: any) => nft.supply !== undefined)).toBe(true);
     });
 
@@ -181,25 +181,25 @@ describe('NFTs e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts filtered by type', async () => {
-      const nftsByTypeNFT = nfts.data.filter((nft: any) => nft.type === NftType.NonFungibleESDT);
-      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/count?type=${NftType.NonFungibleESDT}`);
+      const nftsByTypeNFT = nfts.data.filter((nft: any) => nft.type === NftType.NonFungibleDCDT);
+      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/count?type=${NftType.NonFungibleDCDT}`);
       expect(responseNFT.status).toBe(200);
       expect(responseNFT.data).toStrictEqual(nftsByTypeNFT.length);
 
-      const nftsByTypeSFT = nfts.data.filter((nft: any) => nft.type === NftType.SemiFungibleESDT);
-      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/count?type=${NftType.SemiFungibleESDT}`);
+      const nftsByTypeSFT = nfts.data.filter((nft: any) => nft.type === NftType.SemiFungibleDCDT);
+      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/count?type=${NftType.SemiFungibleDCDT}`);
       expect(responseSFT.status).toBe(200);
       expect(responseSFT.data).toStrictEqual(nftsByTypeSFT.length);
     });
 
     it('should return the total number of nfts filtered by subType', async () => {
-      const nftsBySubTypeNFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.NonFungibleESDTv2);
-      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/count?subType=${NftSubType.NonFungibleESDTv2}`);
+      const nftsBySubTypeNFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.NonFungibleDCDTv2);
+      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/count?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(responseNFT.status).toBe(200);
       expect(responseNFT.data).toStrictEqual(nftsBySubTypeNFT.length);
 
-      const nftsBySubTypeSFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.SemiFungibleESDT);
-      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/count?subType=${NftSubType.SemiFungibleESDT}`);
+      const nftsBySubTypeSFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.SemiFungibleDCDT);
+      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/count?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(responseSFT.status).toBe(200);
       expect(responseSFT.data).toStrictEqual(nftsBySubTypeSFT.length);
     });
@@ -272,25 +272,25 @@ describe('NFTs e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts filtered by type', async () => {
-      const nftsByTypeNFT = nfts.data.filter((nft: any) => nft.type === NftType.NonFungibleESDT);
-      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/c?type=${NftType.NonFungibleESDT}`);
+      const nftsByTypeNFT = nfts.data.filter((nft: any) => nft.type === NftType.NonFungibleDCDT);
+      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/c?type=${NftType.NonFungibleDCDT}`);
       expect(responseNFT.status).toBe(200);
       expect(responseNFT.data).toStrictEqual(nftsByTypeNFT.length);
 
-      const nftsByTypeSFT = nfts.data.filter((nft: any) => nft.type === NftType.SemiFungibleESDT);
-      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/c?type=${NftType.SemiFungibleESDT}`);
+      const nftsByTypeSFT = nfts.data.filter((nft: any) => nft.type === NftType.SemiFungibleDCDT);
+      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/c?type=${NftType.SemiFungibleDCDT}`);
       expect(responseSFT.status).toBe(200);
       expect(responseSFT.data).toStrictEqual(nftsByTypeSFT.length);
     });
 
     it('should return the total number of nfts filtered by subType', async () => {
-      const nftsBySubTypeNFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.NonFungibleESDTv2);
-      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/c?subType=${NftSubType.NonFungibleESDTv2}`);
+      const nftsBySubTypeNFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.NonFungibleDCDTv2);
+      const responseNFT = await axios.get(`${config.apiServiceUrl}/nfts/c?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(responseNFT.status).toBe(200);
       expect(responseNFT.data).toStrictEqual(nftsBySubTypeNFT.length);
 
-      const nftsBySubTypeSFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.SemiFungibleESDT);
-      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/c?subType=${NftSubType.SemiFungibleESDT}`);
+      const nftsBySubTypeSFT = nfts.data.filter((nft: any) => nft.subType === NftSubType.SemiFungibleDCDT);
+      const responseSFT = await axios.get(`${config.apiServiceUrl}/nfts/c?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(responseSFT.status).toBe(200);
       expect(responseSFT.data).toStrictEqual(nftsBySubTypeSFT.length);
     });
@@ -341,7 +341,7 @@ describe('NFTs e2e tests with chain simulator', () => {
 
   describe('GET /nfts/:identifier', () => {
     it('should return the nft details with owner field', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.NonFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.NonFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}`);
@@ -355,7 +355,7 @@ describe('NFTs e2e tests with chain simulator', () => {
     });
 
     it('should return the nft details with supply field', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}`);
@@ -371,7 +371,7 @@ describe('NFTs e2e tests with chain simulator', () => {
 
   describe('GET /nfts/:identifier/supply', () => {
     it('should return the sft supply', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/supply`);
@@ -380,7 +380,7 @@ describe('NFTs e2e tests with chain simulator', () => {
     });
 
     it('should return the nft supply', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.NonFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.NonFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/supply`);
@@ -391,37 +391,37 @@ describe('NFTs e2e tests with chain simulator', () => {
 
   describe('GET /nfts/:identifier/accounts', () => {
     it('should return the nft accounts', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/accounts`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual([{
-        address: "erd1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssycr6th",
+        address: "drt1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssey5egf",
         balance: "10",
       }]);
     });
 
     it('should return the nft accounts with pagination', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/accounts?from=0&size=1`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual([{
-        address: "erd1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssycr6th",
+        address: "drt1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssey5egf",
         balance: "10",
       }]);
     });
 
     it('should return the nft accounts based on identifier', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/accounts`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual([{
-        address: "erd1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssycr6th",
+        address: "drt1qyu5wthldzr8wx5c9ucg8kjagg0jfs53s8nr3zpz3hypefsdd8ssey5egf",
         balance: "10",
       }]);
     });
@@ -438,7 +438,7 @@ describe('NFTs e2e tests with chain simulator', () => {
 
   describe('GET /nfts/:identifier/accounts/count', () => {
     it('should return the nft accounts count', async () => {
-      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleESDT}`);
+      const nfts = await axios.get(`${config.apiServiceUrl}/nfts?size=1&type=${NftType.SemiFungibleDCDT}`);
       const identifier = nfts.data[0].identifier;
 
       const response = await axios.get(`${config.apiServiceUrl}/nfts/${identifier}/accounts/count`);

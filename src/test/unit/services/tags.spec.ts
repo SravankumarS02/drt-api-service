@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { QueryPagination } from "src/common/entities/query.pagination";
 import { IndexerService } from "src/common/indexer/indexer.service";
@@ -79,7 +79,7 @@ describe('TagService', () => {
   describe('getNftTags', () => {
     describe('when search parameter is not provided', () => {
       it('should call getNftTagsRaw and cache the result', async () => {
-        const expectedResult: Tag[] = [{ tag: 'multiversx', count: 100 }];
+        const expectedResult: Tag[] = [{ tag: 'dharitri', count: 100 }];
         const pagination: QueryPagination = { size: 0, from: 2 };
 
         jest.spyOn(cachingService, 'getOrSet').mockImplementationOnce(async (_key: string, promise: any) => {
@@ -88,7 +88,7 @@ describe('TagService', () => {
           return result;
         });
 
-        jest.spyOn(indexerService, 'getNftTags').mockResolvedValueOnce([{ tag: 'multiversx', count: 100 }]);
+        jest.spyOn(indexerService, 'getNftTags').mockResolvedValueOnce([{ tag: 'dharitri', count: 100 }]);
 
         const result = await tagService.getNftTags(pagination);
         expect(indexerService.getNftTags).toHaveBeenCalledWith(pagination, undefined);

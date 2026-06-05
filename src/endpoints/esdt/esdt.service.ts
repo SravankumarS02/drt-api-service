@@ -7,20 +7,20 @@ import { ApiConfigService } from "../../common/api-config/api.config.service";
 import { GatewayService } from "../../common/gateway/gateway.service";
 import { TokenRoles } from "../tokens/entities/token.roles";
 import { AssetsService } from "../../common/assets/assets.service";
-import { EsdtLockedAccount } from "./entities/esdt.locked.account";
-import { EsdtSupply } from "./entities/esdt.supply";
-import { BinaryUtils, Constants, AddressUtils, OriginLogger, BatchUtils } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { DcdtLockedAccount } from "./entities/dcdt.locked.account";
+import { DcdtSupply } from "./entities/dcdt.supply";
+import { BinaryUtils, Constants, AddressUtils, OriginLogger, BatchUtils } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { IndexerService } from "src/common/indexer/indexer.service";
-import { EsdtType } from "./entities/esdt.type";
+import { DcdtType } from "./entities/dcdt.type";
 import { ElasticIndexerService } from "src/common/indexer/elastic/elastic.indexer.service";
 import { randomUUID } from "crypto";
-import { EsdtSubType } from "./entities/esdt.sub.type";
+import { DcdtSubType } from "./entities/dcdt.sub.type";
 import { PluginService } from "../../common/plugins/plugin.service";
 
 @Injectable()
-export class EsdtService {
-  private readonly logger = new OriginLogger(EsdtService.name);
+export class DcdtService {
+  private readonly logger = new OriginLogger(DcdtService.name);
 
   constructor(
     private readonly gatewayService: GatewayService,
@@ -34,13 +34,13 @@ export class EsdtService {
     private readonly elasticIndexerService: ElasticIndexerService
   ) { }
 
-  async getEsdtTokenProperties(identifier: string): Promise<TokenProperties | undefined> {
+  async getDcdtTokenProperties(identifier: string): Promise<TokenProperties | undefined> {
     try {
       const properties = await this.cachingService.getOrSet(
-        CacheInfo.EsdtProperties(identifier).key,
-        async () => await this.getEsdtTokenPropertiesRaw(identifier),
+        CacheInfo.DcdtProperties(identifier).key,
+        async () => await this.getDcdtTokenPropertiesRaw(identifier),
         Constants.oneWeek(),
-        CacheInfo.EsdtProperties(identifier).ttl
+        CacheInfo.DcdtProperties(identifier).ttl
       );
 
       if (!properties) {
@@ -49,7 +49,7 @@ export class EsdtService {
 
       return properties;
     } catch (error) {
-      this.logger.error(`Error when getting esdt token properties for identifier: ${identifier}`);
+      this.logger.error(`Error when getting dcdt token properties for identifier: ${identifier}`);
       this.logger.error(error);
       return undefined;
     }
@@ -58,7 +58,7 @@ export class EsdtService {
   async getCollectionProperties(identifier: string): Promise<TokenProperties | undefined> {
     const properties = await this.cachingService.getOrSet(
       CacheInfo.CollectionProperties(identifier).key,
-      async () => await this.getEsdtTokenPropertiesRawFromGateway(identifier),
+      async () => await this.getDcdtTokenPropertiesRawFromGateway(identifier),
       Constants.oneWeek(),
       CacheInfo.CollectionProperties(identifier).ttl
     );
@@ -70,12 +70,12 @@ export class EsdtService {
     return properties;
   }
 
-  async getEsdtAddressesRoles(identifier: string): Promise<TokenRoles[] | undefined> {
+  async getDcdtAddressesRoles(identifier: string): Promise<TokenRoles[] | undefined> {
     const addressesRoles = await this.cachingService.getOrSet(
-      CacheInfo.EsdtAddressesRoles(identifier).key,
-      async () => await this.getEsdtAddressesRolesRaw(identifier),
+      CacheInfo.DcdtAddressesRoles(identifier).key,
+      async () => await this.getDcdtAddressesRolesRaw(identifier),
       Constants.oneWeek(),
-      CacheInfo.EsdtAddressesRoles(identifier).ttl
+      CacheInfo.DcdtAddressesRoles(identifier).ttl
     );
 
     if (!addressesRoles) {
@@ -85,25 +85,25 @@ export class EsdtService {
     return addressesRoles;
   }
 
-  async getEsdtTokenPropertiesRaw(identifier: string): Promise<TokenProperties | null> {
+  async getDcdtTokenPropertiesRaw(identifier: string): Promise<TokenProperties | null> {
     const getCollectionPropertiesFromGateway = this.apiConfigService.getCollectionPropertiesFromGateway();
     if (!getCollectionPropertiesFromGateway) {
-      return await this.getEsdtTokenPropertiesRawFromElastic(identifier);
+      return await this.getDcdtTokenPropertiesRawFromElastic(identifier);
     } else {
-      return await this.getEsdtTokenPropertiesRawFromGateway(identifier);
+      return await this.getDcdtTokenPropertiesRawFromGateway(identifier);
     }
   }
 
-  async getEsdtTokenPropertiesRawFromElastic(identifier: string): Promise<TokenProperties | null> {
-    const elasticProperties = await this.elasticIndexerService.getEsdtProperties(identifier);
-    return this.mapEsdtTokenPropertiesFromElastic(elasticProperties);
+  async getDcdtTokenPropertiesRawFromElastic(identifier: string): Promise<TokenProperties | null> {
+    const elasticProperties = await this.elasticIndexerService.getDcdtProperties(identifier);
+    return this.mapDcdtTokenPropertiesFromElastic(elasticProperties);
   }
 
-  async getEsdtTokenPropertiesRawFromGateway(identifier: string): Promise<TokenProperties | null> {
+  async getDcdtTokenPropertiesRawFromGateway(identifier: string): Promise<TokenProperties | null> {
     const arg = Buffer.from(identifier, 'utf8').toString('hex');
 
     const tokenPropertiesEncoded = await this.vmQueryService.vmQuery(
-      this.apiConfigService.getEsdtContractAddress(),
+      this.apiConfigService.getDcdtContractAddress(),
       'getTokenProperties',
       undefined,
       [arg],
@@ -162,7 +162,7 @@ export class EsdtService {
       wiped: wiped.split('-').pop() ?? '',
     };
 
-    if (type === 'FungibleESDT') {
+    if (type === 'FungibleDCDT') {
       // @ts-ignore
       delete tokenProps.canTransferNFTCreateRole;
       // @ts-ignore
@@ -186,13 +186,13 @@ export class EsdtService {
 
   async getAllFungibleTokenPropertiesFromElastic(): Promise<TokenProperties[]> {
     const elasticProperties = await this.elasticIndexerService.getAllFungibleTokens();
-    return elasticProperties.map(property => this.mapEsdtTokenPropertiesFromElastic(property));
+    return elasticProperties.map(property => this.mapDcdtTokenPropertiesFromElastic(property));
   }
 
   async getAllFungibleTokenPropertiesFromGateway(): Promise<TokenProperties[]> {
     let tokensIdentifiers: string[];
     try {
-      tokensIdentifiers = await this.gatewayService.getEsdtFungibleTokens();
+      tokensIdentifiers = await this.gatewayService.getDcdtFungibleTokens();
     } catch (error) {
       this.logger.error('Error when getting fungible tokens from gateway');
       this.logger.error(error);
@@ -201,8 +201,8 @@ export class EsdtService {
 
     const tokensProperties = await this.cachingService.batchProcess(
       tokensIdentifiers,
-      token => CacheInfo.EsdtProperties(token).key,
-      async (identifier: string) => await this.getEsdtTokenPropertiesRawFromGateway(identifier),
+      token => CacheInfo.DcdtProperties(token).key,
+      async (identifier: string) => await this.getDcdtTokenPropertiesRawFromGateway(identifier),
       Constants.oneDay(),
       true
     );
@@ -210,12 +210,12 @@ export class EsdtService {
     return tokensProperties.filter(x => x !== null) as TokenProperties[];
   }
 
-  private mapEsdtTokenPropertiesFromElastic(elasticProperties: any): TokenProperties {
+  private mapDcdtTokenPropertiesFromElastic(elasticProperties: any): TokenProperties {
     const tokenProps = new TokenProperties({
       identifier: elasticProperties.identifier,
       name: elasticProperties.name,
-      type: elasticProperties.type as EsdtType,
-      subType: elasticProperties.type as EsdtSubType,
+      type: elasticProperties.type as DcdtType,
+      subType: elasticProperties.type as DcdtSubType,
       owner: elasticProperties.currentOwner,
       ownersHistory: elasticProperties.ownersHistory,
       decimals: elasticProperties.numDecimals,
@@ -233,7 +233,7 @@ export class EsdtService {
       timestamp: elasticProperties.timestamp,
     });
 
-    if (elasticProperties.type === 'FungibleESDT') {
+    if (elasticProperties.type === 'FungibleDCDT') {
       // @ts-ignore
       delete tokenProps.canTransferNFTCreateRole;
       // @ts-ignore
@@ -247,27 +247,27 @@ export class EsdtService {
 
   private applySubType(tokenProps: TokenProperties, type: string): void {
     switch (type) {
-      case EsdtSubType.NonFungibleESDTv2:
-      case EsdtSubType.DynamicNonFungibleESDT:
-        tokenProps.type = EsdtType.NonFungibleESDT;
+      case DcdtSubType.NonFungibleDCDTv2:
+      case DcdtSubType.DynamicNonFungibleDCDT:
+        tokenProps.type = DcdtType.NonFungibleDCDT;
         tokenProps.subType = type;
         break;
-      case EsdtSubType.DynamicSemiFungibleESDT:
-        tokenProps.type = EsdtType.SemiFungibleESDT;
+      case DcdtSubType.DynamicSemiFungibleDCDT:
+        tokenProps.type = DcdtType.SemiFungibleDCDT;
         tokenProps.subType = type;
         break;
-      case EsdtSubType.DynamicMetaESDT:
-        tokenProps.type = EsdtType.MetaESDT;
+      case DcdtSubType.DynamicMetaDCDT:
+        tokenProps.type = DcdtType.MetaDCDT;
         tokenProps.subType = type;
         break;
     }
   }
 
-  async getEsdtAddressesRolesRaw(identifier: string): Promise<TokenRoles[] | null> {
+  async getDcdtAddressesRolesRaw(identifier: string): Promise<TokenRoles[] | null> {
     const arg = BinaryUtils.stringToHex(identifier);
 
     const tokenAddressesAndRolesEncoded = await this.vmQueryService.vmQuery(
-      this.apiConfigService.getEsdtContractAddress(),
+      this.apiConfigService.getDcdtContractAddress(),
       'getAllAddressesAndRoles',
       undefined,
       [arg],
@@ -312,7 +312,7 @@ export class EsdtService {
     return result;
   }
 
-  private async getLockedAccounts(identifier: string): Promise<EsdtLockedAccount[]> {
+  private async getLockedAccounts(identifier: string): Promise<DcdtLockedAccount[]> {
     return await this.cachingService.getOrSet(
       CacheInfo.TokenLockedAccounts(identifier).key,
       async () => await this.getLockedAccountsRaw(identifier),
@@ -320,7 +320,7 @@ export class EsdtService {
     );
   }
 
-  async getLockedAccountsRaw(identifier: string): Promise<EsdtLockedAccount[]> {
+  async getLockedAccountsRaw(identifier: string): Promise<DcdtLockedAccount[]> {
     const tokenAssets = await this.assetsService.getTokenAssets(identifier);
     if (!tokenAssets) {
       return [];
@@ -331,7 +331,7 @@ export class EsdtService {
       return [];
     }
 
-    const lockedAccountsWithDescriptions: EsdtLockedAccount[] = [];
+    const lockedAccountsWithDescriptions: DcdtLockedAccount[] = [];
     if (Array.isArray(lockedAccounts)) {
       for (const lockedAccount of lockedAccounts) {
         lockedAccountsWithDescriptions.push({
@@ -356,22 +356,22 @@ export class EsdtService {
 
     const addresses = lockedAccountsWithDescriptions.map(x => x.address);
 
-    const esdtLockedAccounts = await this.getAccountEsdtByAddressesAndIdentifier(identifier, addresses);
+    const dcdtLockedAccounts = await this.getAccountDcdtByAddressesAndIdentifier(identifier, addresses);
 
-    for (const esdtLockedAccount of esdtLockedAccounts) {
-      const lockedAccountWithDescription = lockedAccountsWithDescriptions.find(x => x.address === esdtLockedAccount.address);
+    for (const dcdtLockedAccount of dcdtLockedAccounts) {
+      const lockedAccountWithDescription = lockedAccountsWithDescriptions.find(x => x.address === dcdtLockedAccount.address);
       if (lockedAccountWithDescription) {
-        lockedAccountWithDescription.balance = esdtLockedAccount.balance;
+        lockedAccountWithDescription.balance = dcdtLockedAccount.balance;
       }
     }
 
     return lockedAccountsWithDescriptions;
   }
 
-  async getTokenSupply(identifier: string): Promise<EsdtSupply> {
-    const esdtSupply = await this.gatewayService.getEsdtSupply(identifier);
-    this.pluginService.formatTokenSupply(identifier, esdtSupply);
-    const { supply, minted, burned, initialMinted } = esdtSupply;
+  async getTokenSupply(identifier: string): Promise<DcdtSupply> {
+    const dcdtSupply = await this.gatewayService.getDcdtSupply(identifier);
+    this.pluginService.formatTokenSupply(identifier, dcdtSupply);
+    const { supply, minted, burned, initialMinted } = dcdtSupply;
 
     const isCollectionOrToken = identifier.split('-').length === 2;
     if (isCollectionOrToken) {
@@ -426,7 +426,7 @@ export class EsdtService {
     }
   }
 
-  async getAccountEsdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<any[]> {
-    return await this.indexerService.getAccountEsdtByAddressesAndIdentifier(identifier, addresses);
+  async getAccountDcdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<any[]> {
+    return await this.indexerService.getAccountDcdtByAddressesAndIdentifier(identifier, addresses);
   }
 }

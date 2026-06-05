@@ -217,8 +217,8 @@ export class IndexerService implements IndexerInterface {
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getAccountEsdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<TokenAccount[]> {
-    return await this.indexerInterface.getAccountEsdtByAddressesAndIdentifier(identifier, addresses);
+  async getAccountDcdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<TokenAccount[]> {
+    return await this.indexerInterface.getAccountDcdtByAddressesAndIdentifier(identifier, addresses);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
@@ -292,13 +292,13 @@ export class IndexerService implements IndexerInterface {
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getAccountEsdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountTokenHistory[]> {
-    return await this.indexerInterface.getAccountEsdtHistory(address, pagination, filter);
+  async getAccountDcdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountTokenHistory[]> {
+    return await this.indexerInterface.getAccountDcdtHistory(address, pagination, filter);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getAccountEsdtHistoryCount(address: string, filter: AccountHistoryFilter): Promise<number> {
-    return await this.indexerInterface.getAccountEsdtHistoryCount(address, filter);
+  async getAccountDcdtHistoryCount(address: string, filter: AccountHistoryFilter): Promise<number> {
+    return await this.indexerInterface.getAccountDcdtHistoryCount(address, filter);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
@@ -327,13 +327,13 @@ export class IndexerService implements IndexerInterface {
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getAccountEsdtByIdentifiers(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]> {
-    return await this.indexerInterface.getAccountEsdtByIdentifiers(identifiers, pagination);
+  async getAccountDcdtByIdentifiers(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]> {
+    return await this.indexerInterface.getAccountDcdtByIdentifiers(identifiers, pagination);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getAccountsEsdtByCollection(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]> {
-    return await this.indexerInterface.getAccountsEsdtByCollection(identifiers, pagination);
+  async getAccountsDcdtByCollection(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]> {
+    return await this.indexerInterface.getAccountsDcdtByCollection(identifiers, pagination);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
@@ -362,8 +362,8 @@ export class IndexerService implements IndexerInterface {
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)
-  async getEsdtAccountsCount(identifier: string): Promise<number> {
-    return await this.indexerInterface.getEsdtAccountsCount(identifier);
+  async getDcdtAccountsCount(identifier: string): Promise<number> {
+    return await this.indexerInterface.getDcdtAccountsCount(identifier);
   }
 
   @LogPerformanceAsync(MetricsEvents.SetIndexerDuration)

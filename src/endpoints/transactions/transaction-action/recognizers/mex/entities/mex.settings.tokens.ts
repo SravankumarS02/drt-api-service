@@ -1,15 +1,15 @@
-export class MexSettingsToken {
-  constructor(init?: Partial<MexSettingsToken>) {
+export class MoaSettingsToken {
+  constructor(init?: Partial<MoaSettingsToken>) {
     Object.assign(this, init);
   }
 
-  wegld: string = '';
-  mex: string = '';
+  wrewa: string = '';
+  moa: string = '';
   busd: string = '';
-  egldMex: string = '';
-  egldUsd: string = '';
+  rewaMoa: string = '';
+  rewaUsd: string = '';
 
-  mexFarm: string = '';
-  egldMexFarm: string = '';
-  egldUsdFarm: string = '';
+  moaFarm: string = '';
+  rewaMoaFarm: string = '';
+  rewaUsdFarm: string = '';
 }

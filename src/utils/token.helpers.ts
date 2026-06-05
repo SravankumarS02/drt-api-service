@@ -3,9 +3,9 @@ import { Nft } from "src/endpoints/nfts/entities/nft";
 import { NftType } from "src/endpoints/nfts/entities/nft.type";
 import { CollectionRoles } from "src/endpoints/tokens/entities/collection.roles";
 import { TokenRoles } from "src/endpoints/tokens/entities/token.roles";
-import { ApiUtils } from '@multiversx/sdk-nestjs-http';
-import '@multiversx/sdk-nestjs-common/lib/utils/extensions/string.extensions';
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
+import { ApiUtils } from '@dharitricore/sdk-nestjs-http';
+import '@dharitricore/sdk-nestjs-common/lib/utils/extensions/string.extensions';
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
 
 export class TokenHelpers {
   static canBool(string: string) {
@@ -18,12 +18,12 @@ export class TokenHelpers {
     uri = ApiUtils.replaceUri(uri, 'https://gateway.pinata.cloud/ipfs', prefix);
     uri = ApiUtils.replaceUri(uri, 'https://dweb.link/ipfs', prefix);
     uri = ApiUtils.replaceUri(uri, 'ipfs:/', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://media.elrond.com/nfts/asset', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://devnet-media.elrond.com/nfts/asset', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://testnet-media.elrond.com/nfts/asset', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://api.multiversx.com/media/nfts/asset', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://devnet-api.multiversx.com/media/nfts/asset', prefix);
-    uri = ApiUtils.replaceUri(uri, 'https://testnet-api.multiversx.com/media/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://media.numbat.com/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://devnet-media.numbat.com/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://testnet-media.numbat.com/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://api.dharitri.org/media/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://devnet-api.dharitri.org/media/nfts/asset', prefix);
+    uri = ApiUtils.replaceUri(uri, 'https://testnet-api.dharitri.org/media/nfts/asset', prefix);
     uri = uri.replace(/https\:\/\/\w*\.mypinata\.cloud\/ipfs/, prefix);
 
     if (uri.endsWith('.ipfs.dweb.link')) {
@@ -46,7 +46,7 @@ export class TokenHelpers {
   }
 
   static needsDefaultMedia(nft: Nft): boolean {
-    if (nft.type === NftType.MetaESDT) {
+    if (nft.type === NftType.MetaDCDT) {
       return false;
     }
 
@@ -61,10 +61,10 @@ export class TokenHelpers {
     tokenRoles.roles.push(role);
 
     switch (role) {
-      case 'ESDTRoleLocalMint':
+      case 'DCDTRoleLocalMint':
         tokenRoles.canLocalMint = true;
         break;
-      case 'ESDTRoleLocalBurn':
+      case 'DCDTRoleLocalBurn':
         tokenRoles.canLocalBurn = true;
         break;
     }
@@ -74,22 +74,22 @@ export class TokenHelpers {
     tokenRoles.roles.push(role);
 
     switch (role) {
-      case 'ESDTRoleNFTCreate':
+      case 'DCDTRoleNFTCreate':
         tokenRoles.canCreate = true;
         break;
-      case 'ESDTRoleNFTBurn':
+      case 'DCDTRoleNFTBurn':
         tokenRoles.canBurn = true;
         break;
-      case 'ESDTRoleNFTAddQuantity':
+      case 'DCDTRoleNFTAddQuantity':
         tokenRoles.canAddQuantity = true;
         break;
-      case 'ESDTRoleNFTAddURI':
+      case 'DCDTRoleNFTAddURI':
         tokenRoles.canAddUri = true;
         break;
-      case 'ESDTRoleNFTUpdateAttributes':
+      case 'DCDTRoleNFTUpdateAttributes':
         tokenRoles.canUpdateAttributes = true;
         break;
-      case 'ESDTTransferRole':
+      case 'DCDTTransferRole':
         tokenRoles.canTransfer = true;
         break;
     }

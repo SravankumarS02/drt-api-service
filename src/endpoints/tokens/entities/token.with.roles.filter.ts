@@ -13,5 +13,5 @@ export class TokenWithRolesFilter {
 
   canBurn?: boolean;
 
-  includeMetaESDT?: boolean;
+  includeMetaDCDT?: boolean;
 }

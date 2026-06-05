@@ -1,5 +1,5 @@
-import { Constants } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { Constants } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Injectable } from "@nestjs/common";
 import { CacheInfo } from "src/utils/cache.info";
 import { TransactionDetailed } from "./entities/transaction.detailed";
@@ -41,7 +41,7 @@ export class TransactionPriceService {
       return cachedPrice;
     }
 
-    const price = await this.dataApiService.getEgldPrice();
+    const price = await this.dataApiService.getRewaPrice();
     if (price) {
       await this.cachingService.set(CacheInfo.CurrentPrice.key, price, CacheInfo.CurrentPrice.ttl);
     }
@@ -57,7 +57,7 @@ export class TransactionPriceService {
       return cachedPrice;
     }
 
-    const price = await this.dataApiService.getEgldPrice(date.getTime() / 1000);
+    const price = await this.dataApiService.getRewaPrice(date.getTime() / 1000);
     if (price) {
       await this.cachingService.set(cacheKey, price, Constants.oneDay() * 7);
     }

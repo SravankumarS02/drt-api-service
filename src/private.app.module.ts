@@ -4,7 +4,7 @@ import { ApiMetricsController } from './common/metrics/api.metrics.controller';
 import { HealthCheckController } from './endpoints/health-check/health.check.controller';
 import { ProcessNftsPrivateController } from './endpoints/process-nfts/process.nfts.private.controller';
 import { ProcessNftsModule } from './endpoints/process-nfts/process.nfts.module';
-import { LoggingModule } from '@multiversx/sdk-nestjs-common';
+import { LoggingModule } from '@dharitricore/sdk-nestjs-common';
 import { DynamicModuleUtils } from './utils/dynamic.module.utils';
 import { ApiMetricsModule } from './common/metrics/api.metrics.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';

@@ -10,10 +10,10 @@ import { StakeTopup } from "./entities/stake.topup";
 import { NetworkService } from "../network/network.service";
 import { GatewayService } from "src/common/gateway/gateway.service";
 import { CacheInfo } from "src/utils/cache.info";
-import { AddressUtils, RoundUtils } from "@multiversx/sdk-nestjs-common";
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { AddressUtils, RoundUtils } from "@dharitricore/sdk-nestjs-common";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { ProviderStake } from "./entities/provider.stake";
 import { IdentitiesService } from "../identities/identities.service";
 import { GlobalStake } from "./entities/global.stake";
@@ -54,8 +54,8 @@ export class StakeService {
     const validators = await this.getValidators();
 
     const economics = await this.gatewayService.getNetworkEconomics();
-    const totalBaseStaked = economics.erd_total_base_staked_value;
-    const totalTopUp = economics.erd_total_top_up_value;
+    const totalBaseStaked = economics.drt_total_base_staked_value;
+    const totalTopUp = economics.drt_total_top_up_value;
 
     const totalStaked = BigInt(BigInt(totalBaseStaked) + BigInt(totalTopUp)).toString();
     const totalObservers = await this.nodeService.getNodeCount(new NodeFilter({ type: NodeType.observer }));

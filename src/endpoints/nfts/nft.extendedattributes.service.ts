@@ -1,5 +1,5 @@
-import { OriginLogger, MatchUtils } from "@multiversx/sdk-nestjs-common";
-import { ApiUtils, ApiService } from "@multiversx/sdk-nestjs-http";
+import { OriginLogger, MatchUtils } from "@dharitricore/sdk-nestjs-common";
+import { ApiUtils, ApiService } from "@dharitricore/sdk-nestjs-http";
 import { Injectable } from "@nestjs/common";
 import { NftMetadata } from "src/endpoints/nfts/entities/nft.metadata";
 import { TokenHelpers } from "src/utils/token.helpers";

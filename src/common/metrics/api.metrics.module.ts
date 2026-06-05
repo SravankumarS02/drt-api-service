@@ -1,4 +1,4 @@
-import { MetricsModule } from "@multiversx/sdk-nestjs-monitoring";
+import { MetricsModule } from "@dharitricore/sdk-nestjs-monitoring";
 import { Global, Module } from "@nestjs/common";
 import { ApiMetricsService } from "./api.metrics.service";
 import { ApiConfigModule } from "src/common/api-config/api.config.module";

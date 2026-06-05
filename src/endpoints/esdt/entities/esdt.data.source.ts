@@ -1,13 +1,13 @@
 import { registerEnumType } from "@nestjs/graphql";
 
-export enum EsdtDataSource {
+export enum DcdtDataSource {
   gateway = 'gateway',
   elastic = 'elastic'
 }
 
-registerEnumType(EsdtDataSource, {
-  name: 'EsdtDataSource',
-  description: 'ESDT data source.',
+registerEnumType(DcdtDataSource, {
+  name: 'DcdtDataSource',
+  description: 'DCDT data source.',
   valuesMap: {
     gateway: {
       description: 'Gateway data source.',

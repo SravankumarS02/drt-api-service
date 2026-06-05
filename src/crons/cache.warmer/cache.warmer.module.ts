@@ -3,11 +3,11 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { CacheWarmerService } from './cache.warmer.service';
 import { EndpointsServicesModule } from '../../endpoints/endpoints.services.module';
 import { KeybaseModule } from 'src/common/keybase/keybase.module';
-import { MexModule } from 'src/endpoints/mex/mex.module';
+import { MoaModule } from 'src/endpoints/moa/moa.module';
 import { AssetsModule } from 'src/common/assets/assets.module';
 import { DynamicModuleUtils } from 'src/utils/dynamic.module.utils';
 import { NftCronModule } from '../nft/nft.cron.module';
-import { GuestCacheWarmer } from '@multiversx/sdk-nestjs-cache';
+import { GuestCacheWarmer } from '@dharitricore/sdk-nestjs-cache';
 import { PluginModule } from 'src/plugins/plugin.module';
 import { TpsWarmerService } from '../tps/tps-warmer.service';
 import { TpsModule } from 'src/endpoints/tps/tps.module';
@@ -22,7 +22,7 @@ import { PersistenceModule } from 'src/common/persistence/persistence.module';
     PersistenceModule.forRoot(),
     EndpointsServicesModule,
     KeybaseModule,
-    MexModule.forRoot(),
+    MoaModule.forRoot(),
     DynamicModuleUtils.getRedisCacheModule(),
     AssetsModule,
     NftCronModule,

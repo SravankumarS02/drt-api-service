@@ -1,4 +1,4 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 
 export class ConcurrencyUtils {
   private static readonly logger = new OriginLogger(ConcurrencyUtils.name);

@@ -2,60 +2,60 @@ import { Injectable } from "@nestjs/common";
 import { TransactionAction } from "../../entities/transaction.action";
 import { TransactionActionCategory } from "../../entities/transaction.action.category";
 import { TransactionMetadata } from "../../entities/transaction.metadata";
-import { TransactionActionEsdtNftRecognizerService } from "../esdt/transaction.action.esdt.nft.recognizer.service";
-import { MexFunction } from "./entities/mex.function.options";
-import { MexSettings } from "../../../../mex/entities/mex.settings";
+import { TransactionActionDcdtNftRecognizerService } from "../dcdt/transaction.action.dcdt.nft.recognizer.service";
+import { MoaFunction } from "./entities/moa.function.options";
+import { MoaSettings } from "../../../../moa/entities/moa.settings";
 
 @Injectable()
-export class MexFarmActionRecognizerService {
+export class MoaFarmActionRecognizerService {
   constructor(
-    private readonly transactionActionEsdtNftRecognizerService: TransactionActionEsdtNftRecognizerService,
+    private readonly transactionActionDcdtNftRecognizerService: TransactionActionDcdtNftRecognizerService,
   ) { }
 
-  recognize(settings: MexSettings, metadata: TransactionMetadata): TransactionAction | undefined {
+  recognize(settings: MoaSettings, metadata: TransactionMetadata): TransactionAction | undefined {
     if (!settings.farmContracts.includes(metadata.receiver)) {
       return undefined;
     }
 
     switch (metadata.functionName) {
-      case MexFunction.enterFarm:
-      case MexFunction.enterFarmProxy:
-        return this.getFarmAction(metadata, MexFunction.enterFarm, 'Enter farm with');
-      case MexFunction.enterFarmAndLockRewards:
-      case MexFunction.enterFarmAndLockRewardsProxy:
-        return this.getFarmAction(metadata, MexFunction.enterFarm, 'Enter farm and lock rewards with');
-      case MexFunction.exitFarm:
-      case MexFunction.exitFarmProxy:
-        return this.getFarmAction(metadata, MexFunction.exitFarm, 'Exit farm with');
-      case MexFunction.claimRewards:
-      case MexFunction.claimRewardsProxy:
-        return this.getFarmAction(metadata, MexFunction.claimRewards, 'Claim rewards for');
-      case MexFunction.compoundRewards:
-      case MexFunction.compoundRewardsProxy:
-        return this.getFarmAction(metadata, MexFunction.compoundRewards, 'Reinvest rewards for');
-      case MexFunction.stakeFarm:
-      case MexFunction.stakeFarmProxy:
-        return this.getFarmAction(metadata, MexFunction.enterFarm, 'Stake farm with');
-      case MexFunction.stakeFarmTokens:
-      case MexFunction.stakeFarmTokensProxy:
-        return this.getFarmAction(metadata, MexFunction.enterFarm, 'Stake farm tokens with');
-      case MexFunction.unstakeFarm:
-      case MexFunction.unstakeFarmProxy:
-        return this.getFarmAction(metadata, MexFunction.exitFarm, 'Unstake farm with');
-      case MexFunction.unstakeFarmTokens:
-      case MexFunction.unstakeFarmTokensProxy:
-        return this.getFarmAction(metadata, MexFunction.exitFarm, 'Unstake farm tokens with');
-      case MexFunction.claimDualYield:
-      case MexFunction.claimDualYieldProxy:
-        return this.getFarmAction(metadata, MexFunction.claimRewards, 'Claim dual yield for');
-      case MexFunction.unbondFarm:
-        return this.getFarmAction(metadata, MexFunction.unbondFarm, 'Unbond farm with');
+      case MoaFunction.enterFarm:
+      case MoaFunction.enterFarmProxy:
+        return this.getFarmAction(metadata, MoaFunction.enterFarm, 'Enter farm with');
+      case MoaFunction.enterFarmAndLockRewards:
+      case MoaFunction.enterFarmAndLockRewardsProxy:
+        return this.getFarmAction(metadata, MoaFunction.enterFarm, 'Enter farm and lock rewards with');
+      case MoaFunction.exitFarm:
+      case MoaFunction.exitFarmProxy:
+        return this.getFarmAction(metadata, MoaFunction.exitFarm, 'Exit farm with');
+      case MoaFunction.claimRewards:
+      case MoaFunction.claimRewardsProxy:
+        return this.getFarmAction(metadata, MoaFunction.claimRewards, 'Claim rewards for');
+      case MoaFunction.compoundRewards:
+      case MoaFunction.compoundRewardsProxy:
+        return this.getFarmAction(metadata, MoaFunction.compoundRewards, 'Reinvest rewards for');
+      case MoaFunction.stakeFarm:
+      case MoaFunction.stakeFarmProxy:
+        return this.getFarmAction(metadata, MoaFunction.enterFarm, 'Stake farm with');
+      case MoaFunction.stakeFarmTokens:
+      case MoaFunction.stakeFarmTokensProxy:
+        return this.getFarmAction(metadata, MoaFunction.enterFarm, 'Stake farm tokens with');
+      case MoaFunction.unstakeFarm:
+      case MoaFunction.unstakeFarmProxy:
+        return this.getFarmAction(metadata, MoaFunction.exitFarm, 'Unstake farm with');
+      case MoaFunction.unstakeFarmTokens:
+      case MoaFunction.unstakeFarmTokensProxy:
+        return this.getFarmAction(metadata, MoaFunction.exitFarm, 'Unstake farm tokens with');
+      case MoaFunction.claimDualYield:
+      case MoaFunction.claimDualYieldProxy:
+        return this.getFarmAction(metadata, MoaFunction.claimRewards, 'Claim dual yield for');
+      case MoaFunction.unbondFarm:
+        return this.getFarmAction(metadata, MoaFunction.unbondFarm, 'Unbond farm with');
       default:
         return undefined;
     }
   }
 
   private getFarmAction(metadata: TransactionMetadata, name: string, action: string): TransactionAction | undefined {
-    return this.transactionActionEsdtNftRecognizerService.getMultiTransferActionWithTicker(metadata, TransactionActionCategory.mex, name, action);
+    return this.transactionActionDcdtNftRecognizerService.getMultiTransferActionWithTicker(metadata, TransactionActionCategory.moa, name, action);
   }
 }

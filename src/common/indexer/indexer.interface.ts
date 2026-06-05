@@ -100,7 +100,7 @@ export interface IndexerInterface {
 
   getAccountsForAddresses(addresses: string[]): Promise<Account[]>;
 
-  getAccountEsdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<TokenAccount[]>
+  getAccountDcdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<TokenAccount[]>
 
   getNftTags(pagination: QueryPagination, search?: string): Promise<Tag[]>
 
@@ -130,9 +130,9 @@ export interface IndexerInterface {
 
   getAccountTokenHistory(address: string, tokenIdentifier: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountTokenHistory[]>
 
-  getAccountEsdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountTokenHistory[]>
+  getAccountDcdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountTokenHistory[]>
 
-  getAccountEsdtHistoryCount(address: string, filter?: AccountHistoryFilter): Promise<number>
+  getAccountDcdtHistoryCount(address: string, filter?: AccountHistoryFilter): Promise<number>
 
   getTransactions(filter: TransactionFilter, pagination: QueryPagination, address?: string): Promise<Transaction[]>
 
@@ -144,9 +144,9 @@ export interface IndexerInterface {
 
   getScResultsForTransactions(elasticTransactions: Transaction[]): Promise<ScResult[]>
 
-  getAccountEsdtByIdentifiers(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]>
+  getAccountDcdtByIdentifiers(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]>
 
-  getAccountsEsdtByCollection(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]>
+  getAccountsDcdtByCollection(identifiers: string[], pagination?: QueryPagination): Promise<TokenAccount[]>
 
   getNftsForAddress(address: string, filter: NftFilter, pagination: QueryPagination): Promise<TokenAccount[]>
 
@@ -158,7 +158,7 @@ export interface IndexerInterface {
 
   getAllTokensMetadata(action: (items: Token[]) => Promise<void>): Promise<void>
 
-  getEsdtAccountsCount(identifier: string): Promise<number>
+  getDcdtAccountsCount(identifier: string): Promise<number>
 
   getAllAccountsWithToken(identifier: string, action: (items: TokenAccount[]) => Promise<void>): Promise<void>
 

@@ -18,16 +18,16 @@ import { GatewayComponentRequest } from 'src/common/gateway/entities/gateway.com
 import { TransactionActionService } from './transaction-action/transaction.action.service';
 import { TransactionDecodeDto } from './entities/dtos/transaction.decode.dto';
 import { TransactionStatus } from './entities/transaction.status';
-import { AddressUtils, BinaryUtils, Constants, PendingExecuter } from '@multiversx/sdk-nestjs-common';
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { AddressUtils, BinaryUtils, Constants, PendingExecuter } from '@dharitricore/sdk-nestjs-common';
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { TransactionUtils } from './transaction.utils';
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { TransactionOperation } from './entities/transaction.operation';
 import { AssetsService } from 'src/common/assets/assets.service';
 import { AccountAssets } from 'src/common/assets/entities/account.assets';
 import crypto from 'crypto-js';
-import { OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { OriginLogger } from '@dharitricore/sdk-nestjs-common';
 import { ApiConfigService } from 'src/common/api-config/api.config.service';
 import { UsernameService } from '../usernames/username.service';
 import { MiniBlock } from 'src/common/indexer/entities/miniblock';
@@ -314,7 +314,7 @@ export class TransactionService {
     const accountAssets = await this.assetsService.getAllAccountAssets();
 
     let usernameAssets: Record<string, AccountAssets> = {};
-    if (options.withUsernameAssets && this.apiConfigService.getMaiarIdUrl()) {
+    if (options.withUsernameAssets && this.apiConfigService.getDurianIdUrl()) {
       const addresses = this.getDistinctUserAddressesFromTransactions(transactions);
 
       usernameAssets = await this.getUsernameAssetsForAddresses(addresses);

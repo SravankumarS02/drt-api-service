@@ -8,16 +8,16 @@ import { QueryPagination } from 'src/common/entities/query.pagination';
 import { AccountKey } from './entities/account.key';
 import { DeployedContract } from './entities/deployed.contract';
 import { PluginService } from 'src/common/plugins/plugin.service';
-import { AccountEsdtHistory } from "./entities/account.esdt.history";
+import { AccountDcdtHistory } from "./entities/account.dcdt.history";
 import { AccountHistory } from "./entities/account.history";
 import { StakeService } from '../stake/stake.service';
 import { TransferService } from '../transfers/transfer.service';
 import { TransactionType } from '../transactions/entities/transaction.type';
 import { AssetsService } from 'src/common/assets/assets.service';
 import { TransactionFilter } from '../transactions/entities/transaction.filter';
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { AddressUtils, BinaryUtils, OriginLogger } from '@multiversx/sdk-nestjs-common';
-import { ApiService, ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { AddressUtils, BinaryUtils, OriginLogger } from '@dharitricore/sdk-nestjs-common';
+import { ApiService, ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { GatewayService } from 'src/common/gateway/gateway.service';
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { AccountAssets } from 'src/common/assets/entities/account.assets';
@@ -409,7 +409,7 @@ export class AccountService {
       encodedUserDeferredPaymentList,
       [encodedNumBlocksBeforeUnBond],
       {
-        erd_nonce,
+        drt_nonce,
       },
     ] = await Promise.all([
       this.vmQueryService.vmQuery(
@@ -426,7 +426,7 @@ export class AccountService {
     ]);
 
     const numBlocksBeforeUnBond = parseInt(BinaryUtils.base64ToBigInt(encodedNumBlocksBeforeUnBond).toString());
-    const erdNonce = erd_nonce;
+    const drtNonce = drt_nonce;
 
     const data: AccountDeferred[] = encodedUserDeferredPaymentList.reduce((result: AccountDeferred[], _, index, array) => {
       if (index % 2 === 0) {
@@ -434,7 +434,7 @@ export class AccountService {
 
         const deferredPayment = BinaryUtils.base64ToBigInt(encodedDeferredPayment).toString();
         const unstakedNonce = parseInt(BinaryUtils.base64ToBigInt(encodedUnstakedNonce).toString());
-        const blocksLeft = Math.max(0, unstakedNonce + numBlocksBeforeUnBond - erdNonce);
+        const blocksLeft = Math.max(0, unstakedNonce + numBlocksBeforeUnBond - drtNonce);
         const secondsLeft = blocksLeft * 6; // 6 seconds per block
 
         result.push({ deferredPayment, secondsLeft });
@@ -712,18 +712,18 @@ export class AccountService {
     return await this.indexerService.getAccountTokenHistoryCount(address, tokenIdentifier, filter);
   }
 
-  async getAccountTokenHistory(address: string, tokenIdentifier: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountEsdtHistory[]> {
+  async getAccountTokenHistory(address: string, tokenIdentifier: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountDcdtHistory[]> {
     const elasticResult = await this.indexerService.getAccountTokenHistory(address, tokenIdentifier, pagination, filter);
-    return elasticResult.map(item => ApiUtils.mergeObjects(new AccountEsdtHistory(), item));
+    return elasticResult.map(item => ApiUtils.mergeObjects(new AccountDcdtHistory(), item));
   }
 
-  async getAccountEsdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountEsdtHistory[]> {
-    const elasticResult = await this.indexerService.getAccountEsdtHistory(address, pagination, filter);
-    return elasticResult.map(item => ApiUtils.mergeObjects(new AccountEsdtHistory(), item));
+  async getAccountDcdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<AccountDcdtHistory[]> {
+    const elasticResult = await this.indexerService.getAccountDcdtHistory(address, pagination, filter);
+    return elasticResult.map(item => ApiUtils.mergeObjects(new AccountDcdtHistory(), item));
   }
 
-  async getAccountEsdtHistoryCount(address: string, filter: AccountHistoryFilter): Promise<number> {
-    return await this.indexerService.getAccountEsdtHistoryCount(address, filter);
+  async getAccountDcdtHistoryCount(address: string, filter: AccountHistoryFilter): Promise<number> {
+    return await this.indexerService.getAccountDcdtHistoryCount(address, filter);
   }
 
   private async applyNodeUnbondingPeriods(nodes: AccountKey[]): Promise<void> {

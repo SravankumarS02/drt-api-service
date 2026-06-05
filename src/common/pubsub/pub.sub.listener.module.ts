@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DynamicModuleUtils } from 'src/utils/dynamic.module.utils';
 import { PubSubListenerController } from './pub.sub.listener.controller';
-import { LoggingModule } from '@multiversx/sdk-nestjs-common';
+import { LoggingModule } from '@dharitricore/sdk-nestjs-common';
 import { ApiMetricsModule } from 'src/common/metrics/api.metrics.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';

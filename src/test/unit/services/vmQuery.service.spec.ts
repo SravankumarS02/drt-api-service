@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { TestingModule, Test } from "@nestjs/testing";
 import { GatewayService } from "src/common/gateway/gateway.service";

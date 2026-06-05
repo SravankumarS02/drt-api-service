@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { AssetsService } from "src/common/assets/assets.service";
@@ -6,9 +6,9 @@ import { IndexerService } from "src/common/indexer/indexer.service";
 import { LockedAssetService } from "src/common/locked-asset/locked-asset.service";
 import { PersistenceService } from "src/common/persistence/persistence.service";
 import { PluginService } from "src/common/plugins/plugin.service";
-import { EsdtAddressService } from "src/endpoints/esdt/esdt.address.service";
-import { EsdtService } from "src/endpoints/esdt/esdt.service";
-import { MexTokenService } from "src/endpoints/mex/mex.token.service";
+import { DcdtAddressService } from "src/endpoints/dcdt/dcdt.address.service";
+import { DcdtService } from "src/endpoints/dcdt/dcdt.service";
+import { MoaTokenService } from "src/endpoints/moa/moa.token.service";
 import { NftService } from "src/endpoints/nfts/nft.service";
 import { NftMediaService } from "src/queue.worker/nft.worker/queue/job-services/media/nft.media.service";
 import { NftMetadataService } from "src/queue.worker/nft.worker/queue/job-services/metadata/nft.metadata.service";
@@ -36,15 +36,15 @@ describe('NftService', () => {
             getNfts: jest.fn(),
             getNftOwnersCount: jest.fn(),
             getNftCount: jest.fn(),
-            getAccountEsdtByIdentifiers: jest.fn(),
-            getAccountsEsdtByCollection: jest.fn(),
+            getAccountDcdtByIdentifiers: jest.fn(),
+            getAccountsDcdtByCollection: jest.fn(),
           },
         },
         {
-          provide: EsdtService,
+          provide: DcdtService,
           useValue: {
             getTokenSupply: jest.fn(),
-            getEsdtTokenProperties: jest.fn(),
+            getDcdtTokenProperties: jest.fn(),
           },
         },
         {
@@ -88,23 +88,23 @@ describe('NftService', () => {
           },
         },
         {
-          provide: EsdtAddressService,
+          provide: DcdtAddressService,
           useValue: {
             getNftsForAddress: jest.fn(),
             getNftCountForAddressFromElastic: jest.fn(),
           },
         },
         {
-          provide: MexTokenService,
+          provide: MoaTokenService,
           useValue: {
-            getMexPrices: jest.fn(),
+            getMoaPrices: jest.fn(),
           },
         },
         {
           provide: LockedAssetService,
           useValue: {
-            getLkmexUnlockSchedule: jest.fn(),
-            getXmexUnlockEpoch: jest.fn(),
+            getLkmoaUnlockSchedule: jest.fn(),
+            getXmoaUnlockEpoch: jest.fn(),
           },
         },
       ],

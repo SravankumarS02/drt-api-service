@@ -13,7 +13,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should filter accounts by owner address', async () => {
-      const address = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const address = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts?ownerAddress=${address}`);
       expect(response.status).toBe(200);
 
@@ -71,7 +71,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should filter accounts by owner address', async () => {
-      const ownerAddress = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const ownerAddress = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts/count?ownerAddress=${ownerAddress}`);
       expect(response.status).toBe(200);
       expect(response.data).toBe(1);
@@ -92,7 +92,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should filter accounts by owner address', async () => {
-      const ownerAddress = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const ownerAddress = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts/c?ownerAddress=${ownerAddress}`);
       expect(response.status).toBe(200);
       expect(response.data).toBe(1);
@@ -136,7 +136,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return 400 for non-existent / invalid address', async () => {
-      const invalidAddress = 'erd1invalid000000000000000000000000000000000000000000000000000';
+      const invalidAddress = 'drt1invalid000000000000000000000000000000000000000000000000000';
       try {
         await axios.get(`${config.apiServiceUrl}/accounts/${invalidAddress}`);
       } catch (error: any) {
@@ -180,11 +180,11 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should filter tokens by type', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens?type=FungibleESDT`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens?type=FungibleDCDT`);
       expect(response.status).toBe(200);
 
       for (const token of response.data) {
-        expect(token.type).toBe('FungibleESDT');
+        expect(token.type).toBe('FungibleDCDT');
       }
     });
 
@@ -210,7 +210,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return empty array for non-existent address', async () => {
-      const invalidAddress = 'erd1invalid000000000000000000000000000000000000000000000000000';
+      const invalidAddress = 'drt1invalid000000000000000000000000000000000000000000000000000';
       try {
         const response = await axios.get(`${config.apiServiceUrl}/accounts/${invalidAddress}/tokens`);
         expect(response.status).toBe(200);
@@ -229,7 +229,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should filter tokens by type', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens/count?type=FungibleESDT`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens/count?type=FungibleDCDT`);
       expect(response.status).toBe(200);
       expect(response.data).toBeGreaterThanOrEqual(0);
       expect(typeof response.data).toBe('number');
@@ -398,7 +398,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return results by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/roles/collections/count?type=NonFungibleESDT`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/roles/collections/count?type=NonFungibleDCDT`);
       expect(response.status).toBe(200);
       expect(response.data).toBeGreaterThanOrEqual(1);
     });
@@ -415,8 +415,8 @@ describe('Accounts e2e tests with chain simulator', () => {
       expect(response.data).toBeGreaterThanOrEqual(1);
     });
 
-    it('should return results by excludeMetaESDT parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/roles/collections/count?excludeMetaESDT=true`);
+    it('should return results by excludeMetaDCDT parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/roles/collections/count?excludeMetaDCDT=true`);
       expect(response.status).toBe(200);
       expect(response.data).toBeGreaterThanOrEqual(1);
     });
@@ -496,7 +496,7 @@ describe('Accounts e2e tests with chain simulator', () => {
         'canFreeze',
         'canWipe',
         'timestamp',
-        'mexPairType',
+        'moaPairType',
         'ownersHistory',
         'role',
         'canLocalMint',
@@ -603,7 +603,7 @@ describe('Accounts e2e tests with chain simulator', () => {
         'canFreeze',
         'canWipe',
         'timestamp',
-        'mexPairType',
+        'moaPairType',
         'ownersHistory',
         'role',
         'canLocalMint',
@@ -845,21 +845,21 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
   });
 
-  describe('GET /accounts/:address/esdthistory', () => {
-    it('should return account esdt history for a given address', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory`);
+  describe('GET /accounts/:address/dcdthistory', () => {
+    it('should return account dcdt history for a given address', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory`);
       expect(response.status).toBe(200);
       expect(response.data.length).toBeGreaterThanOrEqual(1);
     });
 
     it('should return paginated results with from and size parameters', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory?from=0&size=1`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory?from=0&size=1`);
       expect(response.status).toBe(200);
       expect(response.data.length).toBeLessThanOrEqual(1);
     });
 
     it('should return results with properties', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory`);
       const properties = [
         'address',
         'balance',
@@ -875,24 +875,24 @@ describe('Accounts e2e tests with chain simulator', () => {
     it('should return results with token parameter', async () => {
       const tokens = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens`);
       const tokenIdentifier = tokens.data[0].identifier;
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory?token=${tokenIdentifier}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory?token=${tokenIdentifier}`);
       expect(response.status).toBe(200);
       expect(response.data.length).toStrictEqual(1);
     });
   });
 
-  describe('GET /accounts/:address/esdthistory/count', () => {
-    it('should return the total number of account esdt history for a given address', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory/count`);
+  describe('GET /accounts/:address/dcdthistory/count', () => {
+    it('should return the total number of account dcdt history for a given address', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory/count`);
       expect(response.status).toBe(200);
       expect(typeof response.data).toBe('number');
       expect(response.data).toBeGreaterThanOrEqual(1);
     });
 
-    it('should return the total number of account esdt history for a given address and token identifier', async () => {
+    it('should return the total number of account dcdt history for a given address and token identifier', async () => {
       const tokens = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/tokens`);
       const tokenIdentifier = tokens.data[0].identifier;
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/esdthistory/count?token=${tokenIdentifier}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/dcdthistory/count?token=${tokenIdentifier}`);
       expect(response.status).toBe(200);
       expect(typeof response.data).toBe('number');
       expect(response.data).toStrictEqual(1);
@@ -958,7 +958,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return transactions with receiver parameter', async () => {
-      const receiverAddress = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const receiverAddress = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/transactions?receiver=${receiverAddress}`);
       expect(response.status).toBe(200);
       expect(response.data.length).toBeGreaterThanOrEqual(1);
@@ -1108,7 +1108,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of transactions for a given address with receiver parameter', async () => {
-      const receiverAddress = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const receiverAddress = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/transactions/count?receiver=${receiverAddress}`);
       expect(response.status).toBe(200);
       expect(typeof response.data).toBe('number');
@@ -1219,7 +1219,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return transfers with receiver parameter', async () => {
-      const receiverAddress = 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u';
+      const receiverAddress = 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez';
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/transfers?receiver=${receiverAddress}`);
       expect(response.status).toBe(200);
       expect(response.data.length).toBeGreaterThanOrEqual(1);
@@ -1242,7 +1242,7 @@ describe('Accounts e2e tests with chain simulator', () => {
 
       for (const transfer of response.data) {
         expect(transfer.action.arguments.transfers[0].token).toBe(token);
-        expect(transfer.function).toBe('ESDTTransfer');
+        expect(transfer.function).toBe('DCDTTransfer');
       }
     });
 
@@ -1585,56 +1585,56 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return accounts nfts filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.NonFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.NonFungibleDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.NonFungibleESDT);
+        expect(nft.type).toStrictEqual(NftType.NonFungibleDCDT);
       }
     });
 
     it('should return accounts sfts filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.SemiFungibleESDT);
+        expect(nft.type).toStrictEqual(NftType.SemiFungibleDCDT);
       }
     });
 
-    it('should return accounts MetaESDTs filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.MetaESDT}`);
+    it('should return accounts MetaDCDTs filtered by type parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?type=${NftType.MetaDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.MetaESDT);
+        expect(nft.type).toStrictEqual(NftType.MetaDCDT);
       }
     });
 
     it('should return accounts nftsV2 filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.NonFungibleESDTv2}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.subType).toStrictEqual(NftSubType.NonFungibleESDTv2);
+        expect(nft.subType).toStrictEqual(NftSubType.NonFungibleDCDTv2);
       }
     });
 
     it('should return accounts sft filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.subType).toStrictEqual(NftSubType.SemiFungibleESDT);
+        expect(nft.subType).toStrictEqual(NftSubType.SemiFungibleDCDT);
       }
     });
 
-    it('should return accounts MetaESDTs filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.MetaESDT}`);
+    it('should return accounts MetaDCDTs filtered by subType parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?subType=${NftSubType.MetaDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.subType).toStrictEqual(NftSubType.MetaESDT);
+        expect(nft.subType).toStrictEqual(NftSubType.MetaDCDT);
       }
     });
 
@@ -1704,45 +1704,45 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return acoount SFT filtered by withSupply parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.SemiFungibleESDT);
+        expect(nft.type).toStrictEqual(NftType.SemiFungibleDCDT);
         expect(nft.supply).toBeDefined();
       }
     });
 
     it('should return acoount NFT filtered by withSupply parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.NonFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.NonFungibleDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.NonFungibleESDT);
+        expect(nft.type).toStrictEqual(NftType.NonFungibleDCDT);
         expect(nft.supply).not.toBeDefined();
       }
     });
 
-    it('should return acoount MetaESDT filtered by withSupply parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.MetaESDT}`);
+    it('should return acoount MetaDCDT filtered by withSupply parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?withSupply=true&type=${NftType.MetaDCDT}`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).toStrictEqual(NftType.MetaESDT);
+        expect(nft.type).toStrictEqual(NftType.MetaDCDT);
         expect(nft.supply).toBeDefined();
       }
     });
 
-    it('should return accounts nfts without MetaESDTs', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?excludeMetaESDT=true`);
+    it('should return accounts nfts without MetaDCDTs', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?excludeMetaDCDT=true`);
       expect(response.status).toBe(200);
 
       for (const nft of response.data) {
-        expect(nft.type).not.toStrictEqual(NftType.MetaESDT);
+        expect(nft.type).not.toStrictEqual(NftType.MetaDCDT);
       }
 
       expect(response.data.every((nft: any) =>
-        [NftType.NonFungibleESDT, NftType.SemiFungibleESDT].includes(nft.type)
+        [NftType.NonFungibleDCDT, NftType.SemiFungibleDCDT].includes(nft.type)
       )).toBe(true);
     });
   });
@@ -1758,7 +1758,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts for a given address filtered by search parameter', async () => {
-      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleESDT}`);
+      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleDCDT}`);
       const nft = accountNfts.data[0];
 
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?search=${nft.name}`);
@@ -1776,37 +1776,37 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.NonFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.NonFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of sfts for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
-    it('should return the total number of metaesdt  for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.MetaESDT}`);
+    it('should return the total number of metadcdt  for a given address filtered by type parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?type=${NftType.MetaDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of nfts for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.NonFungibleESDTv2}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of sfts for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
-    it('should return the total number of metaesdt for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.MetaESDT}`);
+    it('should return the total number of metadcdt for a given address filtered by subType parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/count?subType=${NftSubType.MetaDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
@@ -1850,7 +1850,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts for a given address filtered by search parameter', async () => {
-      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=2&type=${NftType.NonFungibleESDT}`);
+      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=2&type=${NftType.NonFungibleDCDT}`);
       const nft = accountNfts.data[0];
 
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?search=${nft.name}`);
@@ -1868,37 +1868,37 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the total number of nfts for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.NonFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.NonFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of sfts for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
-    it('should return the total number of metaesdt  for a given address filtered by type parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.MetaESDT}`);
+    it('should return the total number of metadcdt  for a given address filtered by type parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?type=${NftType.MetaDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of nfts for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.NonFungibleESDTv2}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.NonFungibleDCDTv2}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
     it('should return the total number of sfts for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.SemiFungibleESDT}`);
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.SemiFungibleDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
 
-    it('should return the total number of metaesdt for a given address filtered by subType parameter', async () => {
-      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.MetaESDT}`);
+    it('should return the total number of metadcdt for a given address filtered by subType parameter', async () => {
+      const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/c?subType=${NftSubType.MetaDCDT}`);
       expect(response.status).toBe(200);
       expect(response.data).toStrictEqual(10);
     });
@@ -1942,8 +1942,8 @@ describe('Accounts e2e tests with chain simulator', () => {
       expect(response.data.identifier).toStrictEqual(nft.identifier);
     });
 
-    it('should return the MetaESDT details with the proper fields', async () => {
-      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.MetaESDT}`);
+    it('should return the MetaDCDT details with the proper fields', async () => {
+      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.MetaDCDT}`);
       const nft = accountNfts.data[0];
 
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/${nft.identifier}`);
@@ -1964,8 +1964,8 @@ describe('Accounts e2e tests with chain simulator', () => {
       }
     });
 
-    it('should return the NonFungibleESDT details with the proper fields', async () => {
-      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleESDT}`);
+    it('should return the NonFungibleDCDT details with the proper fields', async () => {
+      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleDCDT}`);
       const nft = accountNfts.data[0];
 
       const response = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts/${nft.identifier}?fields=identifier,name,type,subType,creator,collection,tags,uris,supply`);
@@ -1988,7 +1988,7 @@ describe('Accounts e2e tests with chain simulator', () => {
     });
 
     it('should return the NFT received at timestamp when transferred from one address to another and withReceivedAt parameter is true', async () => {
-      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleESDT}`);
+      const accountNfts = await axios.get(`${config.apiServiceUrl}/accounts/${config.aliceAddress}/nfts?size=1&type=${NftType.NonFungibleDCDT}`);
       const nft = accountNfts.data[0];
       const sendNftTx = await transferNftFromTo(config.chainSimulatorUrl, config.aliceAddress, config.bobAddress, nft.collection, nft.nonce);
 

@@ -1,4 +1,4 @@
-import { SwaggerUtils } from "@multiversx/sdk-nestjs-common";
+import { SwaggerUtils } from "@dharitricore/sdk-nestjs-common";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class TokenSupplyOptions {

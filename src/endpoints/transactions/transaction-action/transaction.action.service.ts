@@ -2,16 +2,16 @@ import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { Transaction } from "src/endpoints/transactions/entities/transaction";
 import { TransactionMetadata } from "./entities/transaction.metadata";
 import { TransactionAction } from "./entities/transaction.action";
-import { TransactionActionMexRecognizerService } from "./recognizers/mex/transaction.action.mex.recognizer.service";
+import { TransactionActionMoaRecognizerService } from "./recognizers/moa/transaction.action.moa.recognizer.service";
 import { TransactionActionRecognizerInterface } from "./transaction.action.recognizer.interface";
 import { StakeActionRecognizerService } from "./recognizers/staking/transaction.action.stake.recognizer.service";
 import { SCCallActionRecognizerService } from "./recognizers/sc-calls/transaction.action.sc-calls.recognizer.service";
-import { TransactionActionEsdtNftRecognizerService } from "./recognizers/esdt/transaction.action.esdt.nft.recognizer.service";
+import { TransactionActionDcdtNftRecognizerService } from "./recognizers/dcdt/transaction.action.dcdt.nft.recognizer.service";
 import { TokenTransferService } from "src/endpoints/tokens/token.transfer.service";
 import { TransactionType } from "src/endpoints/transactions/entities/transaction.type";
-import { MetabondingActionRecognizerService } from "./recognizers/mex/mex.metabonding.action.recognizer.service";
-import { AddressUtils, BinaryUtils, StringUtils } from "@multiversx/sdk-nestjs-common";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { MetabondingActionRecognizerService } from "./recognizers/moa/moa.metabonding.action.recognizer.service";
+import { AddressUtils, BinaryUtils, StringUtils } from "@dharitricore/sdk-nestjs-common";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 
 @Injectable()
 export class TransactionActionService {
@@ -19,8 +19,8 @@ export class TransactionActionService {
   private readonly logger = new OriginLogger(TransactionActionService.name);
 
   constructor(
-    private readonly mexRecognizer: TransactionActionMexRecognizerService,
-    private readonly esdtNftRecognizer: TransactionActionEsdtNftRecognizerService,
+    private readonly moaRecognizer: TransactionActionMoaRecognizerService,
+    private readonly dcdtNftRecognizer: TransactionActionDcdtNftRecognizerService,
     private readonly stakeRecognizer: StakeActionRecognizerService,
     private readonly scCallRecognizer: SCCallActionRecognizerService,
     @Inject(forwardRef(() => TokenTransferService))
@@ -30,13 +30,13 @@ export class TransactionActionService {
 
   private async getRecognizers() {
     if (this.recognizers.length === 0) {
-      const isMexActive = await this.mexRecognizer.isActive();
-      if (isMexActive) {
-        this.recognizers.push(this.mexRecognizer);
+      const isMoaActive = await this.moaRecognizer.isActive();
+      if (isMoaActive) {
+        this.recognizers.push(this.moaRecognizer);
       }
 
       this.recognizers.push(this.metabondingRecognizer);
-      this.recognizers.push(this.esdtNftRecognizer);
+      this.recognizers.push(this.dcdtNftRecognizer);
       this.recognizers.push(this.stakeRecognizer);
       this.recognizers.push(this.scCallRecognizer);
     }
@@ -62,9 +62,9 @@ export class TransactionActionService {
   async getTransactionMetadata(transaction: Transaction, applyValue: boolean = false): Promise<TransactionMetadata> {
     const metadata = this.getNormalTransactionMetadata(transaction);
 
-    const esdtMetadata = await this.getEsdtTransactionMetadata(metadata, applyValue);
-    if (esdtMetadata) {
-      return esdtMetadata;
+    const dcdtMetadata = await this.getDcdtTransactionMetadata(metadata, applyValue);
+    if (dcdtMetadata) {
+      return dcdtMetadata;
     }
 
     const nftMetadata = await this.getNftTransferMetadata(metadata);
@@ -129,7 +129,7 @@ export class TransactionActionService {
 
     try {
       if (transaction.type === TransactionType.SmartContractResult) {
-        if (metadata.functionName === 'MultiESDTNFTTransfer' &&
+        if (metadata.functionName === 'MultiDCDTNFTTransfer' &&
           metadata.functionArgs.length > 0
         ) {
           // if the first argument has up to 4 hex chars (meaning it will contain up to 65536 transfers)
@@ -142,7 +142,7 @@ export class TransactionActionService {
           metadata.receiver = metadata.sender;
         }
 
-        if (metadata.functionName === 'ESDTNFTTransfer' &&
+        if (metadata.functionName === 'DCDTNFTTransfer' &&
           metadata.functionArgs.length > 3
         ) {
           metadata.functionArgs[3] = AddressUtils.bech32Decode(metadata.receiver);
@@ -150,7 +150,7 @@ export class TransactionActionService {
         }
       }
     } catch (error) {
-      this.logger.error(`Unhandled error when interpreting MultiESDTNFTTransfer / ESDTNFTTransfer for smart contract result with hash '${transaction.txHash}'`);
+      this.logger.error(`Unhandled error when interpreting MultiDCDTNFTTransfer / DCDTNFTTransfer for smart contract result with hash '${transaction.txHash}'`);
       this.logger.error(error);
     }
 
@@ -174,7 +174,7 @@ export class TransactionActionService {
       return undefined;
     }
 
-    if (metadata.functionName !== 'MultiESDTNFTTransfer') {
+    if (metadata.functionName !== 'MultiDCDTNFTTransfer') {
       return undefined;
     }
 
@@ -251,7 +251,7 @@ export class TransactionActionService {
       return undefined;
     }
 
-    if (metadata.functionName !== 'ESDTNFTTransfer') {
+    if (metadata.functionName !== 'DCDTNFTTransfer') {
       return undefined;
     }
 
@@ -292,8 +292,8 @@ export class TransactionActionService {
     return result;
   }
 
-  private async getEsdtTransactionMetadata(metadata: TransactionMetadata, applyValue: boolean = false): Promise<TransactionMetadata | undefined> {
-    if (metadata.functionName !== 'ESDTTransfer') {
+  private async getDcdtTransactionMetadata(metadata: TransactionMetadata, applyValue: boolean = false): Promise<TransactionMetadata | undefined> {
+    if (metadata.functionName !== 'DCDTTransfer') {
       return undefined;
     }
 

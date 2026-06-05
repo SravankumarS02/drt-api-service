@@ -1,7 +1,7 @@
 import { SortOrder } from "src/common/entities/sort.order";
 import { TokenType } from "src/common/indexer/entities";
 import { TokenSort } from "./token.sort";
-import { MexPairType } from "src/endpoints/mex/entities/mex.pair.type";
+import { MoaPairType } from "src/endpoints/moa/entities/moa.pair.type";
 import { TokenAssetsPriceSourceType } from "src/common/assets/entities/token.assets.price.source.type";
 import { NftSubType } from "../../nfts/entities/nft.sub.type";
 
@@ -22,13 +22,13 @@ export class TokenFilter {
 
   identifiers?: string[];
 
-  includeMetaESDT?: boolean;
+  includeMetaDCDT?: boolean;
 
   sort?: TokenSort;
 
   order?: SortOrder;
 
-  mexPairType?: MexPairType[];
+  moaPairType?: MoaPairType[];
 
   priceSource?: TokenAssetsPriceSourceType;
 }

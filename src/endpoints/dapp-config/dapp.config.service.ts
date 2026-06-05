@@ -1,4 +1,4 @@
-import { FileUtils } from "@multiversx/sdk-nestjs-common";
+import { FileUtils } from "@dharitricore/sdk-nestjs-common";
 import { Injectable } from "@nestjs/common";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { DappConfig } from "./entities/dapp-config";
@@ -21,16 +21,16 @@ export class DappConfigService {
     }
 
     const networkConfig = await this.gatewayService.getNetworkConfig();
-    const refreshRate = networkConfig.erd_round_duration;
-    const chainId = networkConfig.erd_chain_id;
+    const refreshRate = networkConfig.drt_round_duration;
+    const chainId = networkConfig.drt_chain_id;
 
     const overrides: Partial<DappConfig> = {};
 
     //TODO: remove after battle of nodes
     if (chainId === 'B') {
-      overrides.walletAddress = "https://bon-wallet.multiversx.com";
+      overrides.walletAddress = "https://bon-wallet.dharitri.org";
       overrides.apiAddress = "https://api.battleofnodes.com";
-      overrides.explorerAddress = "https://bon-explorer.multiversx.com";
+      overrides.explorerAddress = "https://bon-explorer.dharitri.org";
       overrides.id = "bon";
       overrides.name = "BattleOfNodes";
     }

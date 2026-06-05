@@ -7,8 +7,8 @@ import { TransactionLog } from "./entities/transaction.log";
 import { TransactionOptionalFieldOption } from "./entities/transaction.optional.field.options";
 import { TransactionReceipt } from "./entities/transaction.receipt";
 import { TokenTransferService } from "../tokens/token.transfer.service";
-import { BinaryUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { ApiUtils } from "@multiversx/sdk-nestjs-http";
+import { BinaryUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { ApiUtils } from "@dharitricore/sdk-nestjs-http";
 import { TransactionUtils } from "./transaction.utils";
 import { IndexerService } from "src/common/indexer/indexer.service";
 import { Transaction as IndexerTransaction } from "src/common/indexer/entities/transaction";
@@ -156,7 +156,7 @@ export class TransactionGetService {
         const logs = await this.getTransactionLogsFromElastic(hashes);
         for (const log of logs) {
           this.alterDuplicatedTransferValueOnlyEvents(log.events);
-          this.removeDuplicatedESDTTransferEvents(log.events);
+          this.removeDuplicatedDCDTTransferEvents(log.events);
         }
 
         if (!fields || fields.length === 0 || fields.includes(TransactionOptionalFieldOption.operations)) {
@@ -202,16 +202,16 @@ export class TransactionGetService {
     }
   }
 
-  private removeDuplicatedESDTTransferEvents(events: TransactionLogEvent[]) {
-    const esdtTransferEvents = events.filter(x => x.identifier === 'ESDTTransfer');
+  private removeDuplicatedDCDTTransferEvents(events: TransactionLogEvent[]) {
+    const dcdtTransferEvents = events.filter(x => x.identifier === 'DCDTTransfer');
 
-    if (esdtTransferEvents.length <= 1) {
+    if (dcdtTransferEvents.length <= 1) {
       return;
     }
 
     const eventGroups = new Map<string, TransactionLogEvent[]>();
 
-    for (const event of esdtTransferEvents) {
+    for (const event of dcdtTransferEvents) {
       const contentHash = this.getEventContentHash(event);
       if (!eventGroups.has(contentHash)) {
         eventGroups.set(contentHash, []);

@@ -7,7 +7,7 @@ import { Nft } from "../nfts/entities/nft";
 import { NftService } from "../nfts/nft.service";
 import { NftFilter } from "../nfts/entities/nft.filter";
 import { NftQueryOptions } from "../nfts/entities/nft.query.options";
-import { ParseAddressPipe, ParseArrayPipe, ParseCollectionPipe, ParseBoolPipe, ParseEnumArrayPipe, ParseIntPipe, ApplyComplexity, ParseAddressArrayPipe, ParseBlockHashPipe, ParseEnumPipe, ParseRecordPipe, ParseNftArrayPipe, ParseCollectionArrayPipe } from '@multiversx/sdk-nestjs-common';
+import { ParseAddressPipe, ParseArrayPipe, ParseCollectionPipe, ParseBoolPipe, ParseEnumArrayPipe, ParseIntPipe, ApplyComplexity, ParseAddressArrayPipe, ParseBlockHashPipe, ParseEnumPipe, ParseRecordPipe, ParseNftArrayPipe, ParseCollectionArrayPipe } from '@dharitricore/sdk-nestjs-common';
 import { QueryPagination } from "src/common/entities/query.pagination";
 import { CollectionFilter } from "./entities/collection.filter";
 import { CollectionAccount } from "./entities/collection.account";
@@ -23,7 +23,7 @@ import { SortCollectionNfts } from "./entities/sort.collection.nfts";
 import { NftCollectionDetailed } from "./entities/nft.collection.detailed";
 import { Response } from "express";
 import { SortCollections } from "./entities/sort.collections";
-import { ParseArrayPipeOptions } from "@multiversx/sdk-nestjs-common/lib/pipes/entities/parse.array.options";
+import { ParseArrayPipeOptions } from "@dharitricore/sdk-nestjs-common/lib/pipes/entities/parse.array.options";
 import { TransferService } from "../transfers/transfer.service";
 import { NftSubType } from "../nfts/entities/nft.sub.type";
 import { TimestampParsePipe } from "src/utils/timestamp.parse.pipe";
@@ -39,14 +39,14 @@ export class CollectionController {
   ) { }
 
   @Get("/collections")
-  @ApiOperation({ summary: 'Collections', description: 'Returns non-fungible/semi-fungible/meta-esdt collections' })
+  @ApiOperation({ summary: 'Collections', description: 'Returns non-fungible/semi-fungible/meta-dcdt collections' })
   @ApiOkResponse({ type: [NftCollection] })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'Search by collection identifiers, comma-separated', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
   @ApiQuery({ name: 'creator', description: 'Filter collections where the given address has a creator role', required: false, deprecated: true })
   @ApiQuery({ name: 'before', description: 'Return all collections before given timestamp or timestampMs', required: false, type: Number })
   @ApiQuery({ name: 'after', description: 'Return all collections after given timestamp or timestampMs', required: false, type: Number })
@@ -56,7 +56,7 @@ export class CollectionController {
   @ApiQuery({ name: 'canUpdateAttributes', description: 'Filter by address with canUpdateAttributes role', required: false })
   @ApiQuery({ name: 'canAddUri', description: 'Filter by address with canAddUri role', required: false })
   @ApiQuery({ name: 'canTransferRole', description: 'Filter by address with canTransferRole role', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Do not include collections of type "MetaESDT" in the response', required: false })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Do not include collections of type "MetaDCDT" in the response', required: false })
   @ApiQuery({ name: 'sort', description: 'Sorting criteria', required: false, enum: SortCollections })
   @ApiQuery({ name: 'order', description: 'Sorting order (asc / desc)', required: false, enum: SortOrder })
   async getNftCollections(
@@ -75,7 +75,7 @@ export class CollectionController {
     @Query('canUpdateAttributes', ParseAddressPipe) canUpdateAttributes?: string,
     @Query('canAddUri', ParseAddressPipe) canAddUri?: string,
     @Query('canTransferRole', ParseAddressPipe) canTransferRole?: string,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
     @Query('sort', new ParseEnumPipe(SortCollections)) sort?: SortCollections,
     @Query('order', new ParseEnumPipe(SortOrder)) order?: SortOrder,
   ): Promise<NftCollection[]> {
@@ -92,16 +92,16 @@ export class CollectionController {
       canUpdateAttributes,
       canAddUri,
       canTransferRole,
-      excludeMetaESDT,
+      excludeMetaDCDT,
       sort,
       order,
     }));
   }
 
   @Get("/collections/count")
-  @ApiOperation({ summary: 'Collection count', description: 'Returns non-fungible/semi-fungible/meta-esdt collection count' })
+  @ApiOperation({ summary: 'Collection count', description: 'Returns non-fungible/semi-fungible/meta-dcdt collection count' })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
   @ApiQuery({ name: 'creator', description: 'Filter collections where the given address has a creator role', required: false, deprecated: true })
   @ApiQuery({ name: 'before', description: 'Return all collections before given timestamp or timestampMs', required: false, type: Number })
   @ApiQuery({ name: 'after', description: 'Return all collections after given timestamp or timestampMs', required: false, type: Number })
@@ -111,8 +111,8 @@ export class CollectionController {
   @ApiQuery({ name: 'canUpdateAttributes', description: 'Filter by address with canUpdateAttributes role', required: false })
   @ApiQuery({ name: 'canAddUri', description: 'Filter by address with canAddUri role', required: false })
   @ApiQuery({ name: 'canTransferRole', description: 'Filter by address with canTransferRole role', required: false })
-  @ApiQuery({ name: 'excludeMetaESDT', description: 'Do not include collections of type "MetaESDT" in the response', required: false })
-  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleESDTv2/DynamicNonFungibleESDT/DynamicSemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'excludeMetaDCDT', description: 'Do not include collections of type "MetaDCDT" in the response', required: false })
+  @ApiQuery({ name: 'subType', description: 'Filter by type (NonFungibleDCDTv2/DynamicNonFungibleDCDT/DynamicSemiFungibleDCDT)', required: false })
   @ApiOkResponse({ type: Number })
   async getCollectionCount(
     @Query('search') search?: string,
@@ -127,7 +127,7 @@ export class CollectionController {
     @Query('canUpdateAttributes', ParseAddressPipe) canUpdateAttributes?: string,
     @Query('canAddUri', ParseAddressPipe) canAddUri?: string,
     @Query('canTransferRole', ParseAddressPipe) canTransferRole?: string,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
     return await this.collectionService.getNftCollectionCount(new CollectionFilter({
       search,
@@ -141,7 +141,7 @@ export class CollectionController {
       canUpdateAttributes,
       canAddUri,
       canTransferRole,
-      excludeMetaESDT,
+      excludeMetaDCDT,
     }));
   }
 
@@ -159,7 +159,7 @@ export class CollectionController {
     @Query('canUpdateAttributes', ParseAddressPipe) canUpdateAttributes?: string,
     @Query('canAddUri', ParseAddressPipe) canAddUri?: string,
     @Query('canTransferRole', ParseAddressPipe) canTransferRole?: string,
-    @Query('excludeMetaESDT', ParseBoolPipe) excludeMetaESDT?: boolean,
+    @Query('excludeMetaDCDT', ParseBoolPipe) excludeMetaDCDT?: boolean,
   ): Promise<number> {
     return await this.collectionService.getNftCollectionCount(new CollectionFilter({
       search,
@@ -172,12 +172,12 @@ export class CollectionController {
       canUpdateAttributes,
       canAddUri,
       canTransferRole,
-      excludeMetaESDT,
+      excludeMetaDCDT,
     }));
   }
 
   @Get('/collections/:collection')
-  @ApiOperation({ summary: 'Collection details', description: 'Returns non-fungible/semi-fungible/meta-esdt collection details' })
+  @ApiOperation({ summary: 'Collection details', description: 'Returns non-fungible/semi-fungible/meta-dcdt collection details' })
   @ApiOkResponse({ type: NftCollectionDetailed })
   @ApiNotFoundResponse({ description: 'Token collection not found' })
   async getNftCollection(
@@ -207,7 +207,7 @@ export class CollectionController {
   }
 
   @Get("/collections/:collection/nfts")
-  @ApiOperation({ summary: 'Collection NFTs', description: 'Returns non-fungible/semi-fungible/meta-esdt tokens that belong to a collection' })
+  @ApiOperation({ summary: 'Collection NFTs', description: 'Returns non-fungible/semi-fungible/meta-dcdt tokens that belong to a collection' })
   @ApiOkResponse({ type: [Nft] })
   @ApplyComplexity({ target: Nft })
   @ApiNotFoundResponse({ description: 'Token collection not found' })
@@ -224,8 +224,8 @@ export class CollectionController {
   @ApiQuery({ name: 'traits', description: 'Filter NFTs by traits. Key-value format (<key1>:<value1>;<key2>:<value2>)', required: false, type: Boolean })
   @ApiQuery({ name: 'nonceBefore', description: 'Return all NFTs with given nonce before the given number', required: false, type: Number })
   @ApiQuery({ name: 'nonceAfter', description: 'Return all NFTs with given nonce after the given number', required: false, type: Number })
-  @ApiQuery({ name: 'withOwner', description: 'Return owner where type = NonFungibleESDT', required: false, type: Boolean })
-  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleESDT', required: false, type: Boolean })
+  @ApiQuery({ name: 'withOwner', description: 'Return owner where type = NonFungibleDCDT', required: false, type: Boolean })
+  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleDCDT', required: false, type: Boolean })
   @ApiQuery({ name: 'withAssets', description: 'Return assets information (defaults to true)', required: false, type: Boolean })
   @ApiQuery({ name: 'sort', description: 'Sorting criteria', required: false, enum: SortCollectionNfts })
   @ApiQuery({ name: 'order', description: 'Sorting order (asc / desc)', required: false, enum: SortOrder })
@@ -263,7 +263,7 @@ export class CollectionController {
   }
 
   @Get("/collections/:collection/nfts/count")
-  @ApiOperation({ summary: 'Collection NFT count', description: 'Returns non-fungible/semi-fungible/meta-esdt token count that belong to a collection' })
+  @ApiOperation({ summary: 'Collection NFT count', description: 'Returns non-fungible/semi-fungible/meta-dcdt token count that belong to a collection' })
   @ApiOkResponse({ type: Number })
   @ApiNotFoundResponse({ description: 'Token collection not found' })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })

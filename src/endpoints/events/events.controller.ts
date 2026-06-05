@@ -2,7 +2,7 @@ import { Controller, DefaultValuePipe, Get, NotFoundException, Param, Query } fr
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { EventsService } from './events.service';
 import { QueryPagination } from '../../common/entities/query.pagination';
-import { ParseAddressPipe, ParseIntPipe } from '@multiversx/sdk-nestjs-common';
+import { ParseAddressPipe, ParseIntPipe } from '@dharitricore/sdk-nestjs-common';
 
 import { Events } from './entities/events';
 import { EventsFilter } from './entities/events.filter';

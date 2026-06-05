@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { EsdtType } from "../../esdt/entities/esdt.type";
-import { EsdtSubType } from "src/endpoints/esdt/entities/esdt.sub.type";
+import { DcdtType } from "../../dcdt/entities/dcdt.type";
+import { DcdtSubType } from "src/endpoints/dcdt/entities/dcdt.sub.type";
 import { TokenOwnersHistory } from "./token.owner.history";
 
 export class TokenProperties {
@@ -15,10 +15,10 @@ export class TokenProperties {
   name: string = '';
 
   @ApiProperty()
-  type: EsdtType = EsdtType.NonFungibleESDT;
+  type: DcdtType = DcdtType.NonFungibleDCDT;
 
   @ApiProperty()
-  subType: EsdtSubType | undefined = undefined;
+  subType: DcdtSubType | undefined = undefined;
 
   @ApiProperty()
   owner: string = '';

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { EsdtLockedAccount } from "src/endpoints/esdt/entities/esdt.locked.account";
+import { DcdtLockedAccount } from "src/endpoints/dcdt/entities/dcdt.locked.account";
 
 export class TokenSupplyResult {
   constructor(init?: Partial<TokenSupplyResult>) {
@@ -21,6 +21,6 @@ export class TokenSupplyResult {
   @ApiProperty({ description: 'Initial minted details', type: String })
   initialMinted: string | number | undefined;
 
-  @ApiProperty({ description: 'Esdt locked accounts details', type: EsdtLockedAccount, isArray: true })
-  lockedAccounts: EsdtLockedAccount[] | undefined = undefined;
+  @ApiProperty({ description: 'Dcdt locked accounts details', type: DcdtLockedAccount, isArray: true })
+  lockedAccounts: DcdtLockedAccount[] | undefined = undefined;
 }

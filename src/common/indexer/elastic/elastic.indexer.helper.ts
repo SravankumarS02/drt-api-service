@@ -1,5 +1,5 @@
-import { AddressUtils, BinaryUtils } from "@multiversx/sdk-nestjs-common";
-import { AbstractQuery, ElasticQuery, MatchQuery, QueryConditionOptions, QueryOperator, QueryType, RangeGreaterThan, RangeGreaterThanOrEqual, RangeLowerThan, RangeLowerThanOrEqual } from "@multiversx/sdk-nestjs-elastic";
+import { AddressUtils, BinaryUtils } from "@dharitricore/sdk-nestjs-common";
+import { AbstractQuery, ElasticQuery, MatchQuery, QueryConditionOptions, QueryOperator, QueryType, RangeGreaterThan, RangeGreaterThanOrEqual, RangeLowerThan, RangeLowerThanOrEqual } from "@dharitricore/sdk-nestjs-elastic";
 import { Injectable } from "@nestjs/common";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { QueryPagination } from "src/common/entities/query.pagination";
@@ -8,7 +8,7 @@ import { BlsService } from "src/endpoints/bls/bls.service";
 import { CollectionFilter } from "src/endpoints/collections/entities/collection.filter";
 import { NftFilter } from "src/endpoints/nfts/entities/nft.filter";
 import { RoundFilter } from "src/endpoints/rounds/entities/round.filter";
-import { EsdtType } from "src/endpoints/esdt/entities/esdt.type";
+import { DcdtType } from "src/endpoints/dcdt/entities/dcdt.type";
 import { TokenWithRolesFilter } from "src/endpoints/tokens/entities/token.with.roles.filter";
 import { TransactionFilter } from "src/endpoints/transactions/entities/transaction.filter";
 import { TransactionType } from "src/endpoints/transactions/entities/transaction.type";
@@ -23,9 +23,9 @@ import { TimeUtils } from "src/utils/time.utils";
 
 @Injectable()
 export class ElasticIndexerHelper {
-  private nonFungibleEsdtTypes: NftType[] = [NftType.NonFungibleESDT, NftType.NonFungibleESDTv2, NftType.DynamicNonFungibleESDT];
-  private semiFungibleEsdtTypes: NftType[] = [NftType.SemiFungibleESDT, NftType.DynamicSemiFungibleESDT];
-  private metaEsdtTypes: NftType[] = [NftType.MetaESDT, NftType.DynamicMetaESDT];
+  private nonFungibleDcdtTypes: NftType[] = [NftType.NonFungibleDCDT, NftType.NonFungibleDCDTv2, NftType.DynamicNonFungibleDCDT];
+  private semiFungibleDcdtTypes: NftType[] = [NftType.SemiFungibleDCDT, NftType.DynamicSemiFungibleDCDT];
+  private metaDcdtTypes: NftType[] = [NftType.MetaDCDT, NftType.DynamicMetaDCDT];
 
   constructor(
     private readonly apiConfigService: ApiConfigService,
@@ -89,12 +89,12 @@ export class ElasticIndexerHelper {
       elasticQuery = elasticQuery.withMustCondition(QueryType.Should(
         [
           QueryType.Match('currentOwner', address),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTCreate', address)]),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTBurn', address)]),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTAddQuantity', address)]),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTUpdateAttributes', address)]),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTAddURI', address)]),
-          QueryType.Nested('roles', [new MatchQuery('roles.ESDTTransferRole', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTCreate', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTBurn', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTAddQuantity', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTUpdateAttributes', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTAddURI', address)]),
+          QueryType.Nested('roles', [new MatchQuery('roles.DCDTTransferRole', address)]),
         ],
       ));
     }
@@ -102,33 +102,33 @@ export class ElasticIndexerHelper {
     elasticQuery = this.applyTimestampRangeFilter(elasticQuery, filter.before, filter.after);
 
     if (filter.canCreate !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTRoleNFTCreate', address, filter.canCreate);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTRoleNFTCreate', address, filter.canCreate);
     }
 
     if (filter.canBurn !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTRoleNFTBurn', address, filter.canBurn);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTRoleNFTBurn', address, filter.canBurn);
     }
 
     if (filter.canAddQuantity !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTRoleNFTAddQuantity', address, filter.canAddQuantity);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTRoleNFTAddQuantity', address, filter.canAddQuantity);
     }
 
     if (filter.canUpdateAttributes !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTRoleNFTUpdateAttributes', address, filter.canUpdateAttributes);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTRoleNFTUpdateAttributes', address, filter.canUpdateAttributes);
     }
 
     if (filter.canAddUri !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTRoleNFTAddURI', address, filter.canAddUri);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTRoleNFTAddURI', address, filter.canAddUri);
     }
 
     if (filter.canTransferRole !== undefined) {
-      elasticQuery = this.getRoleCondition(elasticQuery, 'ESDTTransferRole', address, filter.canTransferRole);
+      elasticQuery = this.getRoleCondition(elasticQuery, 'DCDTTransferRole', address, filter.canTransferRole);
     }
 
-    if (filter.excludeMetaESDT === true && !filter.type) {
+    if (filter.excludeMetaDCDT === true && !filter.type) {
       elasticQuery = elasticQuery.withMustMultiShouldCondition([
-        ...this.nonFungibleEsdtTypes,
-        ...this.semiFungibleEsdtTypes,
+        ...this.nonFungibleDcdtTypes,
+        ...this.semiFungibleDcdtTypes,
       ], type => QueryType.Match('type', type));
     }
 
@@ -137,14 +137,14 @@ export class ElasticIndexerHelper {
 
       for (const type of filter.type) {
         switch (type) {
-          case NftType.NonFungibleESDT:
-            types.push(...this.nonFungibleEsdtTypes);
+          case NftType.NonFungibleDCDT:
+            types.push(...this.nonFungibleDcdtTypes);
             break;
-          case NftType.SemiFungibleESDT:
-            types.push(...this.semiFungibleEsdtTypes);
+          case NftType.SemiFungibleDCDT:
+            types.push(...this.semiFungibleDcdtTypes);
             break;
-          case NftType.MetaESDT:
-            types.push(...this.metaEsdtTypes);
+          case NftType.MetaDCDT:
+            types.push(...this.metaDcdtTypes);
             break;
         }
       }
@@ -222,14 +222,14 @@ export class ElasticIndexerHelper {
 
       for (const type of filter.type) {
         switch (type) {
-          case NftType.NonFungibleESDT:
-            types.push(...this.nonFungibleEsdtTypes);
+          case NftType.NonFungibleDCDT:
+            types.push(...this.nonFungibleDcdtTypes);
             break;
-          case NftType.SemiFungibleESDT:
-            types.push(...this.semiFungibleEsdtTypes);
+          case NftType.SemiFungibleDCDT:
+            types.push(...this.semiFungibleDcdtTypes);
             break;
-          case NftType.MetaESDT:
-            types.push(...this.metaEsdtTypes);
+          case NftType.MetaDCDT:
+            types.push(...this.metaDcdtTypes);
             break;
           default:
             types.push(filter.type);
@@ -319,8 +319,8 @@ export class ElasticIndexerHelper {
       elasticQuery = elasticQuery.withRangeFilter('nonce', new RangeGreaterThanOrEqual(filter.nonceAfter));
     }
 
-    if (filter.excludeMetaESDT === true) {
-      elasticQuery = elasticQuery.withMustMultiShouldCondition([...this.nonFungibleEsdtTypes, ...this.semiFungibleEsdtTypes], type => QueryType.Match('type', type));
+    if (filter.excludeMetaDCDT === true) {
+      elasticQuery = elasticQuery.withMustMultiShouldCondition([...this.nonFungibleDcdtTypes, ...this.semiFungibleDcdtTypes], type => QueryType.Match('type', type));
     }
 
     return elasticQuery;
@@ -399,7 +399,7 @@ export class ElasticIndexerHelper {
       elasticQuery = elasticQuery.withMustCondition(QueryType.Should(queries));
     }
 
-    if (filter.token === 'EGLD') {
+    if (filter.token === 'REWA') {
       elasticQuery = elasticQuery.withMustNotCondition(QueryType.Match('value', '0'));
     } else {
       elasticQuery = elasticQuery.withMustMatchCondition('tokens', filter.token, QueryOperator.AND);
@@ -462,17 +462,17 @@ export class ElasticIndexerHelper {
 
   public buildTokensWithRolesForAddressQuery(address: string, filter: TokenWithRolesFilter, pagination?: QueryPagination): ElasticQuery {
     const rolesConditions = [
-      QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleLocalMint', address)]),
-      QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleLocalBurn', address)]),
-      QueryType.Nested('roles', [new MatchQuery('roles.ESDTTransferRole', address)]),
+      QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleLocalMint', address)]),
+      QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleLocalBurn', address)]),
+      QueryType.Nested('roles', [new MatchQuery('roles.DCDTTransferRole', address)]),
     ];
 
-    if (filter.includeMetaESDT === true) {
-      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTAddQuantity', address)]));
-      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTAddURI', address)]));
-      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTCreate', address)]));
-      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTBurn', address)]));
-      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleNFTUpdateAttributes', address)]));
+    if (filter.includeMetaDCDT === true) {
+      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTAddQuantity', address)]));
+      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTAddURI', address)]));
+      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTCreate', address)]));
+      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTBurn', address)]));
+      rolesConditions.push(QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleNFTUpdateAttributes', address)]));
     }
 
     let elasticQuery = ElasticQuery.create()
@@ -486,10 +486,10 @@ export class ElasticIndexerHelper {
       .withMustMatchCondition('token', filter.identifier)
       .withMustMatchCondition('currentOwner', filter.owner);
 
-    if (filter.includeMetaESDT === true) {
-      elasticQuery = elasticQuery.withMustMultiShouldCondition([EsdtType.FungibleESDT, EsdtType.MetaESDT], type => QueryType.Match('type', type));
+    if (filter.includeMetaDCDT === true) {
+      elasticQuery = elasticQuery.withMustMultiShouldCondition([DcdtType.FungibleDCDT, DcdtType.MetaDCDT], type => QueryType.Match('type', type));
     } else {
-      elasticQuery = elasticQuery.withMustMatchCondition('type', EsdtType.FungibleESDT);
+      elasticQuery = elasticQuery.withMustMatchCondition('type', DcdtType.FungibleDCDT);
     }
 
     if (filter.search) {
@@ -502,12 +502,12 @@ export class ElasticIndexerHelper {
 
     if (filter.canMint !== undefined) {
       const condition = filter.canMint === true ? QueryConditionOptions.must : QueryConditionOptions.mustNot;
-      elasticQuery = elasticQuery.withCondition(condition, QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleLocalMint', address)]));
+      elasticQuery = elasticQuery.withCondition(condition, QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleLocalMint', address)]));
     }
 
     if (filter.canBurn !== undefined) {
       const condition = filter.canBurn === true ? QueryConditionOptions.must : QueryConditionOptions.mustNot;
-      elasticQuery = elasticQuery.withCondition(condition, QueryType.Nested('roles', [new MatchQuery('roles.ESDTRoleLocalBurn', address)]));
+      elasticQuery = elasticQuery.withCondition(condition, QueryType.Nested('roles', [new MatchQuery('roles.DCDTRoleLocalBurn', address)]));
     }
 
     if (pagination) {
@@ -591,7 +591,7 @@ export class ElasticIndexerHelper {
       }
     }
 
-    if (filter.token === 'EGLD') {
+    if (filter.token === 'REWA') {
       elasticQuery = elasticQuery.withMustNotCondition(QueryType.Match('value', '0'));
     } else {
       elasticQuery = elasticQuery.withMustMatchCondition('tokens', filter.token, QueryOperator.AND);

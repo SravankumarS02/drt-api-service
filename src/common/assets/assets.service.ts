@@ -2,16 +2,16 @@ import { Injectable } from "@nestjs/common";
 import { CacheInfo } from "src/utils/cache.info";
 import { TokenAssets } from "src/common/assets/entities/token.assets";
 import { AccountAssets } from "./entities/account.assets";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { MexPair } from "src/endpoints/mex/entities/mex.pair";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { MoaPair } from "src/endpoints/moa/entities/moa.pair";
 import { Identity } from "src/endpoints/identities/entities/identity";
-import { MexFarm } from "src/endpoints/mex/entities/mex.farm";
-import { MexSettings } from "src/endpoints/mex/entities/mex.settings";
+import { MoaFarm } from "src/endpoints/moa/entities/moa.farm";
+import { MoaSettings } from "src/endpoints/moa/entities/moa.settings";
 import { DnsContracts } from "src/utils/dns.contracts";
 import { NftRank } from "./entities/nft.rank";
-import { MexStakingProxy } from "src/endpoints/mex/entities/mex.staking.proxy";
+import { MoaStakingProxy } from "src/endpoints/moa/entities/moa.staking.proxy";
 import { Provider } from "src/endpoints/providers/entities/provider";
-import { ApiService } from "@multiversx/sdk-nestjs-http";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
 import { ApiConfigService } from "../api-config/api.config.service";
 import { KeybaseIdentity } from "../keybase/entities/keybase.identity";
 
@@ -95,7 +95,7 @@ export class AssetsService {
     );
   }
 
-  async getAllAccountAssetsRaw(providers?: Provider[], identities?: Identity[], pairs?: MexPair[], farms?: MexFarm[], mexSettings?: MexSettings, stakingProxies?: MexStakingProxy[]): Promise<{ [key: string]: AccountAssets }> {
+  async getAllAccountAssetsRaw(providers?: Provider[], identities?: Identity[], pairs?: MoaPair[], farms?: MoaFarm[], moaSettings?: MoaSettings, stakingProxies?: MoaStakingProxy[]): Promise<{ [key: string]: AccountAssets }> {
     if (!this.apiConfigService.isAssetsCdnFeatureEnabled()) {
       return {};
     }
@@ -131,8 +131,8 @@ export class AssetsService {
     if (pairs) {
       for (const pair of pairs) {
         allAssets[pair.address] = this.createAccountAsset(
-          `xExchange: ${pair.baseSymbol}/${pair.quoteSymbol} Liquidity Pool`,
-          ['xexchange', 'liquiditypool']
+          `Dharitrix: ${pair.baseSymbol}/${pair.quoteSymbol} Liquidity Pool`,
+          ['dharitrix', 'liquiditypool']
         );
       }
     }
@@ -140,45 +140,45 @@ export class AssetsService {
     if (farms) {
       for (const farm of farms) {
         allAssets[farm.address] = this.createAccountAsset(
-          `xExchange: ${farm.name} Farm`,
-          ['xexchange', 'farm']
+          `Dharitrix: ${farm.name} Farm`,
+          ['dharitrix', 'farm']
         );
       }
     }
 
-    if (mexSettings) {
-      for (const [index, wrapContract] of mexSettings.wrapContracts.entries()) {
+    if (moaSettings) {
+      for (const [index, wrapContract] of moaSettings.wrapContracts.entries()) {
         allAssets[wrapContract] = this.createAccountAsset(
-          `ESDT: WrappedEGLD Contract Shard ${index}`,
-          ['xexchange', 'wegld']
+          `DCDT: WrappedREWA Contract Shard ${index}`,
+          ['dharitrix', 'wrewa']
         );
       }
 
-      allAssets[mexSettings.lockedAssetContract] = this.createAccountAsset(
-        `xExchange: Locked asset Contract`,
-        ['xexchange', 'lockedasset']
+      allAssets[moaSettings.lockedAssetContract] = this.createAccountAsset(
+        `Dharitrix: Locked asset Contract`,
+        ['dharitrix', 'lockedasset']
       );
 
-      allAssets[mexSettings.distributionContract] = this.createAccountAsset(
-        `xExchange: Distribution Contract`,
-        ['xexchange', 'lockedasset']
+      allAssets[moaSettings.distributionContract] = this.createAccountAsset(
+        `Dharitrix: Distribution Contract`,
+        ['dharitrix', 'lockedasset']
       );
     }
 
     if (stakingProxies) {
       for (const stakingProxy of stakingProxies) {
         allAssets[stakingProxy.address] = this.createAccountAsset(
-          `xExchange: ${stakingProxy.dualYieldTokenName} Contract`,
-          ['xexchange', 'metastaking']
+          `Dharitrix: ${stakingProxy.dualYieldTokenName} Contract`,
+          ['dharitrix', 'metastaking']
         );
       }
     }
 
     for (const [index, address] of DnsContracts.addresses.entries()) {
       allAssets[address] = new AccountAssets({
-        name: `Multiversx DNS: Contract ${index}`,
+        name: `Dharitri DNS: Contract ${index}`,
         tags: ['dns'],
-        icon: 'multiversx',
+        icon: 'dharitri',
       });
     }
 
@@ -217,8 +217,8 @@ export class AssetsService {
     return new AccountAssets({
       name: name,
       tags: tags,
-      iconSvg: 'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/xexchange.svg',
-      iconPng: 'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/xexchange.png',
+      iconSvg: 'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitrix.svg',
+      iconPng: 'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitrix.png',
     });
   }
 }

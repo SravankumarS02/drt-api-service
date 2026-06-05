@@ -9,7 +9,7 @@ import { NftType } from "./entities/nft.type";
 import { NftService } from "./nft.service";
 import { QueryPagination } from 'src/common/entities/query.pagination';
 import { NftQueryOptions } from './entities/nft.query.options';
-import { ParseAddressPipe, ParseBoolPipe, ParseArrayPipe, ParseIntPipe, ParseNftPipe, ParseCollectionPipe, ApplyComplexity, ParseAddressArrayPipe, ParseBlockHashPipe, ParseEnumPipe, ParseRecordPipe, ParseNftArrayPipe, ParseCollectionArrayPipe, ParseEnumArrayPipe } from '@multiversx/sdk-nestjs-common';
+import { ParseAddressPipe, ParseBoolPipe, ParseArrayPipe, ParseIntPipe, ParseNftPipe, ParseCollectionPipe, ApplyComplexity, ParseAddressArrayPipe, ParseBlockHashPipe, ParseEnumPipe, ParseRecordPipe, ParseNftArrayPipe, ParseCollectionArrayPipe, ParseEnumArrayPipe } from '@dharitricore/sdk-nestjs-common';
 import { TransactionDetailed } from '../transactions/entities/transaction.detailed';
 import { TransactionStatus } from '../transactions/entities/transaction.status';
 import { SortOrder } from 'src/common/entities/sort.order';
@@ -33,14 +33,14 @@ export class NftController {
   ) { }
 
   @Get("/nfts")
-  @ApiOperation({ summary: 'Global NFTs', description: 'Returns a list of Non-Fungible / Semi-Fungible / MetaESDT tokens available on blockchain' })
+  @ApiOperation({ summary: 'Global NFTs', description: 'Returns a list of Non-Fungible / Semi-Fungible / MetaDCDT tokens available on blockchain' })
   @ApiOkResponse({ type: [Nft] })
   @ApplyComplexity({ target: Nft })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
   @ApiQuery({ name: 'size', description: 'Number of items to retrieve', required: false })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'Search by token identifiers, comma-separated', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT)', required: false })
   @ApiQuery({ name: 'subType', description: 'Filter by subType', required: false })
   @ApiQuery({ name: 'collection', description: 'Get all tokens by token collection', required: false })
   @ApiQuery({ name: 'collections', description: 'Get all tokens by token collections, comma-separated', required: false })
@@ -55,8 +55,8 @@ export class NftController {
   @ApiQuery({ name: 'traits', description: 'Filter NFTs by traits. Key-value format (<key1>:<value1>;<key2>:<value2>)', required: false, type: Boolean })
   @ApiQuery({ name: 'before', description: 'Return all NFTs before given timestamp or timestampMs', required: false, type: Number })
   @ApiQuery({ name: 'after', description: 'Return all NFTs after given timestamp or timestampMs', required: false, type: Number })
-  @ApiQuery({ name: 'withOwner', description: 'Return owner where type = NonFungibleESDT', required: false, type: Boolean })
-  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleESDT', required: false, type: Boolean })
+  @ApiQuery({ name: 'withOwner', description: 'Return owner where type = NonFungibleDCDT', required: false, type: Boolean })
+  @ApiQuery({ name: 'withSupply', description: 'Return supply where type = SemiFungibleDCDT', required: false, type: Boolean })
   async getNfts(
     @Query('from', new DefaultValuePipe(0), ParseIntPipe) from: number,
     @Query('size', new DefaultValuePipe(25), ParseIntPipe) size: number,
@@ -106,11 +106,11 @@ export class NftController {
   }
 
   @Get("/nfts/count")
-  @ApiOperation({ summary: 'Global NFT count', description: 'Returns the total number of Non-Fungible / Semi-Fungible / MetaESDT tokens' })
+  @ApiOperation({ summary: 'Global NFT count', description: 'Returns the total number of Non-Fungible / Semi-Fungible / MetaDCDT tokens' })
   @ApiOkResponse({ type: Number })
   @ApiQuery({ name: 'search', description: 'Search by collection identifier', required: false })
   @ApiQuery({ name: 'identifiers', description: 'Search by token identifiers, comma-separated', required: false })
-  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleESDT/SemiFungibleESDT/MetaESDT)', required: false })
+  @ApiQuery({ name: 'type', description: 'Filter by type (NonFungibleDCDT/SemiFungibleDCDT/MetaDCDT)', required: false })
   @ApiQuery({ name: 'subType', description: 'Filter by subType', required: false })
   @ApiQuery({ name: 'collection', description: 'Get all tokens by token collection', required: false })
   @ApiQuery({ name: 'collections', description: 'Get all tokens by token collections, comma-separated', required: false })
@@ -191,7 +191,7 @@ export class NftController {
   }
 
   @Get('/nfts/:identifier')
-  @ApiOperation({ summary: 'NFT details', description: 'Returns the details of an Non-Fungible / Semi-Fungible / MetaESDT token for a given identifier' })
+  @ApiOperation({ summary: 'NFT details', description: 'Returns the details of an Non-Fungible / Semi-Fungible / MetaDCDT token for a given identifier' })
   @ApiOkResponse({ type: Nft })
   @ApiNotFoundResponse({ description: 'Token not found' })
   async getNft(
@@ -229,7 +229,7 @@ export class NftController {
   }
 
   @Get('/nfts/:identifier/supply')
-  @ApiOperation({ summary: 'NFT supply', description: 'Returns Non-Fungible / Semi-Fungible / MetaESDT token supply details' })
+  @ApiOperation({ summary: 'NFT supply', description: 'Returns Non-Fungible / Semi-Fungible / MetaDCDT token supply details' })
   @ApiOkResponse({ type: NftSupply })
   @ApiNotFoundResponse({ description: 'Token not found' })
   async getNftSupply(
@@ -244,7 +244,7 @@ export class NftController {
   }
 
   @Get('/nfts/:identifier/accounts')
-  @ApiOperation({ summary: 'NFT accounts', description: 'Returns a list of addresses that hold balances for a specific Non-Fungible / Semi-Fungible / MetaESDT token' })
+  @ApiOperation({ summary: 'NFT accounts', description: 'Returns a list of addresses that hold balances for a specific Non-Fungible / Semi-Fungible / MetaDCDT token' })
   @ApiOkResponse({ type: [NftOwner] })
   @ApiNotFoundResponse({ description: 'Token not found' })
   @ApiQuery({ name: 'from', description: 'Number of items to skip for the result set', required: false })
@@ -263,7 +263,7 @@ export class NftController {
   }
 
   @Get('/nfts/:identifier/accounts/count')
-  @ApiOperation({ summary: 'NFT accounts count', description: 'Returns number of addresses that hold balances for a specific Non-Fungible / Semi-Fungible / MetaESDT token' })
+  @ApiOperation({ summary: 'NFT accounts count', description: 'Returns number of addresses that hold balances for a specific Non-Fungible / Semi-Fungible / MetaDCDT token' })
   @ApiOkResponse({ type: Number })
   async getNftAccountsCount(
     @Param('identifier', ParseNftPipe) identifier: string
@@ -276,7 +276,7 @@ export class NftController {
   }
 
   @Get("/nfts/:identifier/transactions")
-  @ApiOperation({ summary: 'NFT transactions', description: `Returns a list of transactions for a NonFungibleESDT or SemiFungibleESDT.` })
+  @ApiOperation({ summary: 'NFT transactions', description: `Returns a list of transactions for a NonFungibleDCDT or SemiFungibleDCDT.` })
   @ApplyComplexity({ target: TransactionDetailed })
   @ApiOkResponse({ type: [Transaction] })
   @ApiNotFoundResponse({ description: 'Token not found' })
@@ -345,7 +345,7 @@ export class NftController {
   }
 
   @Get("/nfts/:identifier/transactions/count")
-  @ApiOperation({ summary: 'NFT transactions count', description: 'Returns the total number of transactions for a specific NonFungibleESDT or SemiFungibleESDT' })
+  @ApiOperation({ summary: 'NFT transactions count', description: 'Returns the total number of transactions for a specific NonFungibleDCDT or SemiFungibleDCDT' })
   @ApiOkResponse({ type: Number })
   @ApiNotFoundResponse({ description: 'Token not found' })
   @ApiQuery({ name: 'sender', description: 'Address of the transaction sender', required: false })
@@ -388,7 +388,7 @@ export class NftController {
   }
 
   @Get("/nfts/:identifier/transfers")
-  @ApiOperation({ summary: 'NFT transfers', description: `Returns a list of transfers for a NonFungibleESDT or SemiFungibleESDT.` })
+  @ApiOperation({ summary: 'NFT transfers', description: `Returns a list of transfers for a NonFungibleDCDT or SemiFungibleDCDT.` })
   @ApplyComplexity({ target: TransactionDetailed })
   @ApiOkResponse({ type: [Transaction] })
   @ApiNotFoundResponse({ description: 'Token not found' })
@@ -450,7 +450,7 @@ export class NftController {
   }
 
   @Get("/nfts/:identifier/transfers/count")
-  @ApiOperation({ summary: 'NFT transfers count', description: 'Returns the total number of transfers for a specific NonFungibleESDT or SemiFungibleESDT' })
+  @ApiOperation({ summary: 'NFT transfers count', description: 'Returns the total number of transfers for a specific NonFungibleDCDT or SemiFungibleDCDT' })
   @ApiOkResponse({ type: Number })
   @ApiNotFoundResponse({ description: 'Token not found' })
   @ApiQuery({ name: 'sender', description: 'Address of the transfers sender', required: false })

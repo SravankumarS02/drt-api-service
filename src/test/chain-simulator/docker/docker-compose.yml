@@ -20,10 +20,10 @@ services:
 
   chainsimulator:
     container_name: chainsimulator
-    image: multiversx/chainsimulator:latest
+    image: dharitricore/chainsimulator:latest
     command: ["--node-override-config", "./overridable-config.toml"]
     volumes:
-      - ./overridable-config.toml:/multiversx/overridable-config.toml
+      - ./overridable-config.toml:/dharitri/overridable-config.toml
     depends_on:
       - elasticsearch
     environment:

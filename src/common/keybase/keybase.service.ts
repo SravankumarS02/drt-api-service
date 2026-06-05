@@ -4,8 +4,8 @@ import { ProviderService } from "src/endpoints/providers/provider.service";
 import { KeybaseIdentity } from "./entities/keybase.identity";
 import { CacheInfo } from "../../utils/cache.info";
 import { AssetsService } from "../assets/assets.service";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { AddressUtils, OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { AddressUtils, OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { ApiConfigService } from "../api-config/api.config.service";
 
 @Injectable()
@@ -127,7 +127,7 @@ export class KeybaseService {
 
     return new KeybaseIdentity({
       identity,
-      avatar: `https://raw.githubusercontent.com/multiversx/mx-assets/master${folder}/identities/${identity}/logo.png`,
+      avatar: `https://raw.githubusercontent.com/DharitriCore/drt-assets/master${folder}/identities/${identity}/logo.png`,
       ...info,
     });
   }

@@ -1,5 +1,5 @@
-import { Address, Transaction as TransactionFromSdk, TransactionComputer } from "@multiversx/sdk-core";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { Address, Transaction as TransactionFromSdk, TransactionComputer } from "@dharitricore/sdk-core";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Injectable, Logger } from "@nestjs/common";
 import { TransactionBatch } from "./entities/transaction.batch";
 import { TransactionBatchStatus } from "./entities/transaction.batch.status";

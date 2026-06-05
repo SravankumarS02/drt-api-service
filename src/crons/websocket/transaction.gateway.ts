@@ -8,7 +8,7 @@ import { WsValidationPipe } from 'src/utils/ws-validation.pipe';
 import { TransactionSubscribePayload } from '../../endpoints/transactions/entities/dtos/transaction.subscribe';
 import { WebsocketExceptionsFilter } from 'src/utils/ws-exceptions.filter';
 import { UseFilters, UseInterceptors } from '@nestjs/common';
-import { OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { OriginLogger } from '@dharitricore/sdk-nestjs-common';
 import { RoomKeyGenerator } from './room.key.generator';
 import { LockingGuardInterceptor } from 'src/utils/locking.guard.interceptor';
 @UseFilters(WebsocketExceptionsFilter)

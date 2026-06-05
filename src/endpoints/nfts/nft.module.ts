@@ -4,8 +4,8 @@ import { PluginModule } from "src/plugins/plugin.module";
 import { NftMediaModule } from "src/queue.worker/nft.worker/queue/job-services/media/nft.media.module";
 import { NftMetadataModule } from "src/queue.worker/nft.worker/queue/job-services/metadata/nft.metadata.module";
 import { CollectionModule } from "../collections/collection.module";
-import { EsdtModule } from "../esdt/esdt.module";
-import { MexModule } from "../mex/mex.module";
+import { DcdtModule } from "../dcdt/dcdt.module";
+import { MoaModule } from "../moa/moa.module";
 import { TokenModule } from "../tokens/token.module";
 import { NftExtendedAttributesService } from "./nft.extendedattributes.service";
 import { NftService } from "./nft.service";
@@ -13,12 +13,12 @@ import { LockedAssetModule } from "../../common/locked-asset/locked-asset.module
 
 @Module({
   imports: [
-    forwardRef(() => EsdtModule),
+    forwardRef(() => DcdtModule),
     forwardRef(() => TokenModule),
     forwardRef(() => CollectionModule),
     forwardRef(() => PluginModule),
     forwardRef(() => NftMetadataModule),
-    forwardRef(() => MexModule),
+    forwardRef(() => MoaModule),
     forwardRef(() => AssetsModule),
     forwardRef(() => LockedAssetModule),
     NftMediaModule,

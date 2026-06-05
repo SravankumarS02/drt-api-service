@@ -11,14 +11,14 @@ export class DappConfig {
   @ApiProperty({ type: String, example: 'Mainnet' })
   name: string = '';
 
-  @ApiProperty({ type: String, example: 'EGLD' })
-  egldLabel: string = '';
+  @ApiProperty({ type: String, example: 'REWA' })
+  rewaLabel: string = '';
 
   @ApiProperty({ type: String, example: '4' })
   decimals: string = '';
 
   @ApiProperty({ type: String, example: '18' })
-  egldDenomination: string = '';
+  rewaDenomination: string = '';
 
   @ApiProperty({ type: String, example: '1500' })
   gasPerDataByte: string = '';
@@ -26,19 +26,19 @@ export class DappConfig {
   @ApiProperty({ type: String, example: '4000' })
   apiTimeout: string = '';
 
-  @ApiProperty({ type: String, example: 'https://maiar.page.link/?apn=com.multiversx.maiar.wallet&isi=1519405832&ibi=com.multiversx.maiar.wallet&link=https://maiar.com/' })
+  @ApiProperty({ type: String, example: 'https://durian.page.link/?apn=com.dharitri.durian.wallet&isi=1519405832&ibi=com.dharitri.durian.wallet&link=https://durian.com/' })
   walletConnectDeepLink: string = '';
 
   @ApiProperty({ type: [String], example: 'https://bridge.walletconnect.org' })
   walletConnectBridgeAddresses: string = '';
 
-  @ApiProperty({ type: String, example: 'https://wallet.multiversx.com' })
+  @ApiProperty({ type: String, example: 'https://wallet.dharitri.org' })
   walletAddress: string = '';
 
-  @ApiProperty({ type: String, example: 'https://api.multiversx.com' })
+  @ApiProperty({ type: String, example: 'https://api.dharitri.org' })
   apiAddress: string = '';
 
-  @ApiProperty({ type: String, example: 'https://explorer.multiversx.com' })
+  @ApiProperty({ type: String, example: 'https://explorer.dharitri.org' })
   explorerAddress: string = '';
 
   @ApiProperty({ type: String, example: '1' })

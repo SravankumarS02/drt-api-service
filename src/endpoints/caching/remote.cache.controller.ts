@@ -1,5 +1,5 @@
-import { JwtAdminGuard, NativeAuthGuard } from "@multiversx/sdk-nestjs-auth";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { JwtAdminGuard, NativeAuthGuard } from "@dharitricore/sdk-nestjs-auth";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Inject, Param, Put, Query, UseGuards } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { ApiExcludeController, ApiResponse } from "@nestjs/swagger";

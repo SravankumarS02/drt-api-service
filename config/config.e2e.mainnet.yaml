@@ -46,16 +46,16 @@ features:
     enabled: false
   updateAccountExtraDetails:
     enabled: false
-    transfersLast24hUrl: 'https://tools.multiversx.com/growth-api/explorer/widgets/most-used/applications'
+    transfersLast24hUrl: 'https://tools.dharitri.org/growth-api/explorer/widgets/most-used/applications'
   marketplace:
     enabled: false
-    serviceUrl: 'https://nfts-graph.multiversx.com/graphql'
+    serviceUrl: 'https://nfts-graph.dharitri.org/graphql'
   exchange:
     enabled: false
-    serviceUrl: 'https://graph.xexchange.com/graphql'
+    serviceUrl: 'https://graph.dharitrix.com/graphql'
   dataApi:
     enabled: false
-    serviceUrl: 'https://data-api.multiversx.com'
+    serviceUrl: 'https://data-api.dharitri.org'
   auth:
     enabled: false
     maxExpirySeconds: 86400
@@ -122,16 +122,16 @@ features:
     maxLookBehindNonces: 100
   nodesFetch:
     enabled: false
-    serviceUrl: 'https://api.multiversx.com'
+    serviceUrl: 'https://api.dharitri.org'
   tokensFetch:
     enabled: false
-    serviceUrl: 'https://api.multiversx.com'
+    serviceUrl: 'https://api.dharitri.org'
   providersFetch:
     enabled: false
-    serviceUrl: 'https://api.multiversx.com'
+    serviceUrl: 'https://api.dharitri.org'
   assetsFetch:
     enabled: false
-    assetsUrl: 'https://tools.multiversx.com/assets-cdn'
+    assetsUrl: 'https://tools.dharitri.org/assets-cdn'
 image:
   width: 600
   height: 600
@@ -139,7 +139,7 @@ image:
 aws:
   s3KeyId: ''
   s3Secret: ''
-  s3Bucket: 'media.elrond.com'
+  s3Bucket: 'media.numbat.com'
   s3Region: ''
   s3Endpoint: ''
 urls:
@@ -148,16 +148,16 @@ urls:
     - 'http://localhost:9200'
   gateway:
     - 'http://localhost:8085'
-  verifier: 'https://play-api.multiversx.com'
+  verifier: 'https://play-api.dharitri.org'
   redis: '127.0.0.1'
   rabbitmq: 'amqp://127.0.0.1:5672'
-  providers: 'https://delegation-api.multiversx.com/providers'
-  delegation: 'https://delegation-api.multiversx.com'
-  media: 'https://media.elrond.com'
+  providers: 'https://delegation-api.dharitri.org/providers'
+  delegation: 'https://delegation-api.dharitri.org'
+  media: 'https://media.numbat.com'
   tmp: '/tmp'
   ipfs: 'https://ipfs.io/ipfs'
-  socket: 'socket-api-fra.multiversx.com'
-  maiarId: 'https://id-api.multiversx.com'
+  socket: 'socket-api-fra.dharitri.org'
+  durianId: 'https://id-api.dharitri.org'
 indexer:
   type: 'elastic'
   maxPagination: 10000
@@ -179,12 +179,12 @@ keepAliveTimeout:
   downstream: 61000
   upstream: 60000
 contracts:
-  esdt: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls8a5w6u'
-  auction: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllst77y4l'
-  staking: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqllls0lczs7'
-  delegationManager: 'erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6'
-  delegation: 'erd1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q6shuwt'
-  metabonding: 'erd1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpsk39rjj'
+  dcdt: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzllls6prdez'
+  auction: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqplllskzf8kp'
+  staking: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqlllsjr0pnq'
+  delegationManager: 'drt1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllsz8he8y'
+  delegation: 'drt1qqqqqqqqqqqqqpgqxwakt2g7u9atsnr03gqcgmhcv38pt7mkd94q8vqld4'
+  metabonding: 'drt1qqqqqqqqqqqqqpgq50dge6rrpcra4tp9hl57jl0893a4r2r72jpstdjq3v'
 inflation:
   - 1952123
   - 1746637

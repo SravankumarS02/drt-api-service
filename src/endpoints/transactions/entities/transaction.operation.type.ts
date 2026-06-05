@@ -3,10 +3,10 @@ import { registerEnumType } from '@nestjs/graphql';
 export enum TransactionOperationType {
   none = 'none',
   nft = 'nft',
-  esdt = 'esdt',
+  dcdt = 'dcdt',
   log = 'log',
   error = 'error',
-  egld = 'egld'
+  rewa = 'rewa'
 }
 
 registerEnumType(TransactionOperationType, {
@@ -19,8 +19,8 @@ registerEnumType(TransactionOperationType, {
     nft: {
       description: 'NFT operation type.',
     },
-    esdt: {
-      description: 'ESDT operation type.',
+    dcdt: {
+      description: 'DCDT operation type.',
     },
     log: {
       description: 'Log operation type.',
@@ -28,8 +28,8 @@ registerEnumType(TransactionOperationType, {
     error: {
       description: 'Error operation type.',
     },
-    egld: {
-      description: 'EGLD operation type.',
+    rewa: {
+      description: 'REWA operation type.',
     },
   },
 });

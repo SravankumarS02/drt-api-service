@@ -1,11 +1,11 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
-import { ElasticQuery, QueryOperator, QueryType, QueryConditionOptions, ElasticSortOrder, ElasticSortProperty, RangeGreaterThanOrEqual, MatchQuery } from "@multiversx/sdk-nestjs-elastic";
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
+import { ElasticQuery, QueryOperator, QueryType, QueryConditionOptions, ElasticSortOrder, ElasticSortProperty, RangeGreaterThanOrEqual, MatchQuery } from "@dharitricore/sdk-nestjs-elastic";
 import { IndexerInterface } from "../indexer.interface";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { CollectionFilter } from "src/endpoints/collections/entities/collection.filter";
 import { QueryPagination } from "src/common/entities/query.pagination";
-import { EsdtType } from "src/endpoints/esdt/entities/esdt.type";
+import { DcdtType } from "src/endpoints/dcdt/entities/dcdt.type";
 import { BlockFilter } from "src/endpoints/blocks/entities/block.filter";
 import { NftFilter } from "src/endpoints/nfts/entities/nft.filter";
 import { TransactionFilter } from "src/endpoints/transactions/entities/transaction.filter";
@@ -34,9 +34,9 @@ import { TimeUtils } from "src/utils/time.utils";
 
 @Injectable()
 export class ElasticIndexerService implements IndexerInterface {
-  private nonFungibleEsdtTypes: NftType[] = [NftType.NonFungibleESDT, NftType.NonFungibleESDTv2, NftType.DynamicNonFungibleESDT];
-  private semiFungibleEsdtTypes: NftType[] = [NftType.SemiFungibleESDT, NftType.DynamicSemiFungibleESDT];
-  private metaEsdtTypes: NftType[] = [NftType.MetaESDT, NftType.DynamicMetaESDT];
+  private nonFungibleDcdtTypes: NftType[] = [NftType.NonFungibleDCDT, NftType.NonFungibleDCDTv2, NftType.DynamicNonFungibleDCDT];
+  private semiFungibleDcdtTypes: NftType[] = [NftType.SemiFungibleDCDT, NftType.DynamicSemiFungibleDCDT];
+  private metaDcdtTypes: NftType[] = [NftType.MetaDCDT, NftType.DynamicMetaDCDT];
 
   constructor(
     private readonly apiConfigService: ApiConfigService,
@@ -93,7 +93,7 @@ export class ElasticIndexerService implements IndexerInterface {
 
   async getNftCountForAddress(address: string, filter: NftFilter): Promise<number> {
     const elasticQuery = this.indexerHelper.buildElasticNftFilter(filter, undefined, address);
-    return await this.elasticService.getCount('accountsesdt', elasticQuery);
+    return await this.elasticService.getCount('accountsdcdt', elasticQuery);
   }
 
   async getCollectionCountForAddress(address: string, filter: CollectionFilter): Promise<number> {
@@ -111,7 +111,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withCondition(QueryConditionOptions.mustNot, [QueryType.Match('address', 'pending')])
       .withCondition(QueryConditionOptions.must, [QueryType.Match('identifier', identifier, QueryOperator.AND)]);
 
-    return await this.elasticService.getCount('accountsesdt', elasticQuery);
+    return await this.elasticService.getCount('accountsdcdt', elasticQuery);
   }
 
   async getTransfersCount(filter: TransactionFilter): Promise<number> {
@@ -126,7 +126,7 @@ export class ElasticIndexerService implements IndexerInterface {
 
     query = this.buildTokenFilter(query, filter);
 
-    return await this.elasticService.getCount('accountsesdt', query);
+    return await this.elasticService.getCount('accountsdcdt', query);
   }
 
   async getTokensForAddress(address: string, queryPagination: QueryPagination, filter: TokenFilter): Promise<any[]> {
@@ -136,14 +136,14 @@ export class ElasticIndexerService implements IndexerInterface {
 
     query = this.buildTokenFilter(query, filter);
 
-    return await this.elasticService.getList('accountsesdt', 'token', query);
+    return await this.elasticService.getList('accountsdcdt', 'token', query);
   }
 
   async getTokenAccountsCount(identifier: string): Promise<number | undefined> {
     const elasticQuery: ElasticQuery = ElasticQuery.create()
       .withCondition(QueryConditionOptions.must, [QueryType.Match("token", identifier, QueryOperator.AND)]);
 
-    const count = await this.elasticService.getCount("accountsesdt", elasticQuery);
+    const count = await this.elasticService.getCount("accountsdcdt", elasticQuery);
     return count;
   }
 
@@ -154,7 +154,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withCondition(QueryConditionOptions.must, [QueryType.Match("token", identifier, QueryOperator.AND)])
       .withCondition(QueryConditionOptions.mustNot, [QueryType.Match('address', 'pending')]);
 
-    return await this.elasticService.getList("accountsesdt", identifier, elasticQuery);
+    return await this.elasticService.getList("accountsdcdt", identifier, elasticQuery);
   }
 
   async getTokensWithRolesForAddressCount(address: string, filter: TokenWithRolesFilter): Promise<number> {
@@ -366,7 +366,7 @@ export class ElasticIndexerService implements IndexerInterface {
     return await this.elasticService.getList('accounts', 'address', elasticQuery);
   }
 
-  async getAccountEsdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<any[]> {
+  async getAccountDcdtByAddressesAndIdentifier(identifier: string, addresses: string[]): Promise<any[]> {
     const queries = [];
 
     for (const address of addresses) {
@@ -380,7 +380,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withRangeFilter("balanceNum", new RangeGreaterThanOrEqual(0))
       .withCondition(QueryConditionOptions.should, queries);
 
-    return await this.elasticService.getList('accountsesdt', 'identifier', elasticQuery);
+    return await this.elasticService.getList('accountsdcdt', 'identifier', elasticQuery);
   }
 
   async getNftTags(pagination: QueryPagination, search?: string): Promise<any[]> {
@@ -520,7 +520,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withPagination(pagination)
       .withSort([{ name: 'timestamp', order: ElasticSortOrder.descending }]);
 
-    return await this.elasticService.getList('accountsesdthistory', 'address', elasticQuery);
+    return await this.elasticService.getList('accountsdcdthistory', 'address', elasticQuery);
   }
 
   async getAccountHistoryCount(address: string, filter?: AccountHistoryFilter): Promise<number> {
@@ -532,21 +532,21 @@ export class ElasticIndexerService implements IndexerInterface {
   async getAccountTokenHistoryCount(address: string, tokenIdentifier: string, filter?: AccountHistoryFilter): Promise<number> {
     const elasticQuery: ElasticQuery = this.indexerHelper.buildAccountHistoryFilterQuery(address, tokenIdentifier, filter);
 
-    return await this.elasticService.getCount('accountsesdthistory', elasticQuery);
+    return await this.elasticService.getCount('accountsdcdthistory', elasticQuery);
   }
 
-  async getAccountEsdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<any[]> {
+  async getAccountDcdtHistory(address: string, pagination: QueryPagination, filter: AccountHistoryFilter): Promise<any[]> {
     const elasticQuery: ElasticQuery = this.indexerHelper.buildAccountHistoryFilterQuery(address, undefined, filter)
       .withPagination(pagination)
       .withSort([{ name: 'timestamp', order: ElasticSortOrder.descending }]);
 
-    return await this.elasticService.getList('accountsesdthistory', 'address', elasticQuery);
+    return await this.elasticService.getList('accountsdcdthistory', 'address', elasticQuery);
   }
 
-  async getAccountEsdtHistoryCount(address: string, filter?: AccountHistoryFilter): Promise<number> {
+  async getAccountDcdtHistoryCount(address: string, filter?: AccountHistoryFilter): Promise<number> {
     const elasticQuery: ElasticQuery = this.indexerHelper.buildAccountHistoryFilterQuery(address, undefined, filter);
 
-    return await this.elasticService.getCount('accountsesdthistory', elasticQuery);
+    return await this.elasticService.getCount('accountsdcdthistory', elasticQuery);
   }
 
   async getTransactions(filter: TransactionFilter, pagination: QueryPagination, address?: string): Promise<any[]> {
@@ -586,8 +586,8 @@ export class ElasticIndexerService implements IndexerInterface {
   }
 
   private buildTokenFilter(query: ElasticQuery, filter: TokenFilter): ElasticQuery {
-    if (filter.includeMetaESDT === true) {
-      query = query.withMustMultiShouldCondition([TokenType.FungibleESDT, TokenType.MetaESDT], type => QueryType.Match('type', type));
+    if (filter.includeMetaDCDT === true) {
+      query = query.withMustMultiShouldCondition([TokenType.FungibleDCDT, TokenType.MetaDCDT], type => QueryType.Match('type', type));
     } else {
       query = query.withMustNotCondition(QueryType.Exists('identifier'));
     }
@@ -665,7 +665,7 @@ export class ElasticIndexerService implements IndexerInterface {
     return await this.elasticService.getList('operations', 'scHash', elasticQuery);
   }
 
-  async getAccountEsdtByIdentifiers(identifiers: string[], pagination?: QueryPagination) {
+  async getAccountDcdtByIdentifiers(identifiers: string[], pagination?: QueryPagination) {
     if (identifiers.length === 0) {
       return [];
     }
@@ -684,10 +684,10 @@ export class ElasticIndexerService implements IndexerInterface {
       .withCondition(QueryConditionOptions.mustNot, [QueryType.Match('address', 'pending')])
       .withMustMultiShouldCondition(identifiers, identifier => QueryType.Match('identifier', identifier, QueryOperator.AND));
 
-    return await this.elasticService.getList('accountsesdt', 'identifier', elasticQuery);
+    return await this.elasticService.getList('accountsdcdt', 'identifier', elasticQuery);
   }
 
-  async getAccountsEsdtByCollection(identifiers: string[], pagination?: QueryPagination) {
+  async getAccountsDcdtByCollection(identifiers: string[], pagination?: QueryPagination) {
     if (identifiers.length === 0) {
       return [];
     }
@@ -706,7 +706,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withCondition(QueryConditionOptions.mustNot, [QueryType.Match('address', 'pending')])
       .withMustMultiShouldCondition(identifiers, identifier => QueryType.Match('collection', identifier, QueryOperator.AND));
 
-    return await this.elasticService.getList('accountsesdt', 'identifier', elasticQuery);
+    return await this.elasticService.getList('accountsdcdt', 'identifier', elasticQuery);
   }
 
   async getNftsForAddress(address: string, filter: NftFilter, pagination: QueryPagination): Promise<any[]> {
@@ -717,7 +717,7 @@ export class ElasticIndexerService implements IndexerInterface {
         { name: 'tokenNonce', order: ElasticSortOrder.descending },
       ]);
 
-    return await this.elasticService.getList('accountsesdt', 'identifier', elasticQuery);
+    return await this.elasticService.getList('accountsdcdt', 'identifier', elasticQuery);
   }
 
   async getNfts(pagination: QueryPagination, filter: NftFilter, identifier?: string): Promise<any[]> {
@@ -738,7 +738,7 @@ export class ElasticIndexerService implements IndexerInterface {
     if (identifier !== undefined) {
       const [tokensResult, accountsResult] = await Promise.all([
         this.elasticService.getList('tokens', 'identifier', elasticQuery).catch(() => []),
-        this.elasticService.getList('accountsesdt', 'identifier',
+        this.elasticService.getList('accountsdcdt', 'identifier',
           ElasticQuery.create()
             .withMustMatchCondition('identifier', identifier, QueryOperator.AND)
             .withPagination(pagination)
@@ -785,17 +785,17 @@ export class ElasticIndexerService implements IndexerInterface {
         'data.uris',
       ])
       .withMustExistCondition('identifier')
-      .withMustMultiShouldCondition([EsdtType.NonFungibleESDT, EsdtType.SemiFungibleESDT, EsdtType.MetaESDT], type => QueryType.Match('type', type))
+      .withMustMultiShouldCondition([DcdtType.NonFungibleDCDT, DcdtType.SemiFungibleDCDT, DcdtType.MetaDCDT], type => QueryType.Match('type', type))
       .withPagination({ from: 0, size: 10000 });
 
     return await this.elasticService.getScrollableList('tokens', 'identifier', query, action);
   }
 
-  async getEsdtAccountsCount(identifier: string): Promise<number> {
+  async getDcdtAccountsCount(identifier: string): Promise<number> {
     const elasticQuery: ElasticQuery = ElasticQuery.create()
       .withCondition(QueryConditionOptions.must, [QueryType.Match("token", identifier, QueryOperator.AND)]);
 
-    const count = await this.elasticService.getCount("accountsesdt", elasticQuery);
+    const count = await this.elasticService.getCount("accountsdcdt", elasticQuery);
     return count;
   }
 
@@ -804,7 +804,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withPagination({ from: 0, size: 10000 })
       .withMustMatchCondition('token', identifier, QueryOperator.AND);
 
-    return await this.elasticService.getScrollableList('accountsesdt', 'id', query, action);
+    return await this.elasticService.getScrollableList('accountsdcdt', 'id', query, action);
   }
 
   async getPublicKeys(shard: number, epoch: number): Promise<string[] | undefined> {
@@ -828,10 +828,10 @@ export class ElasticIndexerService implements IndexerInterface {
     filter: CollectionFilter,
     pagination: QueryPagination
   ): Promise<{ collection: string, count: number, balance: number }[]> {
-    let filterTypes = [...this.nonFungibleEsdtTypes, ...this.semiFungibleEsdtTypes];
+    let filterTypes = [...this.nonFungibleDcdtTypes, ...this.semiFungibleDcdtTypes];
 
-    if (!filter.excludeMetaESDT) {
-      filterTypes.push(...this.metaEsdtTypes);
+    if (!filter.excludeMetaDCDT) {
+      filterTypes.push(...this.metaDcdtTypes);
     }
 
     if (filter.type && filter.type.length > 0) {
@@ -839,14 +839,14 @@ export class ElasticIndexerService implements IndexerInterface {
 
       for (const type of filter.type) {
         switch (type) {
-          case NftType.NonFungibleESDT:
-            filterTypes.push(...this.nonFungibleEsdtTypes);
+          case NftType.NonFungibleDCDT:
+            filterTypes.push(...this.nonFungibleDcdtTypes);
             break;
-          case NftType.SemiFungibleESDT:
-            filterTypes.push(...this.semiFungibleEsdtTypes);
+          case NftType.SemiFungibleDCDT:
+            filterTypes.push(...this.semiFungibleDcdtTypes);
             break;
-          case NftType.MetaESDT:
-            filterTypes.push(...this.metaEsdtTypes);
+          case NftType.MetaDCDT:
+            filterTypes.push(...this.metaDcdtTypes);
             break;
           default:
             filterTypes.push(type);
@@ -904,7 +904,7 @@ export class ElasticIndexerService implements IndexerInterface {
           },
         });
 
-      const result = await this.elasticService.post(`${this.apiConfigService.getElasticUrl()}/accountsesdt/_search`, elasticQuery.toJson());
+      const result = await this.elasticService.post(`${this.apiConfigService.getElasticUrl()}/accountsdcdt/_search`, elasticQuery.toJson());
       const buckets = result?.data?.aggregations?.collections?.buckets || [];
 
       if (buckets.length === 0) {
@@ -972,7 +972,7 @@ export class ElasticIndexerService implements IndexerInterface {
     return await this.elasticService.setCustomValue('tokens', identifier, 'metadata', value);
   }
 
-  async getEsdtProperties(identifier: string): Promise<any> {
+  async getDcdtProperties(identifier: string): Promise<any> {
     return await this.elasticService.getItem(
       'tokens',
       'identifier',
@@ -982,7 +982,7 @@ export class ElasticIndexerService implements IndexerInterface {
 
   async getAllFungibleTokens(): Promise<any[]> {
     const query = ElasticQuery.create()
-      .withMustMatchCondition('type', TokenType.FungibleESDT)
+      .withMustMatchCondition('type', TokenType.FungibleDCDT)
       .withFields(["name", "type", "currentOwner", "numDecimals", "properties", "timestamp", "ownersHistory", "paused"])
       .withMustNotExistCondition('identifier')
       .withPagination({ from: 0, size: 1000 });
@@ -1134,7 +1134,7 @@ export class ElasticIndexerService implements IndexerInterface {
       .withSort([{ name: 'timestamp', order: ElasticSortOrder.ascending }])
       .withPagination({ from: 0, size: 10000 });
 
-    const history = await this.elasticService.getList('accountsesdthistory', 'address', elasticQuery);
+    const history = await this.elasticService.getList('accountsdcdthistory', 'address', elasticQuery);
 
     for (const entry of history) {
       if (entry.identifier) {

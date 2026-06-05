@@ -1,6 +1,6 @@
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { CacheInfo } from "src/utils/cache.info";
-import { EsdtService } from "../esdt/esdt.service";
+import { DcdtService } from "../dcdt/dcdt.service";
 import { AssetsService } from "../../common/assets/assets.service";
 import { TokenTransferProperties } from "./entities/token.transfer.properties";
 import { TransactionLog } from "../transactions/entities/transaction.log";
@@ -11,12 +11,12 @@ import { TransactionLogEvent } from "../transactions/entities/transaction.log.ev
 import { TransactionOperationType } from "../transactions/entities/transaction.operation.type";
 import { SmartContractResult } from "../sc-results/entities/smart.contract.result";
 import { TransactionDetailed } from "../transactions/entities/transaction.detailed";
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { DataApiService } from "src/common/data-api/data-api.service";
 import BigNumber from "bignumber.js";
-import { EsdtType } from "../esdt/entities/esdt.type";
+import { DcdtType } from "../dcdt/entities/dcdt.type";
 
 @Injectable()
 export class TokenTransferService {
@@ -24,8 +24,8 @@ export class TokenTransferService {
 
   constructor(
     private readonly cachingService: CacheService,
-    @Inject(forwardRef(() => EsdtService))
-    private readonly esdtService: EsdtService,
+    @Inject(forwardRef(() => DcdtService))
+    private readonly dcdtService: DcdtService,
     private readonly assetsService: AssetsService,
     private readonly dataApiService: DataApiService
   ) { }
@@ -40,32 +40,32 @@ export class TokenTransferService {
       return undefined;
     }
 
-    const esdtValues = elasticTransaction.esdtValues;
-    if (!esdtValues || esdtValues.length === 0) {
+    const dcdtValues = elasticTransaction.dcdtValues;
+    if (!dcdtValues || dcdtValues.length === 0) {
       return undefined;
     }
 
     const decodedData = BinaryUtils.base64Decode(elasticTransaction.data);
-    if (!decodedData.startsWith('ESDTTransfer@')) {
+    if (!decodedData.startsWith('DCDTTransfer@')) {
       return undefined;
     }
 
     const token = tokens[0];
-    const esdtValue = esdtValues[0];
+    const dcdtValue = dcdtValues[0];
 
-    return { tokenIdentifier: token, tokenAmount: esdtValue };
+    return { tokenIdentifier: token, tokenAmount: dcdtValue };
   }
 
   private async getTokenTransferPropertiesFromLogs(logs: TransactionLog[]): Promise<{ [key: string]: TokenTransferProperties | null }> {
     const identifiers: string[] = [];
     for (const log of logs) {
       for (const event of log.events) {
-        const action = this.getOperationEsdtActionByEventIdentifier(event.identifier);
+        const action = this.getOperationDcdtActionByEventIdentifier(event.identifier);
         if (action) {
           identifiers.push(BinaryUtils.base64Decode(event.topics[0]));
         }
 
-        if (event.identifier === TransactionLogEventIdentifier.MultiESDTNFTTransfer) {
+        if (event.identifier === TransactionLogEventIdentifier.MultiDCDTNFTTransfer) {
           for (let i = 1; i < (event.topics.length - 1) / 3; i++) {
             identifiers.push(BinaryUtils.base64Decode(event.topics[i * 3]));
           }
@@ -109,7 +109,7 @@ export class TokenTransferService {
 
       const operation = new TransactionOperation();
       operation.action = TransactionOperationAction.transfer;
-      operation.type = TransactionOperationType.egld;
+      operation.type = TransactionOperationType.rewa;
       operation.id = scResult.hash;
       operation.sender = scResult.sender;
       operation.receiver = scResult.receiver;
@@ -139,11 +139,11 @@ export class TokenTransferService {
         }
 
         if (!operation) {
-          const action = this.getOperationEsdtActionByEventIdentifier(event.identifier);
+          const action = this.getOperationDcdtActionByEventIdentifier(event.identifier);
           if (action) {
-            if (event.identifier === TransactionLogEventIdentifier.MultiESDTNFTTransfer) {
-              const multiESDTNFTOperations = this.getTransactionMultiESDTNFTOperations(txHash, log, event.address, event.topics, action, tokensProperties);
-              operations.push(...multiESDTNFTOperations);
+            if (event.identifier === TransactionLogEventIdentifier.MultiDCDTNFTTransfer) {
+              const multiDCDTNFTOperations = this.getTransactionMultiDCDTNFTOperations(txHash, log, event.address, event.topics, action, tokensProperties);
+              operations.push(...multiDCDTNFTOperations);
             } else {
               operation = this.getTransactionNftOperation(txHash, log, event.address, event.topics, action, tokensProperties);
             }
@@ -186,36 +186,36 @@ export class TokenTransferService {
     return operation;
   }
 
-  private getOperationEsdtActionByEventIdentifier(identifier: string): TransactionOperationAction | null {
+  private getOperationDcdtActionByEventIdentifier(identifier: string): TransactionOperationAction | null {
     switch (identifier) {
-      case TransactionLogEventIdentifier.ESDTNFTTransfer:
+      case TransactionLogEventIdentifier.DCDTNFTTransfer:
         return TransactionOperationAction.transfer;
-      case TransactionLogEventIdentifier.ESDTNFTBurn:
+      case TransactionLogEventIdentifier.DCDTNFTBurn:
         return TransactionOperationAction.burn;
-      case TransactionLogEventIdentifier.ESDTNFTAddQuantity:
+      case TransactionLogEventIdentifier.DCDTNFTAddQuantity:
         return TransactionOperationAction.addQuantity;
-      case TransactionLogEventIdentifier.ESDTNFTCreate:
+      case TransactionLogEventIdentifier.DCDTNFTCreate:
         return TransactionOperationAction.create;
-      case TransactionLogEventIdentifier.MultiESDTNFTTransfer:
+      case TransactionLogEventIdentifier.MultiDCDTNFTTransfer:
         return TransactionOperationAction.transfer;
-      case TransactionLogEventIdentifier.ESDTTransfer:
+      case TransactionLogEventIdentifier.DCDTTransfer:
         return TransactionOperationAction.transfer;
-      case TransactionLogEventIdentifier.ESDTBurn:
+      case TransactionLogEventIdentifier.DCDTBurn:
         return TransactionOperationAction.burn;
-      case TransactionLogEventIdentifier.ESDTLocalMint:
+      case TransactionLogEventIdentifier.DCDTLocalMint:
         return TransactionOperationAction.localMint;
-      case TransactionLogEventIdentifier.ESDTLocalBurn:
+      case TransactionLogEventIdentifier.DCDTLocalBurn:
         return TransactionOperationAction.localBurn;
-      case TransactionLogEventIdentifier.ESDTWipe:
+      case TransactionLogEventIdentifier.DCDTWipe:
         return TransactionOperationAction.wipe;
-      case TransactionLogEventIdentifier.ESDTFreeze:
+      case TransactionLogEventIdentifier.DCDTFreeze:
         return TransactionOperationAction.freeze;
       default:
         return null;
     }
   }
 
-  private getTransactionMultiESDTNFTOperations(txHash: string, log: TransactionLog, address: string, topics: string[], action: TransactionOperationAction, tokensProperties: { [key: string]: TokenTransferProperties | null }): TransactionOperation[] {
+  private getTransactionMultiDCDTNFTOperations(txHash: string, log: TransactionLog, address: string, topics: string[], action: TransactionOperationAction, tokensProperties: { [key: string]: TokenTransferProperties | null }): TransactionOperation[] {
     const operations: TransactionOperation[] = [];
 
     const receiverTopic = topics.last();
@@ -245,7 +245,7 @@ export class TokenTransferService {
       const properties = tokensProperties[identifier];
       const decimals = properties ? properties.decimals : undefined;
       const name = properties ? properties.name : undefined;
-      const esdtType = properties ? properties.type : undefined;
+      const dcdtType = properties ? properties.type : undefined;
       const svgUrl = properties ? properties.svgUrl : undefined;
       const ticker = properties ? properties.ticker : undefined;
 
@@ -256,9 +256,9 @@ export class TokenTransferService {
         identifier = `${collection}-${nonce}`;
       }
 
-      const type = nonce ? TransactionOperationType.nft : TransactionOperationType.esdt;
+      const type = nonce ? TransactionOperationType.nft : TransactionOperationType.dcdt;
 
-      return { id: log.id ?? '', action, type, esdtType, collection, identifier, ticker, name, sender: address, receiver, value, decimals, svgUrl, senderAssets: undefined, receiverAssets: undefined };
+      return { id: log.id ?? '', action, type, dcdtType, collection, identifier, ticker, name, sender: address, receiver, value, decimals, svgUrl, senderAssets: undefined, receiverAssets: undefined };
     } catch (error) {
       this.logger.error(`Error when parsing NFT transaction log for tx hash '${txHash}' with action '${action}' and topics: ${topics}`);
       this.logger.error(error);
@@ -287,7 +287,7 @@ export class TokenTransferService {
       const operation = new TransactionOperation();
       operation.id = log.id ?? '';
       operation.action = TransactionOperationAction.transfer;
-      operation.type = TransactionOperationType.egld;
+      operation.type = TransactionOperationType.rewa;
       operation.sender = sender;
       operation.receiver = receiver;
       operation.value = value;
@@ -310,18 +310,18 @@ export class TokenTransferService {
     // we clone it since we alter the resulting object 
     properties = JSON.parse(JSON.stringify(properties));
 
-    if (properties && properties.type !== EsdtType.FungibleESDT && options.nonce) {
+    if (properties && properties.type !== DcdtType.FungibleDCDT && options.nonce) {
       properties.identifier = `${options.identifier}-${options.nonce}`;
     }
 
     if (properties && options.applyValue && options.timestamp && options.value) {
-      const esdtPrice = await this.dataApiService.getEsdtTokenPrice(options.identifier, options.timestamp);
-      if (esdtPrice) {
-        properties.valueUsd = new BigNumber(esdtPrice).multipliedBy(options.value).shiftedBy(-(properties.decimals ?? 0)).toNumber();
+      const dcdtPrice = await this.dataApiService.getDcdtTokenPrice(options.identifier, options.timestamp);
+      if (dcdtPrice) {
+        properties.valueUsd = new BigNumber(dcdtPrice).multipliedBy(options.value).shiftedBy(-(properties.decimals ?? 0)).toNumber();
 
-        const egldPrice = await this.dataApiService.getEgldPrice(options.timestamp);
-        if (egldPrice) {
-          properties.valueEgld = properties.valueUsd / egldPrice;
+        const rewaPrice = await this.dataApiService.getRewaPrice(options.timestamp);
+        if (rewaPrice) {
+          properties.valueRewa = properties.valueUsd / rewaPrice;
         }
       }
     }
@@ -330,7 +330,7 @@ export class TokenTransferService {
   }
 
   async getTokenTransferPropertiesRaw(identifier: string): Promise<TokenTransferProperties | null> {
-    const properties = await this.esdtService.getEsdtTokenProperties(identifier);
+    const properties = await this.dcdtService.getDcdtTokenProperties(identifier);
     if (!properties) {
       return null;
     }
@@ -344,13 +344,13 @@ export class TokenTransferService {
       svgUrl: assets?.svgUrl ?? '',
     };
 
-    if (properties.type === EsdtType.FungibleESDT) {
+    if (properties.type === DcdtType.FungibleDCDT) {
       result.token = identifier;
     } else {
       result.collection = identifier;
     }
 
-    if ([EsdtType.FungibleESDT, EsdtType.MetaESDT].includes(properties.type)) {
+    if ([DcdtType.FungibleDCDT, DcdtType.MetaDCDT].includes(properties.type)) {
       result.decimals = properties.decimals;
     }
 

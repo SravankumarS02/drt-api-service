@@ -1,5 +1,5 @@
-import { OriginLogger } from "@multiversx/sdk-nestjs-common";
-import { ElasticQuery, ElasticService } from "@multiversx/sdk-nestjs-elastic";
+import { OriginLogger } from "@dharitricore/sdk-nestjs-common";
+import { ElasticQuery, ElasticService } from "@dharitricore/sdk-nestjs-elastic";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { ApiConfigService } from "../../../api-config/api.config.service";
 

@@ -15,7 +15,7 @@ export class NftCollection {
   collection: string = '';
 
   @ApiProperty({ enum: NftType })
-  type: NftType = NftType.NonFungibleESDT;
+  type: NftType = NftType.NonFungibleDCDT;
 
   @ApiProperty({ enum: NftSubType, nullable: true })
   subType: NftSubType | undefined = undefined;

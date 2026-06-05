@@ -26,7 +26,7 @@ class NoMappingDto {
 describe('DisallowedFieldCombinationConstraint', () => {
   it('is valid when only main field is provided', () => {
     const dto = new TestDto();
-    dto.address = 'erd1...';
+    dto.address = 'drt1...';
 
     const errors = validateSync(dto);
     expect(errors).toHaveLength(0);
@@ -34,7 +34,7 @@ describe('DisallowedFieldCombinationConstraint', () => {
 
   it('is valid when only conflicting fields are provided (no main field)', () => {
     const dto = new TestDto();
-    dto.sender = 'erd1...';
+    dto.sender = 'drt1...';
 
     const errors = validateSync(dto);
     expect(errors).toHaveLength(0);
@@ -42,8 +42,8 @@ describe('DisallowedFieldCombinationConstraint', () => {
 
   it('is invalid when main field and one conflicting field are provided', () => {
     const dto = new TestDto();
-    dto.address = 'erd1...';
-    dto.sender = 'erd1...';
+    dto.address = 'drt1...';
+    dto.sender = 'drt1...';
 
     const errors = validateSync(dto);
     expect(errors).toHaveLength(1);
@@ -54,9 +54,9 @@ describe('DisallowedFieldCombinationConstraint', () => {
 
   it('is invalid and reports all conflicting fields that are present', () => {
     const dto = new TestDto();
-    dto.address = 'erd1...';
-    dto.sender = 'erd1...';
-    dto.receiver = 'erd1...';
+    dto.address = 'drt1...';
+    dto.sender = 'drt1...';
+    dto.receiver = 'drt1...';
 
     const errors = validateSync(dto);
     expect(errors).toHaveLength(1);

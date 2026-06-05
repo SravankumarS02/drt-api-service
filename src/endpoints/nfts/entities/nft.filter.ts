@@ -29,7 +29,7 @@ export class NftFilter {
   isScam?: boolean;
   scamType?: ScamType;
   traits?: Record<string, string>;
-  excludeMetaESDT?: boolean;
+  excludeMetaDCDT?: boolean;
 
   sort?: SortCollectionNfts | string;
   order?: SortOrder;

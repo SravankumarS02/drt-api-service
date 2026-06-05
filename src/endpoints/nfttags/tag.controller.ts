@@ -1,4 +1,4 @@
-import { ParseIntPipe } from '@multiversx/sdk-nestjs-common';
+import { ParseIntPipe } from '@dharitricore/sdk-nestjs-common';
 import { Controller, DefaultValuePipe, Get, HttpException, HttpStatus, Param, Query } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { QueryPagination } from 'src/common/entities/query.pagination';

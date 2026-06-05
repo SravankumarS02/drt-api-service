@@ -19,17 +19,17 @@ import { PluginService } from './common/plugins/plugin.service';
 import { TransactionCompletedModule } from './crons/transaction.processor/transaction.completed.module';
 import { SocketAdapter } from './common/websockets/socket-adapter';
 import { ApiConfigModule } from './common/api-config/api.config.module';
-import { CacheService, CachingInterceptor, GuestCacheInterceptor, GuestCacheService } from '@multiversx/sdk-nestjs-cache';
-import { LoggerInitializer } from '@multiversx/sdk-nestjs-common';
-import { MetricsService, RequestCpuTimeInterceptor, LoggingInterceptor, LogRequestsInterceptor } from '@multiversx/sdk-nestjs-monitoring';
-import { FieldsInterceptor, ExtractInterceptor, CleanupInterceptor, PaginationInterceptor, QueryCheckInterceptor, ComplexityInterceptor, OriginInterceptor, ExcludeFieldsInterceptor } from '@multiversx/sdk-nestjs-http';
-import { MxnestConfigServiceImpl } from './common/api-config/mxnest-config-service-impl.service';
+import { CacheService, CachingInterceptor, GuestCacheInterceptor, GuestCacheService } from '@dharitricore/sdk-nestjs-cache';
+import { LoggerInitializer } from '@dharitricore/sdk-nestjs-common';
+import { MetricsService, RequestCpuTimeInterceptor, LoggingInterceptor, LogRequestsInterceptor } from '@dharitricore/sdk-nestjs-monitoring';
+import { FieldsInterceptor, ExtractInterceptor, CleanupInterceptor, PaginationInterceptor, QueryCheckInterceptor, ComplexityInterceptor, OriginInterceptor, ExcludeFieldsInterceptor } from '@dharitricore/sdk-nestjs-http';
+import { DrtnestConfigServiceImpl } from './common/api-config/drtnest-config-service-impl.service';
 import { RabbitMqModule } from './common/rabbitmq/rabbitmq.module';
 import { TransactionLoggingInterceptor } from './interceptors/transaction.logging.interceptor';
 import { BatchTransactionProcessorModule } from './crons/transaction.processor/batch.transaction.processor.module';
 import { SettingsService } from './common/settings/settings.service';
 import { StatusCheckerModule } from './crons/status.checker/status.checker.module';
-import { JwtOrNativeAuthGuard } from '@multiversx/sdk-nestjs-auth';
+import { JwtOrNativeAuthGuard } from '@dharitricore/sdk-nestjs-auth';
 import { WebSocketPublisherModule } from './common/websockets/web-socket-publisher-module';
 import { IndexerService } from './common/indexer/indexer.service';
 import { NotWritableError } from './common/indexer/entities/not.writable.error';
@@ -226,7 +226,7 @@ async function configurePublicApp(publicApp: NestExpressApplication, apiConfigSe
   const settingsService = publicApp.get<SettingsService>(SettingsService);
 
   if (apiConfigService.getIsAuthActive()) {
-    publicApp.useGlobalGuards(new JwtOrNativeAuthGuard(new MxnestConfigServiceImpl(apiConfigService), cachingService));
+    publicApp.useGlobalGuards(new JwtOrNativeAuthGuard(new DrtnestConfigServiceImpl(apiConfigService), cachingService));
   }
 
   const httpServer = httpAdapterHostService.httpAdapter.getHttpServer();
@@ -299,23 +299,23 @@ async function configurePublicApp(publicApp: NestExpressApplication, apiConfigSe
   );
 
   const documentBuilder = new DocumentBuilder()
-    .setTitle('Multiversx API')
+    .setTitle('Dharitri API')
     .setDescription(description)
     .setVersion('1.8.0')
-    .setExternalDoc('Find out more about Multiversx API', 'https://docs.multiversx.com/sdk-and-tools/rest-api/rest-api/');
+    .setExternalDoc('Find out more about Dharitri API', 'https://docs.dharitri.org/sdk-and-tools/rest-api/rest-api/');
 
   const config = documentBuilder.build();
   const options = {
-    customSiteTitle: 'Multiversx API',
+    customSiteTitle: 'Dharitri API',
     customCss: `.topbar-wrapper img
           {
-            content:url(\'/img/mvx-ledger-icon-mint.png\'); width:100px; height:auto;
+            content:url(\'/img/drt-ledger-icon-mint.png\'); width:100px; height:auto;
           }
           .swagger-ui .topbar { background-color: #FAFAFA; }
           .swagger-ui .scheme-container {background-color: #FAFAFA;}`,
 
 
-    customfavIcon: '/img/mvx-ledger-icon-mint.png',
+    customfavIcon: '/img/drt-ledger-icon-mint.png',
     swaggerOptions: {
       filter: true,
       displayRequestDuration: true,

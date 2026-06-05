@@ -1,9 +1,9 @@
 export enum NftType {
-  NonFungibleESDT = 'NonFungibleESDT',
-  SemiFungibleESDT = 'SemiFungibleESDT',
-  MetaESDT = 'MetaESDT',
-  NonFungibleESDTv2 = 'NonFungibleESDTv2',
-  DynamicNonFungibleESDT = 'DynamicNonFungibleESDT',
-  DynamicSemiFungibleESDT = 'DynamicSemiFungibleESDT',
-  DynamicMetaESDT = 'DynamicMetaESDT',
+  NonFungibleDCDT = 'NonFungibleDCDT',
+  SemiFungibleDCDT = 'SemiFungibleDCDT',
+  MetaDCDT = 'MetaDCDT',
+  NonFungibleDCDTv2 = 'NonFungibleDCDTv2',
+  DynamicNonFungibleDCDT = 'DynamicNonFungibleDCDT',
+  DynamicSemiFungibleDCDT = 'DynamicSemiFungibleDCDT',
+  DynamicMetaDCDT = 'DynamicMetaDCDT',
 }

@@ -15,9 +15,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTRoleNFTCreate');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTRoleNFTCreate');
       expect(collectionRoles.canCreate).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTRoleNFTCreate')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTRoleNFTCreate')).toBe(true);
     });
 
     it('should set the corresponding role property for `canBurn` to true', () => {
@@ -32,9 +32,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTRoleNFTBurn');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTRoleNFTBurn');
       expect(collectionRoles.canBurn).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTRoleNFTBurn')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTRoleNFTBurn')).toBe(true);
     });
 
     it('should set the corresponding role property for `canAddQuantity` to true', () => {
@@ -49,9 +49,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTRoleNFTAddQuantity');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTRoleNFTAddQuantity');
       expect(collectionRoles.canAddQuantity).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTRoleNFTAddQuantity')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTRoleNFTAddQuantity')).toBe(true);
     });
 
     it('should set the corresponding role property for `canAddUri` to true', () => {
@@ -66,9 +66,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTRoleNFTAddURI');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTRoleNFTAddURI');
       expect(collectionRoles.canAddUri).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTRoleNFTAddURI')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTRoleNFTAddURI')).toBe(true);
     });
 
     it('should set the corresponding role property for `canUpdateAttributes` to true', () => {
@@ -83,9 +83,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTRoleNFTUpdateAttributes');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTRoleNFTUpdateAttributes');
       expect(collectionRoles.canUpdateAttributes).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTRoleNFTUpdateAttributes')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTRoleNFTUpdateAttributes')).toBe(true);
     });
 
     it('should set the corresponding role property for `canTransfer` to true', () => {
@@ -100,9 +100,9 @@ describe('TokenHelpers', () => {
         address: undefined,
       };
 
-      TokenHelpers.setCollectionRole(collectionRoles, 'ESDTTransferRole');
+      TokenHelpers.setCollectionRole(collectionRoles, 'DCDTTransferRole');
       expect(collectionRoles.canTransfer).toBe(true);
-      expect(collectionRoles.roles.includes('ESDTTransferRole')).toBe(true);
+      expect(collectionRoles.roles.includes('DCDTTransferRole')).toBe(true);
     });
   });
 

@@ -1,4 +1,4 @@
-import { Constants } from "@multiversx/sdk-nestjs-common";
+import { Constants } from "@dharitricore/sdk-nestjs-common";
 import { TpsFrequency } from "src/endpoints/tps/entities/tps.frequency";
 import { TpsInterval } from "src/endpoints/tps/entities/tps.interval";
 

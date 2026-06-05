@@ -1,5 +1,5 @@
-import { BinaryUtils } from "@multiversx/sdk-nestjs-common";
-import { ShardTransaction } from "@multiversx/sdk-transaction-processor";
+import { BinaryUtils } from "@dharitricore/sdk-nestjs-common";
+import { ShardTransaction } from "@dharitricore/sdk-transaction-processor";
 import { Logger } from "@nestjs/common";
 import { TransactionExtractorInterface } from "./transaction.extractor.interface";
 

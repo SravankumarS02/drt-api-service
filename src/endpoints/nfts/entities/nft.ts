@@ -3,7 +3,7 @@ import { TokenAssets } from "src/common/assets/entities/token.assets";
 import { NftMedia } from "./nft.media";
 import { NftMetadata } from "./nft.metadata";
 import { NftType } from "./nft.type";
-import { ComplexityEstimation, SwaggerUtils } from "@multiversx/sdk-nestjs-common";
+import { ComplexityEstimation, SwaggerUtils } from "@dharitricore/sdk-nestjs-common";
 import { NftRarities } from "./nft.rarities";
 import { UnlockMileStoneModel } from "src/common/locked-asset/entities/unlock.milestone.model";
 import { ScamInfo } from "src/common/entities/scam-info.dto";
@@ -33,10 +33,10 @@ export class Nft {
   nonce: number = 0;
 
   @ApiProperty({ enum: NftType })
-  type: NftType = NftType.NonFungibleESDT;
+  type: NftType = NftType.NonFungibleDCDT;
 
   @ApiProperty({ enum: NftSubType })
-  subType: NftSubType = NftSubType.NonFungibleESDT;
+  subType: NftSubType = NftSubType.NonFungibleDCDT;
 
   @ApiProperty({ type: String })
   name: string = '';

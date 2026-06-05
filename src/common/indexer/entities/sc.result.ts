@@ -15,6 +15,6 @@ export interface ScResult {
   timestamp: number;
   timestampMs?: number;
   tokens: string[];
-  esdtValues: string[];
+  dcdtValues: string[];
   operation: string;
 }

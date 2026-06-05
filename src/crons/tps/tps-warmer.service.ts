@@ -1,11 +1,11 @@
-import { CacheService, RedisCacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService, RedisCacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Injectable } from "@nestjs/common";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { GatewayService } from "src/common/gateway/gateway.service";
 import { ProtocolService } from "src/common/protocol/protocol.service";
 import { CacheInfo } from "src/utils/cache.info";
-import { Lock, OriginLogger } from "@multiversx/sdk-nestjs-common";
+import { Lock, OriginLogger } from "@dharitricore/sdk-nestjs-common";
 import { CronJob } from "cron";
 import { TpsUtils } from "src/utils/tps.utils";
 import { TpsService } from "src/endpoints/tps/tps.service";
@@ -125,7 +125,7 @@ export class TpsWarmerService {
 
   private async getEndNonce(shardId: number): Promise<number> {
     const networkStatus = await this.gatewayService.getNetworkStatus(shardId);
-    return networkStatus.erd_nonce;
+    return networkStatus.drt_nonce;
   }
 
   private async processTpsForShardAndNonce(shardId: number, nonce: number): Promise<number> {

@@ -1,7 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class EsdtLockedAccount {
-  constructor(init?: Partial<EsdtLockedAccount>) {
+export class DcdtLockedAccount {
+  constructor(init?: Partial<DcdtLockedAccount>) {
     Object.assign(this, init);
   }
 

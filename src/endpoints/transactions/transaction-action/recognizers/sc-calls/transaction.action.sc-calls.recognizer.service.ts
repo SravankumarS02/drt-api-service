@@ -1,4 +1,4 @@
-import { AddressUtils } from "@multiversx/sdk-nestjs-common";
+import { AddressUtils } from "@dharitricore/sdk-nestjs-common";
 import { Injectable } from "@nestjs/common";
 import { TransactionAction } from "../../entities/transaction.action";
 import { TransactionActionCategory } from "../../entities/transaction.action.category";
@@ -8,12 +8,12 @@ import { TransactionActionRecognizerInterface } from "../../transaction.action.r
 @Injectable()
 export class SCCallActionRecognizerService implements TransactionActionRecognizerInterface {
   private builtInSelfFunctions = [
-    'ESDTLocalMint',
-    'ESDTLocalBurn',
-    'ESDTNFTCreate',
-    'ESDTNFTAddQuantity',
-    'ESDTNFTAddURI',
-    'ESDTNFTUpdateAttributes',
+    'DCDTLocalMint',
+    'DCDTLocalBurn',
+    'DCDTNFTCreate',
+    'DCDTNFTAddQuantity',
+    'DCDTNFTAddURI',
+    'DCDTNFTUpdateAttributes',
     'SaveKeyValue',
   ];
 
@@ -23,7 +23,7 @@ export class SCCallActionRecognizerService implements TransactionActionRecognize
   }
 
   private getSCDeployAction(metadata: TransactionMetadata): TransactionAction | undefined {
-    if (metadata.receiver !== 'erd1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6gq4hu') {
+    if (metadata.receiver !== 'drt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq85hk5z') {
       return undefined;
     }
 

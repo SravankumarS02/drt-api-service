@@ -1,7 +1,7 @@
 import { Account } from "./entities/account";
 import { Auction } from "./entities/auction";
-import { EsdtAddressRoles } from "./entities/esdt.roles";
-import { EsdtSupply } from "./entities/esdt.supply";
+import { DcdtAddressRoles } from "./entities/dcdt.roles";
+import { DcdtSupply } from "./entities/dcdt.supply";
 import { GatewayComponentRequest } from "./entities/gateway.component.request";
 import { MetricsEvents } from "src/utils/metrics-events.constants";
 import { LogPerformanceAsync } from "src/utils/log.performance.decorator";
@@ -15,8 +15,8 @@ import { TokenData } from "./entities/token.data";
 import { Transaction } from "./entities/transaction";
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { ApiConfigService } from "../api-config/api.config.service";
-import { BinaryUtils, ContextTracker } from "@multiversx/sdk-nestjs-common";
-import { ApiService, ApiSettings } from "@multiversx/sdk-nestjs-http";
+import { BinaryUtils, ContextTracker } from "@dharitricore/sdk-nestjs-common";
+import { ApiService, ApiSettings } from "@dharitricore/sdk-nestjs-http";
 import { GuardianResult } from "./entities/guardian.result";
 import { TransactionProcessStatus } from "./entities/transaction.process.status";
 import { TxPoolGatewayResponse } from "./entities/tx.pool.gateway.response";
@@ -26,7 +26,7 @@ export class GatewayService {
   private readonly snapshotlessRequestsSet: Set<String> = new Set([
     GatewayComponentRequest.addressBalance,
     GatewayComponentRequest.addressDetails,
-    GatewayComponentRequest.addressEsdt,
+    GatewayComponentRequest.addressDcdt,
     GatewayComponentRequest.addressNftByNonce,
     GatewayComponentRequest.vmQuery,
     GatewayComponentRequest.transactionPool,
@@ -36,8 +36,8 @@ export class GatewayService {
 
   private readonly deepHistoryRequestsSet: Set<String> = new Set([
     GatewayComponentRequest.addressDetails,
-    GatewayComponentRequest.addressEsdt,
-    GatewayComponentRequest.addressEsdtBalance,
+    GatewayComponentRequest.addressDcdt,
+    GatewayComponentRequest.addressDcdtBalance,
     GatewayComponentRequest.addressNftByNonce,
     GatewayComponentRequest.vmQuery,
   ]);
@@ -91,12 +91,12 @@ export class GatewayService {
     });
   }
 
-  async getNetworkEnableEpochs(): Promise<Record<string,number>> {
+  async getNetworkEnableEpochs(): Promise<Record<string, number>> {
     const result = await this.get(`network/enable-epochs`, GatewayComponentRequest.networkEnableEpochs);
     return result.enableEpochs;
   }
 
-  async getNetworkEnableEpochsV2(): Promise<Record<string,number>> {
+  async getNetworkEnableEpochsV2(): Promise<Record<string, number>> {
     const result = await this.get(`network/enable-epochs-v2`, GatewayComponentRequest.networkEnableEpochsV2);
     return result.enableEpochs;
   }
@@ -111,18 +111,18 @@ export class GatewayService {
     return result.accounts;
   }
 
-  async getEsdtSupply(identifier: string): Promise<EsdtSupply> {
-    const result = await this.get(`network/esdt/supply/${identifier}`, GatewayComponentRequest.esdtSupply);
+  async getDcdtSupply(identifier: string): Promise<DcdtSupply> {
+    const result = await this.get(`network/dcdt/supply/${identifier}`, GatewayComponentRequest.dcdtSupply);
     return result;
   }
 
-  async getEsdtFungibleTokens(): Promise<string[]> {
-    const result = await this.get('network/esdt/fungible-tokens', GatewayComponentRequest.allFungibleTokens);
+  async getDcdtFungibleTokens(): Promise<string[]> {
+    const result = await this.get('network/dcdt/fungible-tokens', GatewayComponentRequest.allFungibleTokens);
     return result.tokens;
   }
 
-  async getAddressEsdtRoles(address: string): Promise<EsdtAddressRoles> {
-    const result = await this.get(`address/${address}/esdts/roles`, GatewayComponentRequest.addressEsdtAllRoles);
+  async getAddressDcdtRoles(address: string): Promise<DcdtAddressRoles> {
+    const result = await this.get(`address/${address}/dcdts/roles`, GatewayComponentRequest.addressDcdtAllRoles);
     return result;
   }
 
@@ -150,9 +150,9 @@ export class GatewayService {
     return result;
   }
 
-  async getAddressEsdt(address: string, identifier: string): Promise<TokenData> {
+  async getAddressDcdt(address: string, identifier: string): Promise<TokenData> {
     // eslint-disable-next-line require-await
-    const result = await this.get(`address/${address}/esdt/${identifier}`, GatewayComponentRequest.addressEsdtBalance, async (error) => {
+    const result = await this.get(`address/${address}/dcdt/${identifier}`, GatewayComponentRequest.addressDcdtBalance, async (error) => {
       const errorMessage = error?.response?.data?.error;
       if (errorMessage && errorMessage.includes('account was not found')) {
         return true;
@@ -165,12 +165,12 @@ export class GatewayService {
   }
 
   async getAddressNft(address: string, identifier: string): Promise<NftData> {
-    const esdtIdentifier = identifier.split('-').slice(0, 2).join('-');
+    const dcdtIdentifier = identifier.split('-').slice(0, 2).join('-');
     const nonceHex = identifier.split('-').last();
     const nonceNumeric = BinaryUtils.hexToNumber(nonceHex);
 
     // eslint-disable-next-line require-await
-    const result = await this.get(`address/${address}/nft/${esdtIdentifier}/nonce/${nonceNumeric}`, GatewayComponentRequest.addressNftByNonce, async (error) => {
+    const result = await this.get(`address/${address}/nft/${dcdtIdentifier}/nonce/${nonceNumeric}`, GatewayComponentRequest.addressNftByNonce, async (error) => {
       const errorMessage = error?.response?.data?.error;
       if (errorMessage && errorMessage.includes('account was not found')) {
         return true;

@@ -5,8 +5,8 @@ import { ProcessNftSettings } from 'src/endpoints/process-nfts/entities/process.
 import { NftWorkerService } from 'src/queue.worker/nft.worker/nft.worker.service';
 import { CacheInfo } from '../../utils/cache.info';
 import { NotifierEvent } from './entities/notifier.event';
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
-import { BinaryUtils, OriginLogger } from '@multiversx/sdk-nestjs-common';
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
+import { BinaryUtils, OriginLogger } from '@dharitricore/sdk-nestjs-common';
 import { IndexerService } from '../indexer/indexer.service';
 import { NftSubType } from 'src/endpoints/nfts/entities/nft.sub.type';
 import { Inject } from '@nestjs/common';
@@ -54,7 +54,7 @@ export class RabbitMqNftHandlerService {
     const identifier = this.getNftIdentifier(event.topics);
     const attributes = BinaryUtils.base64Decode(event.topics[3]);
 
-    this.logger.log(`Detected 'ESDTNFTUpdateAttributes' event for NFT with identifier '${identifier}' and attributes '${attributes}'`);
+    this.logger.log(`Detected 'DCDTNFTUpdateAttributes' event for NFT with identifier '${identifier}' and attributes '${attributes}'`);
 
     const nft = await this.nftService.getSingleNft(identifier);
     if (!nft) {
@@ -90,9 +90,9 @@ export class RabbitMqNftHandlerService {
   private isDynamicNftType(subType?: NftSubType): boolean {
     if (subType) {
       return [
-        NftSubType.DynamicNonFungibleESDT,
-        NftSubType.DynamicSemiFungibleESDT,
-        NftSubType.DynamicMetaESDT,
+        NftSubType.DynamicNonFungibleDCDT,
+        NftSubType.DynamicSemiFungibleDCDT,
+        NftSubType.DynamicMetaDCDT,
       ].includes(subType);
     }
 
@@ -105,7 +105,7 @@ export class RabbitMqNftHandlerService {
     const collectionIdentifier = identifier.split('-').slice(0, 2).join('-');
     const collectionType = await this.getCollectionType(collectionIdentifier);
 
-    this.logger.log(`Detected 'ESDTNFTCreate' event for NFT with identifier '${identifier}' and collection type '${collectionType}'`);
+    this.logger.log(`Detected 'DCDTNFTCreate' event for NFT with identifier '${identifier}' and collection type '${collectionType}'`);
 
     // we wait for the transaction and its operations to be fully indexed
     await new Promise(resolve => setTimeout(resolve, 5000));
@@ -148,7 +148,7 @@ export class RabbitMqNftHandlerService {
   public async handleNftBurnEvent(event: NotifierEvent): Promise<boolean> {
     const identifier = this.getNftIdentifier(event.topics);
 
-    this.logger.log(`Detected 'ESDTNFTBurn' event for NFT with identifier '${identifier}'`);
+    this.logger.log(`Detected 'DCDTNFTBurn' event for NFT with identifier '${identifier}'`);
 
     try {
       const cacheKey = `nft:${identifier}`;
@@ -192,7 +192,7 @@ export class RabbitMqNftHandlerService {
   public async handleNftModifyCreatorEvent(event: NotifierEvent): Promise<boolean> {
     const identifier = this.getNftIdentifier(event.topics);
 
-    this.logger.log(`Detected 'ESDTModifyCreator' event for NFT with identifier '${identifier}'`);
+    this.logger.log(`Detected 'DCDTModifyCreator' event for NFT with identifier '${identifier}'`);
 
     try {
       const cacheKey = `nft:${identifier}`;

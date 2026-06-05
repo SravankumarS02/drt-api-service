@@ -22,7 +22,7 @@ export class CollectionFilter {
   canUpdateAttributes?: boolean | string;
   canAddUri?: boolean | string;
   canTransferRole?: boolean | string;
-  excludeMetaESDT?: boolean;
+  excludeMetaDCDT?: boolean;
 
   sort?: SortCollections;
   order?: SortOrder;

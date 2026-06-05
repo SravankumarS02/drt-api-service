@@ -1,4 +1,4 @@
-import { CacheService } from "@multiversx/sdk-nestjs-cache";
+import { CacheService } from "@dharitricore/sdk-nestjs-cache";
 import { Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { AssetsService } from "src/common/assets/assets.service";
@@ -100,7 +100,7 @@ describe('TransactionService', () => {
         {
           provide: ApiConfigService,
           useValue: {
-            getMaiarIdUrl: jest.fn(),
+            getDurianIdUrl: jest.fn(),
           },
         },
         {
@@ -148,7 +148,7 @@ describe('TransactionService', () => {
 
   describe('getTransactionCountForAddressRaw', () => {
     it('should return transactions count for given address', async () => {
-      const address = 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz';
+      const address = 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su';
       jest.spyOn(indexerService, 'getTransactionCountForAddress').mockResolvedValue(200);
 
       const result = await service.getTransactionCountForAddressRaw(address);
@@ -180,10 +180,10 @@ describe('TransactionService', () => {
         nonce: 85514,
         round: 17034196,
         value: '0',
-        receiver: 'erd1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq687aqr',
+        receiver: 'drt1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq8mf7ra',
         receiverUserName: 'YWxpY2UyLnN1ZmZpeA==',
         receiverUsername: '',
-        sender: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        sender: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         senderUserName: '',
         senderUsername: '',
         receiverShard: 0,
@@ -202,14 +202,14 @@ describe('TransactionService', () => {
         hasScResults: true,
         hasOperations: true,
         tokens: [''],
-        esdtValues: ['10'],
-        receivers: ['erd1', 'erd2'],
+        dcdtValues: ['10'],
+        receivers: ['drt1', 'drt2'],
         receiversShardIDs: [1],
         operation: 'transfer',
         scResults: [''],
-        relayerAddr: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        relayerAddr: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         version: 1,
-        relayer: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        relayer: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         isRelayed: true,
         isScCall: true,
         relayerSignature: 'bc51e9032332740d60c404d4bf553ae225ca77a70ad799a1cdfc6e73609be8ec62e89ac6e2c2621ffbfb89e6fab620c137010662f3ebea9c422c9f1dbec04a03',
@@ -222,10 +222,10 @@ describe('TransactionService', () => {
         nonce: 1893,
         round: 17034196,
         value: '0',
-        receiver: 'erd1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq687aqr',
+        receiver: 'drt1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq8mf7ra',
         receiverUserName: '',
         receiverUsername: '',
-        sender: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        sender: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         senderUserName: '',
         senderUsername: '',
         receiverShard: 0,
@@ -244,14 +244,14 @@ describe('TransactionService', () => {
         hasScResults: true,
         hasOperations: true,
         tokens: [''],
-        esdtValues: ['10'],
-        receivers: ['erd1', 'erd2'],
+        dcdtValues: ['10'],
+        receivers: ['drt1', 'drt2'],
         receiversShardIDs: [1],
         operation: 'transfer',
         scResults: [''],
-        relayerAddr: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        relayerAddr: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         version: 1,
-        relayer: 'erd1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjquq9afc',
+        relayer: 'drt1sdrjn0uuulydacwjam3v5afl427ptk797fpcujpfcsakfck8aqjqpuj72x',
         isRelayed: true,
         isScCall: true,
         relayerSignature: 'bc51e9032332740d60c404d4bf553ae225ca77a70ad799a1cdfc6e73609be8ec62e89ac6e2c2621ffbfb89e6fab620c137010662f3ebea9c422c9f1dbec04a03',
@@ -263,9 +263,9 @@ describe('TransactionService', () => {
       'account': new AccountAssets({
         name: 'Test',
         description: 'Test',
-        icon: 'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png',
-        iconPng: 'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png',
-        iconSvg: 'https://raw.githubusercontent.com/multiversx/mx-assets/master/accounts/icons/multiversx.png',
+        icon: 'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png',
+        iconPng: 'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png',
+        iconSvg: 'https://raw.githubusercontent.com/DharitriCore/drt-assets/master/accounts/icons/dharitri.png',
         proof: '',
         tags: ["transactions", "tests", "unit"],
       }),
@@ -298,7 +298,7 @@ describe('TransactionService', () => {
     });
 
     it('should reorder transactions sent by account address by nonce when address is provided', async () => {
-      const accountAddress = 'erd10v2kud9534x8resv7j2zleunakq2xkjdd8craelhjjksw6y2w36qfs8w8p';
+      const accountAddress = 'drt10v2kud9534x8resv7j2zleunakq2xkjdd8craelhjjksw6y2w36q5vsdyl';
       const filter = new TransactionFilter();
       const pagination = new QueryPagination();
 
@@ -309,7 +309,7 @@ describe('TransactionService', () => {
           nonce: 11,
           round: 28011213,
           value: '100000000000000000',
-          receiver: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          receiver: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
           receiverUserName: '',
           receiverUsername: '',
           sender: accountAddress,
@@ -329,7 +329,7 @@ describe('TransactionService', () => {
           hasScResults: false,
           hasOperations: false,
           tokens: [],
-          esdtValues: [],
+          dcdtValues: [],
           receivers: [],
           receiversShardIDs: [],
           operation: 'transfer',
@@ -348,7 +348,7 @@ describe('TransactionService', () => {
           nonce: 12,
           round: 28011212,
           value: '100000000000000000',
-          receiver: 'erd1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycqjjyknz',
+          receiver: 'drt1qga7ze0l03chfgru0a32wxqf2226nzrxnyhzer9lmudqhjgy7ycq0wn4su',
           receiverUserName: '',
           receiverUsername: '',
           sender: accountAddress,
@@ -368,7 +368,7 @@ describe('TransactionService', () => {
           hasScResults: false,
           hasOperations: false,
           tokens: [],
-          esdtValues: [],
+          dcdtValues: [],
           receivers: [],
           receiversShardIDs: [],
           operation: 'transfer',
@@ -390,7 +390,7 @@ describe('TransactionService', () => {
           receiver: accountAddress,
           receiverUserName: '',
           receiverUsername: '',
-          sender: 'erd1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq687aqr',
+          sender: 'drt1qqqqqqqqqqqqqpgq7rwhny4mx6dhuzcsymrhdsv2vmvarecgh4vq8mf7ra',
           senderUserName: '',
           senderUsername: '',
           receiverShard: 0,
@@ -407,7 +407,7 @@ describe('TransactionService', () => {
           hasScResults: false,
           hasOperations: false,
           tokens: [],
-          esdtValues: [],
+          dcdtValues: [],
           receivers: [],
           receiversShardIDs: [],
           operation: 'transfer',
@@ -434,7 +434,7 @@ describe('TransactionService', () => {
     });
 
     it('should not reorder transactions when sender or receiver filter is applied', async () => {
-      const accountAddress = 'erd10v2kud9534x8resv7j2zleunakq2xkjdd8craelhjjksw6y2w36qfs8w8p';
+      const accountAddress = 'drt10v2kud9534x8resv7j2zleunakq2xkjdd8craelhjjksw6y2w36q5vsdyl';
       const filter = new TransactionFilter({ sender: accountAddress });
       const pagination = new QueryPagination();
 
@@ -445,7 +445,7 @@ describe('TransactionService', () => {
           nonce: 11,
           round: 1000,
           value: '1000000',
-          receiver: 'erd1receiver',
+          receiver: 'drt1receiver',
           receiverUserName: '',
           receiverUsername: '',
           sender: accountAddress,
@@ -465,7 +465,7 @@ describe('TransactionService', () => {
           hasScResults: false,
           hasOperations: false,
           tokens: [],
-          esdtValues: [],
+          dcdtValues: [],
           receivers: [],
           receiversShardIDs: [],
           operation: 'transfer',
@@ -484,7 +484,7 @@ describe('TransactionService', () => {
           nonce: 12,
           round: 999,
           value: '1000000',
-          receiver: 'erd1receiver',
+          receiver: 'drt1receiver',
           receiverUserName: '',
           receiverUsername: '',
           sender: accountAddress,
@@ -504,7 +504,7 @@ describe('TransactionService', () => {
           hasScResults: false,
           hasOperations: false,
           tokens: [],
-          esdtValues: [],
+          dcdtValues: [],
           receivers: [],
           receiversShardIDs: [],
           operation: 'transfer',

@@ -1,12 +1,12 @@
-import { CacheModule, RedisCacheModuleOptions, RedisCacheModule } from '@multiversx/sdk-nestjs-cache';
-import { ElasticModule, ElasticModuleOptions } from "@multiversx/sdk-nestjs-elastic";
-import { ApiModule, ApiModuleOptions } from "@multiversx/sdk-nestjs-http";
+import { CacheModule, RedisCacheModuleOptions, RedisCacheModule } from '@dharitricore/sdk-nestjs-cache';
+import { ElasticModule, ElasticModuleOptions } from "@dharitricore/sdk-nestjs-elastic";
+import { ApiModule, ApiModuleOptions } from "@dharitricore/sdk-nestjs-http";
 import { DynamicModule, Provider } from "@nestjs/common";
 import { ClientOptions, ClientProxyFactory, Transport } from "@nestjs/microservices";
 import { ApiConfigModule } from "src/common/api-config/api.config.module";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
-import { MxnestConfigServiceImpl } from "src/common/api-config/mxnest-config-service-impl.service";
-import { MXNEST_CONFIG_SERVICE } from "@multiversx/sdk-nestjs-common";
+import { DrtnestConfigServiceImpl } from "src/common/api-config/drtnest-config-service-impl.service";
+import { MXNEST_CONFIG_SERVICE } from "@dharitricore/sdk-nestjs-common";
 
 export class DynamicModuleUtils {
   static getElasticModule(): DynamicModule {
@@ -68,7 +68,7 @@ export class DynamicModuleUtils {
   static getNestJsApiConfigService(): Provider {
     return {
       provide: MXNEST_CONFIG_SERVICE,
-      useClass: MxnestConfigServiceImpl,
+      useClass: DrtnestConfigServiceImpl,
     };
   }
 

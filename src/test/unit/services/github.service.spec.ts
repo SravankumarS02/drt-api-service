@@ -1,4 +1,4 @@
-import { ApiService } from "@multiversx/sdk-nestjs-http";
+import { ApiService } from "@dharitricore/sdk-nestjs-http";
 import { TestingModule, Test } from "@nestjs/testing";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { GithubService } from "src/common/github/github.service";

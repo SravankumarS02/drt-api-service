@@ -1,17 +1,17 @@
 {
   "id": "testnet",
   "name": "Testnet",
-  "egldLabel": "xEGLD",
+  "rewaLabel": "xREWA",
   "decimals": "4",
-  "egldDenomination": "18",
+  "rewaDenomination": "18",
   "gasPerDataByte": "1500",
   "apiTimeout": "4000",
-  "walletConnectDeepLink": "https://maiar.page.link/?apn=com.multiversx.maiar.wallet&isi=1519405832&ibi=com.multiversx.maiar.wallet&link=https://maiar.com/",
+  "walletConnectDeepLink": "https://durian.page.link/?apn=com.dharitri.durian.wallet&isi=1519405832&ibi=com.dharitri.durian.wallet&link=https://durian.com/",
   "walletConnectBridgeAddresses": [
     "https://bridge.walletconnect.org"
   ],
-  "walletAddress": "https://testnet-wallet.multiversx.com",
-  "apiAddress": "https://testnet-api.multiversx.com",
-  "explorerAddress": "https://testnet-explorer.multiversx.com",
+  "walletAddress": "https://testnet-wallet.dharitri.org",
+  "apiAddress": "https://testnet-api.dharitri.org",
+  "explorerAddress": "https://testnet-explorer.dharitri.org",
   "chainId": "T"
 }

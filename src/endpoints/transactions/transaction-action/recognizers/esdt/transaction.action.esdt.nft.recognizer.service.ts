@@ -1,8 +1,8 @@
-import { AddressUtils, BinaryUtils, NumberUtils, StringUtils } from "@multiversx/sdk-nestjs-common";
+import { AddressUtils, BinaryUtils, NumberUtils, StringUtils } from "@dharitricore/sdk-nestjs-common";
 import { forwardRef, Inject, Injectable } from "@nestjs/common";
 import { ApiConfigService } from "src/common/api-config/api.config.service";
 import { TokenTransferProperties } from "src/endpoints/tokens/entities/token.transfer.properties";
-import { EsdtType } from "src/endpoints/esdt/entities/esdt.type";
+import { DcdtType } from "src/endpoints/dcdt/entities/dcdt.type";
 import { TokenTransferService } from "src/endpoints/tokens/token.transfer.service";
 import { TransactionAction } from "../../entities/transaction.action";
 import { TransactionActionCategory } from "../../entities/transaction.action.category";
@@ -11,7 +11,7 @@ import { TransactionMetadataTransfer } from "../../entities/transaction.metadata
 import { TransactionActionRecognizerInterface } from "../../transaction.action.recognizer.interface";
 
 @Injectable()
-export class TransactionActionEsdtNftRecognizerService implements TransactionActionRecognizerInterface {
+export class TransactionActionDcdtNftRecognizerService implements TransactionActionRecognizerInterface {
   constructor(
     private readonly apiConfigService: ApiConfigService,
     @Inject(forwardRef(() => TokenTransferService))
@@ -26,7 +26,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
   }
 
   async recognizeFreeze(metadata: TransactionMetadata): Promise<TransactionAction | undefined> {
-    if (!metadata || metadata.functionName !== 'freeze' || metadata.receiver !== this.apiConfigService.getEsdtContractAddress()) {
+    if (!metadata || metadata.functionName !== 'freeze' || metadata.receiver !== this.apiConfigService.getDcdtContractAddress()) {
       return undefined;
     }
 
@@ -44,7 +44,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
     const address = AddressUtils.bech32Encode(metadata.functionArgs[1]);
 
     const result = new TransactionAction();
-    result.category = TransactionActionCategory.esdtNft;
+    result.category = TransactionActionCategory.dcdtNft;
     result.name = 'freeze';
     result.description = `Freezed token ${tokenIdentifier} balance for address ${address}`;
     result.arguments = {
@@ -58,7 +58,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
   }
 
   async recognizeBurn(metadata: TransactionMetadata): Promise<TransactionAction | undefined> {
-    if (!metadata || metadata.functionName !== 'ESDTNFTBurn') {
+    if (!metadata || metadata.functionName !== 'DCDTNFTBurn') {
       return undefined;
     }
 
@@ -72,7 +72,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
     }
 
     const result = new TransactionAction();
-    result.category = TransactionActionCategory.esdtNft;
+    result.category = TransactionActionCategory.dcdtNft;
     result.name = 'burn';
     result.description = `Burned token ${identifier}`;
     result.arguments = {
@@ -86,7 +86,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
   }
 
   private recognizeTransfer(metadata: TransactionMetadata): TransactionAction | undefined {
-    return this.getMultiTransferAction(metadata, TransactionActionCategory.esdtNft, 'transfer', 'Transfer');
+    return this.getMultiTransferAction(metadata, TransactionActionCategory.dcdtNft, 'transfer', 'Transfer');
   }
 
   getMultiTransferActionWithTicker(metadata: TransactionMetadata, category: TransactionActionCategory, name: string, action: string): TransactionAction | undefined {
@@ -149,7 +149,7 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
       return undefined;
     }
 
-    if (properties.type === 'FungibleESDT') {
+    if (properties.type === 'FungibleDCDT') {
       return this.getTokenTransferDescription(properties, transfer.value);
     } else {
       return this.getNftTransferDescription(properties, transfer.value);
@@ -163,12 +163,12 @@ export class TransactionActionEsdtNftRecognizerService implements TransactionAct
 
   private getNftTransferDescription(properties: TokenTransferProperties, value: BigInt): string {
     switch (properties.type) {
-      case EsdtType.MetaESDT:
+      case DcdtType.MetaDCDT:
         const denominatedValue = NumberUtils.toDenominatedString(value, properties.decimals);
         return `${denominatedValue} ${properties.name} (${properties.identifier})`;
-      case EsdtType.NonFungibleESDT:
+      case DcdtType.NonFungibleDCDT:
         return `NFT of collection ${properties.name} (${properties.identifier})`;
-      case EsdtType.SemiFungibleESDT:
+      case DcdtType.SemiFungibleDCDT:
         return `quantity ${value.toString()} for NFT of collection ${properties.name} (${properties.identifier})`;
       default:
         return 'Unknown';
